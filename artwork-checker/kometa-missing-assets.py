@@ -15,16 +15,21 @@ For every Plex library in your Kometa config it compares Plex with your asset fo
                    that site's results count as "couldn't check" and the report says so (both sites are read from
                    their web pages, so a site redesign would otherwise look like "no artwork")
 
-Everything it needs comes from your Kometa config.yml: Plex url + token, TMDb API key, library names, asset_directory
-(paths starting with /config are taken relative to the config's folder) and, for posting, a Discord webhook from its
-webhooks section (run_end, else the first one). Nothing is changed in Kometa, Plex or your assets.
+Settings come from your Kometa config.yml, read the way Kometa reads them: each library (and library_name) under
+libraries:, with the global settings: overridden by the library's own settings: block - asset_directory (one or a
+list), asset_folders (true: <dir>/<name>/poster.jpg, Season01.jpg, S01E01.jpg; false: <dir>/<name>.jpg,
+<name>_Season01.jpg, <name>_S01E01.jpg) and asset_depth. Plex url/token (global, or the library's own plex:), the TMDb
+API key and a Discord webhook (webhooks:, run_end first). Posters set in the library's metadata_files (url_poster,
+file_poster, tpdb_poster; from - file, - folder, - url, - git or - repo) count as covered. /config/... paths are the
+folder config.yml is in; other container paths can be mapped with --path-map. Nothing in Kometa, Plex or your assets
+is changed. Needs Python 3.8+ and PyYAML (pip install pyyaml), or run it inside the Kometa container.
 
     python3 kometa-missing-assets.py --config /path/to/config.yml --print     # print the full list
     python3 kometa-missing-assets.py --config /path/to/config.yml --post      # post it to Discord (list attached)
     python3 kometa-missing-assets.py --config /path/to/config.yml --wait --post   # wait for today's Kometa run first
     python3 kometa-missing-assets.py --config /path/to/config.yml --new       # newly added items (run it daily)
-Options: --plex-url URL (if config.yml's url only works inside Docker), --webhook URL, --assets DIR (repeat; instead
-of asset_directory), --state FILE (for --new; default next to this script).
+Options: --plex-url URL, --path-map CONTAINER=HOST, --assets DIR, --library NAME, --check-urls, --webhook URL,
+--state FILE, --mediux-url URL. Full instructions: https://github.com/fa11en82/kometa-base/tree/main/artwork-checker
 """
 import argparse, datetime, glob, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, uuid
 
@@ -53,84 +58,248 @@ def today_run():
         if start == TODAY: return f, done
     return None, False
 
-# ------------------------------------------------------------------ Plex vs assets
-def conf_value(section, key):
-    txt = open(A.config, errors="replace").read()
-    sec = re.search(rf"^{section}:.*?(?=^\S)", txt, re.S | re.M)
-    m = re.search(rf"^\s+{key}:\s*(\S+)", sec.group(0) if sec else "", re.M)
-    return (m.group(1) if m else "").strip("'\"")
+# ------------------------------------------------------------------ Kometa config (read the way Kometa reads it)
+CFG, CONFIG_DIR, _IDX, _COVER, _SECTIONS = None, None, {}, {}, {}
+IMG = (".png", ".jpg", ".jpeg", ".webp")
+POSTER_KEYS = ("url_poster", "file_poster", "tpdb_poster")
 
-def plex(path):
-    url, tok = A.plex_url or conf_value("plex", "url"), conf_value("plex", "token")
-    r = urllib.request.Request(url.rstrip("/") + path, headers={"X-Plex-Token": tok, "Accept": "application/json"})
-    return json.loads(urllib.request.urlopen(r, timeout=120).read())["MediaContainer"]
+def load_yaml(text):
+    try:
+        import yaml
+        return yaml.safe_load(text)
+    except ImportError: pass
+    try:
+        from ruamel.yaml import YAML
+        return YAML(typ="safe", pure=True).load(text)
+    except ImportError:
+        raise SystemExit("needs a YAML reader: pip install pyyaml  (or on Debian/Ubuntu: sudo apt install python3-yaml).\n"
+                         "Inside the Kometa container it's already there.")
+
+def cfg():
+    global CFG
+    if CFG is None: CFG = load_yaml(open(A.config, encoding="utf-8", errors="replace").read()) or {}
+    return CFG
+
+def as_list(v): return [] if v is None else v if isinstance(v, list) else [v]
+
+def conf_value(section, key):
+    v = (cfg().get(section) or {}).get(key)
+    return "" if v is None else str(v)
+
+def host_path(p):
+    """A path from Kometa's config as seen from where this runs: --path-map CONTAINER=HOST first; then Kometa's own
+    /config (and relative paths, and config/...) = the folder config.yml is in."""
+    p = str(p).strip()
+    for m in A.path_map or []:
+        c, h = m.split("=", 1); c = c.rstrip("/")
+        if p == c or p.startswith(c + "/"): return h.rstrip("/") + p[len(c):]
+    if p == "/config" or p.startswith("/config/"): return os.path.join(CONFIG_DIR, p[8:])
+    if p.startswith("config/"): return os.path.join(CONFIG_DIR, p[7:])
+    return p if os.path.isabs(p) else os.path.join(CONFIG_DIR, p)
 
 def libraries():
-    txt = open(A.config, errors="replace").read()
-    sec = re.search(r"^libraries:.*?(?=^\S)", txt, re.S | re.M)
-    return re.findall(r"^  ([^\s#][^:#]*):\s*(?:#.*)?$", sec.group(0) if sec else "", re.M)
+    """One entry per library in config.yml, with Kometa's settings for it: global settings, overridden by the library's
+    own settings: block. Defaults as in Kometa: asset_directory <config>/assets, asset_folders true, asset_depth 0."""
+    c = cfg(); glob_s = c.get("settings") or {}; out = []
+    for key, lc in (c.get("libraries") or {}).items():
+        lc = lc or {}
+        name = str(lc.get("library_name") or key)
+        if A.library and str(key) not in A.library and name not in A.library: continue
+        s = {**glob_s, **(lc.get("settings") or {})}
+        for k in ("asset_directory", "asset_folders", "asset_depth"):
+            if k in lc: s[k] = lc[k]                          # older configs put them straight under the library
+        dirs = A.assets or [host_path(d) for d in as_list(s.get("asset_directory"))] or [os.path.join(CONFIG_DIR, "assets")]
+        folders = s.get("asset_folders", True); folders = True if folders is None else bool(folders)
+        p = {**(c.get("plex") or {}), **(lc.get("plex") or {})}   # a library can have its own plex: url/token
+        out.append({"key": str(key), "name": name, "dirs": dirs, "folders": folders, "depth": int(s.get("asset_depth") or 0),
+                    "url": (A.plex_url or str(p.get("url") or "")).rstrip("/"), "token": str(p.get("token") or ""),
+                    "metadata": as_list(lc.get("metadata_files")) + as_list(lc.get("metadata_path"))})
+    return out
 
-def asset_dirs():
-    if A.assets: return A.assets
-    txt = open(A.config, errors="replace").read()
-    m = re.search(r"^\s+asset_directory:\s*(.*?)\n(?=\s+\w+:|\S)", txt, re.S | re.M)
-    vals = re.findall(r"-\s*(.+?)\s*$", m.group(1), re.M) if m else []
-    if m and not vals and m.group(1).strip(): vals = [m.group(1).strip()]
-    base = os.path.dirname(os.path.abspath(A.config))
-    out = [os.path.join(base, v.strip("'\"")[len("/config/"):]) if v.strip("'\"").startswith("/config/") else v.strip("'\"") for v in vals]
-    return out or [os.path.join(base, "assets")]
+def plex(path, lib=None):
+    lib = lib or (libraries() or [{"url": (A.plex_url or conf_value("plex", "url")).rstrip("/"), "token": conf_value("plex", "token")}])[0]
+    r = urllib.request.Request(lib["url"] + path, headers={"X-Plex-Token": lib["token"], "Accept": "application/json"})
+    return json.loads(urllib.request.urlopen(r, timeout=120).read())["MediaContainer"]
 
-def asset_names():
-    names = set()
-    for folder in asset_dirs():
-        if not os.path.isdir(folder): log(f"asset folder not found: {folder}"); continue
-        for root, _, fs in os.walk(folder):
-            for f in fs:
-                base, ext = os.path.splitext(f)
-                if ext.lower() not in (".jpg", ".jpeg", ".png", ".webp"): continue
-                names.add(base)                               # flat layout (asset_folders: false): Title (Year)_S01E01.jpg
-                if root != folder:                            # asset_folders: true: Title (Year)/poster.jpg, Season01.jpg, S01E01.jpg
-                    item = os.path.basename(root)
-                    if base == "poster": names.add(item)
-                    elif re.fullmatch(r"Season\d+|S\d+E\d+", base): names.add(f"{item}_{base}")
-    eps, seasons = {}, {}
-    for n in names:
-        m = EP.match(n)
-        if m: eps.setdefault(m.group(1), set()).add((int(m.group(2)), int(m.group(3))))
-        m = SEASON.match(n)
-        if m: seasons.setdefault(m.group(1), set()).add(int(m.group(2)))
-    return names, eps, seasons
+def sections(lib):
+    if lib["url"] not in _SECTIONS: _SECTIONS[lib["url"]] = {s["title"]: s for s in plex("/library/sections", lib)["Directory"]}
+    return _SECTIONS[lib["url"]]
+
+# ---- the asset folders, looked through the way Kometa does
+def asset_index(lib):
+    """{asset name: {"poster": bool, "seasons": {n}, "eps": {(s, e)}}} for this library's settings.
+    asset_folders true:  <dir>/<name>/poster.ext, Season01.ext, S01E01.ext; <name> may sit up to asset_depth folders deeper
+    asset_folders false: <dir>/<name>.ext, <name>_Season01.ext, <name>_S01E01.ext (directly in the folder)"""
+    key = (tuple(lib["dirs"]), lib["folders"], lib["depth"])
+    if key in _IDX: return _IDX[key]
+    idx = {}
+    def add(name, base):
+        e = idx.setdefault(name, {"poster": False, "seasons": set(), "eps": set()})
+        if base is None: e["poster"] = True; return
+        m = re.fullmatch(r"Season(\d+)", base, re.I)
+        if m: e["seasons"].add(int(m.group(1))); return
+        m = re.fullmatch(r"S(\d+)E(\d+)", base, re.I)
+        if m: e["eps"].add((int(m.group(1)), int(m.group(2))))
+    def images(d):
+        try: return [(os.path.splitext(f.name)[0], f.name) for f in os.scandir(d) if f.is_file() and os.path.splitext(f.name)[1].lower() in IMG]
+        except OSError: return []
+    for d in lib["dirs"]:
+        if not os.path.isdir(d): log(f"asset folder not found: {d} (if Kometa runs in Docker, see --path-map)"); continue
+        if lib["folders"]:
+            level = [d]
+            for _ in range(lib["depth"] + 1):
+                nxt = []
+                for parent in level:
+                    try: subs = [e for e in os.scandir(parent) if e.is_dir()]
+                    except OSError: continue
+                    for sd in subs:
+                        nxt.append(sd.path)
+                        for base, _f in images(sd.path):
+                            if base.lower() == "poster": add(sd.name, None)
+                            elif re.fullmatch(r"Season\d+|S\d+E\d+", base, re.I): add(sd.name, base)
+                level = nxt
+        else:
+            for base, _f in images(d):
+                m = re.fullmatch(r"(.+)_(Season\d+|S\d+E\d+)", base, re.I)
+                if m: add(m.group(1), m.group(2))
+                elif not base.lower().endswith("_background"): add(base, None)
+    _IDX[key] = idx
+    return idx
+
+def asset_name(md, kind, lib):
+    """The name Kometa looks for: the item's folder name (a movie file straight in a library folder: its file name)."""
+    if kind == "movie":
+        try: f = md["Media"][0]["Part"][0]["file"]
+        except (KeyError, IndexError): return None
+        d = os.path.dirname(f).replace("\\", "/")
+        roots = {l.get("path", "").rstrip("/\\").replace("\\", "/") for l in sections(lib)[lib["name"]].get("Location", [])}
+        return os.path.splitext(os.path.basename(f))[0] if d in roots else os.path.basename(d)
+    return os.path.basename(md["Location"][0]["path"].rstrip("/\\")) if md.get("Location") else None
+
+# ---- posters set in metadata files (url_poster / file_poster / tpdb_poster) count as covered
+def raw_github(u):
+    m = re.match(r"https://github\.com/([^/]+)/([^/]+)/(?:tree|blob)/([^/]+)/?(.*)", u)
+    return f"https://raw.githubusercontent.com/{m.group(1)}/{m.group(2)}/{m.group(3)}/{m.group(4)}" if m else u
+
+def load_metadata(src):
+    """[(parsed yml, label)] for one metadata_files entry: - file:, - folder:, - url:, - git:, - repo: (default:/pmm: are
+    Kometa's built-in defaults and set no per-item posters). A plain string is a file path."""
+    out = []
+    def get_url(u):
+        try: return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "kometa-missing-assets"}), timeout=60).read().decode()
+        except Exception as e: log(f"metadata file {u}: {e}"); return None
+    def yml(p): return p if p.endswith((".yml", ".yaml")) else p + ".yml"
+    for kind, val in (src.items() if isinstance(src, dict) else [("file", src)]):
+        for v in as_list(val):
+            v = str(v)
+            if kind == "file":
+                p = host_path(v)
+                if os.path.isfile(p): out.append((load_yaml(open(p, encoding="utf-8").read()), v))
+                else: log(f"metadata file not found: {p}")
+            elif kind == "folder":
+                d = host_path(v)
+                for p in sorted(glob.glob(os.path.join(d, "*.yml")) + glob.glob(os.path.join(d, "*.yaml"))):
+                    out.append((load_yaml(open(p, encoding="utf-8").read()), p))
+            elif kind == "url":
+                t = get_url(raw_github(v)); out += [(load_yaml(t), v)] if t else []
+            elif kind == "git":
+                t = get_url(f"https://raw.githubusercontent.com/Kometa-Team/Community-Configs/master/{yml(v.strip('/'))}")
+                out += [(load_yaml(t), f"git: {v}")] if t else []
+            elif kind == "repo":
+                base = str((cfg().get("settings") or {}).get("custom_repo") or "")
+                if not base: log(f"metadata repo: {v}: no custom_repo in settings"); continue
+                t = get_url(raw_github(base.rstrip("/")) + "/" + yml(v.strip("/"))); out += [(load_yaml(t), f"repo: {v}")] if t else []
+    return out
+
+def poster_of(attrs):
+    """(attribute, value) of the first poster attribute set in a metadata entry, or None."""
+    return next(((k, str(attrs[k])) for k in POSTER_KEYS if isinstance(attrs, dict) and attrs.get(k)), None)
+
+def metadata_cover(lib):
+    """Entries from this library's metadata files that set a poster for an item, a season or an episode."""
+    if lib["key"] in _COVER: return _COVER[lib["key"]]
+    entries = []
+    for src in lib["metadata"]:
+        for doc, where in load_metadata(src):
+            for k, v in ((doc or {}).get("metadata") or {}).items():
+                if not isinstance(v, dict): continue
+                match = v.get("match") or {}
+                ids = {str(x) for x in as_list(v.get("mapping_id")) + as_list(match.get("mapping_id"))}
+                if isinstance(k, int) or str(k).isdigit(): ids.add(str(k))
+                titles = {norm(str(t)) for t in [k if not str(k).isdigit() else None, v.get("title"), v.get("alt_title")]
+                          + as_list(match.get("title")) if t}
+                seasons = {}
+                for sn, sv in (v.get("seasons") or {}).items():
+                    if not isinstance(sv, dict): continue
+                    seasons[int(sn)] = {"poster": poster_of(sv),
+                                        "eps": {int(en): poster_of(ev) for en, ev in (sv.get("episodes") or {}).items() if poster_of(ev)}}
+                e = {"ids": ids, "titles": titles, "year": v.get("year") or match.get("year"), "poster": poster_of(v),
+                     "seasons": seasons, "where": where, "name": str(k)}
+                if e["poster"] or any(s["poster"] or s["eps"] for s in seasons.values()): entries.append(e)
+    _COVER[lib["key"]] = entries
+    return entries
+
+def cover_for(lib, md):
+    """The metadata entry that sets artwork for this Plex item, or None."""
+    ids = {g.get("id", "").split("://", 1)[-1] for g in md.get("Guid", [])}
+    t = {norm(md.get("title", "")), norm(md.get("originalTitle", "") or "")} - {""}
+    for e in metadata_cover(lib):
+        if e["ids"] & ids: return e
+        if e["titles"] & t and (not e["year"] or not md.get("year") or int(e["year"]) == int(md["year"])): return e
+    return None
+
+URL_OK = {}
+def source_ok(src):
+    """Does a poster set in a metadata file work? file_poster: the file exists. url_poster: only checked with
+    --check-urls (one request each). tpdb_poster: assumed fine."""
+    kind, val = src
+    if kind == "file_poster": return os.path.isfile(host_path(val))
+    if kind == "url_poster" and A.check_urls:
+        if val not in URL_OK:
+            try:
+                r = urllib.request.urlopen(urllib.request.Request(val, method="HEAD", headers={"User-Agent": UA}), timeout=30)
+                URL_OK[val] = r.status < 400
+            except urllib.error.HTTPError as e:
+                URL_OK[val] = e.code in (403, 405)                 # some hosts refuse HEAD: not proof it's broken
+            except Exception: URL_OK[val] = False
+        return URL_OK[val]
+    return True
 
 def scan():
-    names, eps, seasons = asset_names()
     res = {}
-    sections = {s["title"]: s for s in plex("/library/sections")["Directory"]}
     for lib in libraries():
-        s = sections.get(lib)
-        if not s: continue
-        r = res[lib] = {"posters": [], "seasons": [], "cards": []}
-        for it in plex(f"/library/sections/{s['key']}/all?includeGuids=1").get("Metadata", []):
-            if s["type"] == "movie":
-                try: folder = os.path.basename(os.path.dirname(it["Media"][0]["Part"][0]["file"]))
-                except (KeyError, IndexError): continue
-                if folder not in names: r["posters"].append(poster_entry(folder, it, "movie"))
-                continue
-            md = plex(f"/library/metadata/{it['ratingKey']}")["Metadata"][0]
-            if not md.get("Location"): continue
-            folder = os.path.basename(md["Location"][0]["path"])
-            if folder not in names: r["posters"].append(poster_entry(folder, md, "show"))
-            ch = [c for c in plex(f"/library/metadata/{it['ratingKey']}/children").get("Metadata", []) if c.get("type") == "season"]
-            have = seasons.get(folder, set())
+        s = sections(lib).get(lib["name"])
+        if not s: log(f"library '{lib['name']}' isn't in Plex"); continue
+        idx = asset_index(lib)
+        r = res[lib["name"]] = {"type": s["type"], "posters": [], "seasons": [], "cards": [], "covered": 0, "broken": []}
+        for it in plex(f"/library/sections/{s['key']}/all?includeGuids=1", lib).get("Metadata", []):
+            kind = "movie" if s["type"] == "movie" else "show"
+            md = it if kind == "movie" else plex(f"/library/metadata/{it['ratingKey']}?includeGuids=1", lib)["Metadata"][0]
+            folder = asset_name(md, kind, lib)
+            if not folder: continue
+            a = idx.get(folder, {"poster": False, "seasons": set(), "eps": set()})
+            cov = cover_for(lib, md)
+            if not a["poster"]:
+                src = cov and cov["poster"]
+                if src and source_ok(src): r["covered"] += 1
+                else:
+                    if src: r["broken"].append((folder, f"{src[0]}: {src[1]} ({cov['where']})"))
+                    r["posters"].append(poster_entry(folder, md, kind))
+            if kind == "movie": continue
+            ch = [c for c in plex(f"/library/metadata/{it['ratingKey']}/children", lib).get("Metadata", []) if c.get("type") == "season"]
+            def season_set(n): return cov and n in cov["seasons"] and cov["seasons"][n]["poster"] and source_ok(cov["seasons"][n]["poster"])
+            have = a["seasons"] | {c.get("index", 0) for c in ch if season_set(c.get("index", 0))}
             miss = sorted(c.get("index", 0) for c in ch if c.get("index", 0) not in have)
             if miss: r["seasons"].append((folder, miss, len(ch), bool(have)))
-            if folder in eps:
-                leaves = plex(f"/library/metadata/{it['ratingKey']}/allLeaves").get("Metadata", [])
+            cov_eps = {(sn, en) for sn, sv in (cov["seasons"] if cov else {}).items() for en, src in sv["eps"].items() if source_ok(src)}
+            if a["eps"] or cov_eps:
+                leaves = plex(f"/library/metadata/{it['ratingKey']}/allLeaves", lib).get("Metadata", [])
                 miss = {}
                 for e in leaves:
-                    key = (e.get("parentIndex", 0), e.get("index", 0))
-                    if key not in eps[folder]: miss.setdefault(key[0], []).append(key[1])
+                    k = (e.get("parentIndex", 0), e.get("index", 0))
+                    if k not in a["eps"] and k not in cov_eps: miss.setdefault(k[0], []).append(k[1])
                 if miss: r["cards"].append((folder, sum(len(v) for v in miss.values()), len(leaves), miss))
-        for k in r: r[k].sort(key=lambda x: (x["folder"] if isinstance(x, dict) else x[0]).lower())
+        for k in ("posters", "seasons", "cards", "broken"): r[k].sort(key=lambda x: (x["folder"] if isinstance(x, dict) else x[0]).lower())
     for lib, r in res.items():                               # where poster artwork can be found
         for p in r["posters"]: tmdb_check(p); p["sources"] = artwork_sources(p)
     return res
@@ -253,14 +422,16 @@ def _mediux(p):
 
 def report(res):
     lines = [f"Kometa missing assets, {TODAY} (posters, season posters, and title cards for shows that have some)",
-             "File names = the item's folder name in the library, e.g. 'Title (Year).jpg', 'Title (Year)_Season01.jpg', 'Title (Year)_S01E05.jpg'", ""]
+             "Asset names = the item's folder name in the library: 'Title (Year).jpg', 'Title (Year)_Season01.jpg', 'Title (Year)_S01E05.jpg' (asset_folders: false) or 'Title (Year)/poster.jpg', 'Season01.jpg', 'S01E05.jpg' (asset_folders: true)", ""]
     summary = ["🖼️ **Missing assets after today's Kometa run** (backgrounds not counted)"]
     for lib, r in res.items():
         cards = sum(c[1] for c in r["cards"])
         part = [f"{len(r['posters'])} posters ({sum(1 for p in r['posters'] if not p['sources'])} with no artwork on ThePosterDB or MediUX)"]
         nm = sum(1 for p in r["posters"] if p.get("mismatch"))
         if nm: part.append(f"⚠️ {nm} possible Plex mismatch{'es' if nm != 1 else ''}")
-        if lib != "Movies": part += [f"{sum(len(s[1]) for s in r['seasons'])} season posters in {len(r['seasons'])} shows", f"{cards} title cards in {len(r['cards'])} shows"]
+        if r["covered"]: part.append(f"{r['covered']} covered by posters in metadata files")
+        if r["broken"]: part.append(f"⚠️ {len(r['broken'])} metadata-file poster{'s' if len(r['broken']) != 1 else ''} not working")
+        if r["type"] != "movie": part += [f"{sum(len(s[1]) for s in r['seasons'])} season posters in {len(r['seasons'])} shows", f"{cards} title cards in {len(r['cards'])} shows"]
         summary.append(f"• **{lib}**: " + ", ".join(part))
         lines.append(f"===== {lib}")
         avail = [p for p in r["posters"] if any(u for _, u in p["sources"])]
@@ -275,7 +446,9 @@ def report(res):
         if mism: lines += [f"   Plex match differs from the folder name ({len(mism)}; fix the match in Plex, links above may be for the wrong item):"] + \
                          [f"     {p['folder']}: {p['mismatch']}" for p in mism]
         lines.append("")
-        if lib != "Movies":
+        if r["broken"]: lines += [f"   posters set in metadata files that don't work ({len(r['broken'])}; listed above too):"] + \
+                                 [f"     {f}: {why}" for f, why in r["broken"]] + [""]
+        if r["type"] != "movie":
             def sname(n): return "Specials" if n == 0 else f"Season {n:02d}"
             some = [x for x in r["seasons"] if x[3]]; none_ = [x for x in r["seasons"] if not x[3]]
             lines += [f"-- Season posters ({sum(len(x[1]) for x in r['seasons'])} in {len(r['seasons'])} shows)"]
@@ -297,12 +470,9 @@ def report(res):
 # ------------------------------------------------------------------ posting
 def webhook():
     if A.webhook: return A.webhook
-    url = conf_value("webhooks", "run_end")
-    if not url.startswith("https://discord.com/api/webhooks/"):
-        txt = open(A.config, errors="replace").read()
-        sec = re.search(r"^webhooks:.*?(?=^\S)", txt, re.S | re.M)
-        m = re.search(r"https://discord(?:app)?\.com/api/webhooks/[^\s'\"]+", sec.group(0) if sec else "")
-        url = m.group(0) if m else ""
+    wh = cfg().get("webhooks") or {}
+    cands = as_list(wh.get("run_end")) + [u for v in wh.values() for u in as_list(v)]
+    url = next((str(u) for u in cands if re.match(r"https://(?:ptb\.|canary\.)?discord(?:app)?\.com/api/webhooks/", str(u))), "")
     if not url: raise SystemExit("no Discord webhook: pass --webhook URL, or set one in config.yml's webhooks section")
     return url
 
@@ -332,28 +502,26 @@ def new_items():
     Posts what's new; quiet when there's nothing to say."""
     now = int(time.time())
     st = json.load(open(STATE)) if os.path.exists(STATE) else {"since": now - 86400, "waiting": {}}
-    names, _, _ = asset_names()
-    sections = {s["title"]: s for s in plex("/library/sections")["Directory"]}
     added = []
     for lib in libraries():
-        s = sections.get(lib)
-        if not s: continue
-        for it in plex(f"/library/sections/{s['key']}/all?includeGuids=1").get("Metadata", []):
+        s_ = sections(lib).get(lib["name"])
+        if not s_: continue
+        idx = asset_index(lib)
+        for it in plex(f"/library/sections/{s_['key']}/all?includeGuids=1", lib).get("Metadata", []):
             if it.get("addedAt", 0) <= st["since"] or it["ratingKey"] in st["waiting"]: continue
-            if s["type"] == "movie":
-                try: folder = os.path.basename(os.path.dirname(it["Media"][0]["Part"][0]["file"]))
-                except (KeyError, IndexError): continue
-                md, kind = it, "movie"
-            else:
-                md, kind = plex(f"/library/metadata/{it['ratingKey']}")["Metadata"][0], "show"
-                if not md.get("Location"): continue
-                folder = os.path.basename(md["Location"][0]["path"])
-            if folder in names: continue
-            e = poster_entry(folder, md, kind); e["lib"] = lib; e["key"] = it["ratingKey"]
+            kind = "movie" if s_["type"] == "movie" else "show"
+            md = it if kind == "movie" else plex(f"/library/metadata/{it['ratingKey']}?includeGuids=1", lib)["Metadata"][0]
+            folder = asset_name(md, kind, lib)
+            if not folder or idx.get(folder, {}).get("poster"): continue
+            cov = cover_for(lib, md)
+            if cov and cov["poster"] and source_ok(cov["poster"]): continue
+            e = poster_entry(folder, md, kind); e["lib"] = lib["name"]; e["key"] = it["ratingKey"]
             tmdb_check(e); e["sources"] = artwork_sources(e); added.append(e)
+    have = {}
+    for lib in libraries(): have[lib["name"]] = asset_index(lib)
     now_found, dropped = [], 0
     for key, w in list(st["waiting"].items()):
-        if w["folder"] in names: st["waiting"].pop(key); continue           # an asset was added meanwhile
+        if have.get(w["lib"], {}).get(w["folder"], {}).get("poster"): st["waiting"].pop(key); continue   # an asset was added meanwhile
         if now - w["first_seen"] > WATCH_DAYS * 86400: st["waiting"].pop(key); dropped += 1; continue
         w["sources"] = artwork_sources(w)
         if any(u for _, u in w["sources"]): now_found.append(w); st["waiting"].pop(key)
@@ -391,11 +559,20 @@ def main():
     ap.add_argument("--new", action="store_true", help="only items added since the last --new run (run it daily)")
     ap.add_argument("--plex-url", help="Plex URL to use instead of config.yml's (e.g. http://localhost:32400)")
     ap.add_argument("--webhook", help="Discord webhook URL instead of the one in config.yml")
-    ap.add_argument("--assets", action="append", help="asset folder (repeat); default: asset_directory from config.yml")
+    ap.add_argument("--assets", action="append", help="asset folder (repeat); default: each library's asset_directory from config.yml")
+    ap.add_argument("--path-map", action="append", metavar="CONTAINER=HOST",
+                    help="Kometa runs in Docker and config.yml has container paths: e.g. --path-map /assets=/srv/kometa/assets (repeat)")
+    ap.add_argument("--library", action="append", help="only this library (repeat); default: every library in config.yml")
+    ap.add_argument("--check-urls", action="store_true", help="also check that url_poster links in metadata files still work")
     ap.add_argument("--state", help="state file for --new (default: next to this script)")
     ap.add_argument("--mediux-url", help="MediUX address to try first (default: https://mediux.io, then https://mediux.pro)")
     A = ap.parse_args()
     A.config = os.path.abspath(os.path.expanduser(A.config))
+    global CONFIG_DIR
+    CONFIG_DIR = os.path.dirname(A.config)
+    if not os.path.isfile(A.config): ap.error(f"config not found: {A.config}")
+    for m in A.path_map or []:
+        if "=" not in m: ap.error(f"--path-map needs CONTAINER=HOST, got {m}")
     if A.mediux_url: MEDIUX_ADDRESSES.insert(0, A.mediux_url.rstrip("/"))
     STATE = A.state or os.path.join(os.path.dirname(os.path.realpath(__file__)), "kometa-missing-assets-state.json")
     if not (A.print or A.post or A.new): ap.error("say what to do: --print, --post or --new")
