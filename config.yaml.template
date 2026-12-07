@@ -147,6 +147,7 @@ libraries:                       # This is called out once within the config.yml
         - 1166631   # Mobile Suit Gundam Hathaway Collection
         - 1769700   # Unbreakable Collection
         - 1786729   # Final Fantasy Triple Collection
+        - 1539140   # Godzilla x Kong Collection
     - folder: config/moviecollections
       # see the wiki for how to use local files, folders, URLs, or files from git
     remove_overlays: false            ## <<< ADD THIS LINE
