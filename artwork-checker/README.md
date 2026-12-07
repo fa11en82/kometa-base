@@ -18,7 +18,7 @@ For each library in your config (backgrounds are ignored):
 
 | Part | What |
 |---|---|
-| **Posters** | Every movie or show with no poster asset, and no working poster in a metadata file. Each gets a ThePosterDB search link and a MediUX link |
+| **Posters** | Every movie or show with no poster asset, and no working poster in a metadata file. Each says what MediUX has (poster count, creators, link, or nothing yet) and gets a ThePosterDB search link |
 | **Season posters** | Every missing season poster. Shows missing only some are listed with the seasons they lack; shows with none get one line each |
 | **Title cards** | Only for shows that already have some. One line per show: `14 episodes missing, S01E01 through S02E04` |
 | **Plex mismatches** | Items whose TMDb match in Plex doesn't fit the folder name (title, including alternative titles, or year), or with no TMDb match at all. Fix these with Plex → **Fix Match** |

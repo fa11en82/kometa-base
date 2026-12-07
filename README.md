@@ -25,7 +25,7 @@ official defaults, so you may already know them from Kometa's
 | `config.yaml.template` | The main config: three Plex libraries (**Movies**, **TV Shows**, **Anime**), what Kometa builds in each, the overlays, and the settings. The logins are at the bottom, left empty for you to fill in |
 | `moviecollections/`, `tvcollections/`, `animecollections/` | My own collections (franchises, studios, universes and so on), loaded as a whole folder by each library |
 | `mytemplates.yml` | Shared templates that the collection files and playlists use (separators, IMDb/TMDb/MDBList list builders, smart filters, the optional Radarr/Sonarr settings) |
-| `artwork-checker/` | The [artwork checker](#artwork-checker): which posters your asset folders are missing, and whether ThePosterDB or MediUX has them |
+| `artwork-checker/` | The [artwork checker](#artwork-checker): which posters your asset folders are missing, what MediUX has for each (official API), and a ThePosterDB search link |
 | `playlistcollection.yml` | Timeline-order playlists across Movies and TV Shows (MCU, Star Wars, Star Trek, Arrowverse, DCAU, Pokémon and more), built from public IMDb and MDBList lists |
 
 Each library also uses Kometa's built-in defaults:
@@ -135,8 +135,9 @@ files and defaults.
 
 ## Artwork checker
 
-[`artwork-checker/`](artwork-checker/) lists the posters your asset library is missing, with ThePosterDB and MediUX
-links to find them. It only builds links and never reads those sites (no scraping). It works with **any** Kometa
+[`artwork-checker/`](artwork-checker/) lists the posters your asset library is missing. For each, it asks MediUX's
+official public API (no account or key) how many posters it has and who made them, with a link, and adds a
+ThePosterDB search link (ThePosterDB has no API, so its pages are never read). It works with **any** Kometa
 setup, not just this one, and can be downloaded on its own.
 
 - **What it checks:** posters, every missing season poster, title cards for shows that have some, and Plex matches
@@ -144,7 +145,8 @@ setup, not just this one, and can be downloaded on its own.
 - **Settings:** read from your own `config.yml`, the way Kometa reads them: per-library settings, `asset_folders`
   true or false, `asset_depth`, and posters set in metadata files (`url_poster`, `file_poster`, `tpdb_poster`).
 - **Where it runs:** on its own with Python, or inside your Kometa container with nothing to install.
-- **Reporting:** posts the list to Discord, and can check new additions daily.
+- **Reporting:** posts the list to Discord, and can check new additions daily, plus titles that had nothing on MediUX
+  and now do (from MediUX's daily activity feed).
 
 Quick start:
 ```
