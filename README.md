@@ -151,6 +151,12 @@ It changes nothing in Kometa, Plex or your assets.
 - ThePosterDB is searched by title and year. MediUX is checked by the item's TMDb ID, and only counts if a set
   there has a poster.
 - It waits 1.5 seconds between requests, so a large library takes a while: about 25 minutes for 500 missing posters.
+- It only reads public web pages, the same ones you'd open in a browser, one page per missing poster. It doesn't use
+  either site's API, doesn't log in, and never uploads or changes anything.
+- **MediUX is moving from mediux.pro to mediux.io.** The checker tries mediux.pro first, then mediux.io, follows a
+  redirect from one to the other, and uses whichever address works. When it isn't mediux.pro, the report says so.
+  Then run it with `--mediux-url https://mediux.io` (or edit `MEDIUX_ADDRESSES` at the top of the script) so the new
+  address is tried first.
 - Each run starts with a self-test: a title that has artwork on both sites is looked up first. Neither site has an
   official way for scripts to ask, so the checker reads their web pages. If a site changes its layout, that site's
   results are shown as "couldn't check" with a warning, instead of quietly reporting "no artwork".

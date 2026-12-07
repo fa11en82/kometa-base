@@ -4,7 +4,8 @@
 For every Plex library in your Kometa config it compares Plex with your asset folders (backgrounds are ignored):
   posters          every movie / show with no poster (<library folder name>.jpg/.png/.webp), split into
                    "no artwork on ThePosterDB or MediUX" and "artwork available" (with links): ThePosterDB by
-                   title + year (its search page), MediUX by TMDb ID (a set with a poster); 1.5 s between requests
+                   title + year (its search page), MediUX by TMDb ID (a set with a poster); 1.5 s between requests.
+                   MediUX is moving from mediux.pro to mediux.io: both are tried (see MEDIUX_ADDRESSES), --mediux-url first
   season posters   seasons with no _SeasonNN file, for shows that have season posters at all
   title cards      only for shows that already have SOME episode title cards (_SNNEMM): one line per show with how
                    many are missing, first through last
@@ -140,12 +141,22 @@ def poster_entry(folder, md, kind):
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
 def fetch(url):
+    """(status, html, final url after redirects); status None = unreachable."""
     time.sleep(1.5)                                          # go easy on both sites
     try:
         r = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=30)
-        return r.status, r.read().decode(errors="replace")
-    except urllib.error.HTTPError as e: return e.code, ""
-    except Exception: return None, ""
+        return r.status, r.read().decode(errors="replace"), r.geturl()
+    except urllib.error.HTTPError as e: return e.code, "", url
+    except Exception: return None, "", url
+
+# MediUX is moving from mediux.pro to mediux.io at some point. The self-test tries these in order and uses the first
+# that shows artwork for the test title (a redirect from .pro to .io is followed and the new address used). When it
+# isn't the first one, the report says so; then put the new address first here. MEDIUX_URL (env) is tried before all.
+MEDIUX_ADDRESSES = [a for a in dict.fromkeys([os.environ.get("MEDIUX_URL"), "https://mediux.pro", "https://mediux.io"]) if a]
+MEDIUX = {"base": None, "tried": []}
+def mediux_page(base, p):
+    return fetch(f"{base.rstrip('/')}/{'movies' if p['kind'] == 'movie' else 'shows'}/{p['tmdb']}")
+def has_mediux_poster(html): return '\\"fileType\\":\\"poster\\"' in html or '"fileType":"poster"' in html
 
 def norm(t): return re.sub(r"[^a-z0-9]", "", t.lower().replace("&", "and"))
 
@@ -182,40 +193,52 @@ CANARY = {"title": "Barry Lyndon", "year": 1975, "tmdb": "3175", "kind": "movie"
 SITE_OK = {}
 def site_ok(site):
     if not SITE_OK:
-        found = dict(_lookup(CANARY))
-        SITE_OK["ThePosterDB"] = bool(found.get("ThePosterDB"))
-        SITE_OK["MediUX"] = bool(found.get("MediUX"))
+        SITE_OK["ThePosterDB"] = any(u for _, u in _tpdb(CANARY))
+        for base in MEDIUX_ADDRESSES:                         # the first MediUX address that works
+            code, html, final = mediux_page(base, CANARY)
+            MEDIUX["tried"].append(f"{base} ({code or 'unreachable'})")
+            if code == 200 and has_mediux_poster(html):
+                m = re.match(r"https?://[^/]+", final); MEDIUX["base"] = m.group(0) if m else base; break
+        SITE_OK["MediUX"] = bool(MEDIUX["base"])
+        if MEDIUX["base"] and MEDIUX["base"] != MEDIUX_ADDRESSES[0]: log(f"self-test: MediUX answered at {MEDIUX['base']} instead of {MEDIUX_ADDRESSES[0]}")
         for k, v in SITE_OK.items():
             if not v: log(f"self-test: {k} didn't show artwork for {CANARY['folder']}; its results count as 'couldn't check'")
     return SITE_OK[site]
 
 def site_warning():
+    out = []
     bad = [k for k, v in SITE_OK.items() if not v]
-    return f"⚠️ Self-test failed for {' and '.join(bad)} (a known title showed no artwork): its results are listed as \"couldn't check\". The site may be down or have changed its pages." if bad else ""
+    if bad: out.append(f"⚠️ Self-test failed for {' and '.join(bad)} (a known title showed no artwork): its results are listed as \"couldn't check\". The site may be down or have changed its pages."
+                       + (f" MediUX addresses tried: {', '.join(MEDIUX['tried'])}." if "MediUX" in bad else ""))
+    if MEDIUX["base"] and MEDIUX["base"] != MEDIUX_ADDRESSES[0]:
+        out.append(f"ℹ️ MediUX now answers at {MEDIUX['base']} ({MEDIUX_ADDRESSES[0]} didn't): links use the new address. Pass --mediux-url with it (or put it first in MEDIUX_ADDRESSES).")
+    return " ".join(out)
 
 def artwork_sources(p):
     """[(site, url)] where poster artwork for this item exists; None as url = couldn't check that site."""
-    found = _lookup(p)
+    site_ok("MediUX")                                         # runs the self-test once (picks the MediUX address)
+    found = _tpdb(p) + _mediux(p)
     for site in ("ThePosterDB", "MediUX"):
         if not site_ok(site) and not any(s == site and u for s, u in found):
             found = [(s, u) for s, u in found if s != site] + [(site, None)]
     return found
 
-def _lookup(p):
+def _tpdb(p):
     found = []
     titles = [p["title"]] + ([p["tmdb_title"]] if p.get("tmdb_title") and not p.get("mismatch") and norm(p["tmdb_title"]) != norm(p["title"]) else [])
     for t in titles:
-        code, html = fetch(f"https://theposterdb.com/search?term={urllib.parse.quote_plus(t)}&section={'movies' if p['kind'] == 'movie' else 'shows'}")
+        code, html, _ = fetch(f"https://theposterdb.com/search?term={urllib.parse.quote_plus(t)}&section={'movies' if p['kind'] == 'movie' else 'shows'}")
         if code != 200: found.append(("ThePosterDB", None)); break
         hit = next((pid for pid, title, year in re.findall(r'href="https://theposterdb\.com/posters/(\d+)">\s*<strong>([^<]+)</strong>\s*\((\d{4})\)', html)
                     if norm(title) == norm(t) and (not p["year"] or abs(int(year) - p["year"]) <= 1)), None)
         if hit: found.append(("ThePosterDB", f"https://theposterdb.com/posters/{hit}")); break
-    if p["tmdb"]:
-        url = f"https://mediux.pro/{'movies' if p['kind'] == 'movie' else 'shows'}/{p['tmdb']}"
-        code, html = fetch(url)
-        if code == 200 and '\\"fileType\\":\\"poster\\"' in html: found.append(("MediUX", url))
-        elif code not in (200, 404, 500): found.append(("MediUX", None))
     return found
+
+def _mediux(p):
+    if not p["tmdb"] or not MEDIUX["base"]: return []          # no working address: the self-test marks it "couldn't check"
+    code, html, final = mediux_page(MEDIUX["base"], p)
+    if code == 200 and has_mediux_poster(html): return [("MediUX", final)]
+    return [] if code in (200, 404, 500) else [("MediUX", None)]
 
 def report(res):
     lines = [f"Kometa missing assets, {TODAY} (posters, season posters, and title cards for shows that have some)",
@@ -354,8 +377,10 @@ def main():
     ap.add_argument("--webhook", help="Discord webhook URL instead of the one in config.yml")
     ap.add_argument("--assets", action="append", help="asset folder (repeat); default: asset_directory from config.yml")
     ap.add_argument("--state", help="state file for --new (default: next to this script)")
+    ap.add_argument("--mediux-url", help="MediUX address to try first (default: https://mediux.pro, then https://mediux.io)")
     A = ap.parse_args()
     A.config = os.path.abspath(os.path.expanduser(A.config))
+    if A.mediux_url: MEDIUX_ADDRESSES.insert(0, A.mediux_url.rstrip("/"))
     STATE = A.state or os.path.join(os.path.dirname(os.path.realpath(__file__)), "kometa-missing-assets-state.json")
     if not (A.print or A.post or A.new): ap.error("say what to do: --print, --post or --new")
     if A.wait:
