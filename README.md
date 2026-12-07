@@ -6,6 +6,11 @@ This is the config I use for my daily [Kometa](https://kometa.wiki) runs, with m
 removed. It is updated automatically from my live setup, so what's here is what I'm actually running. You can use it
 as a starting point for your own.
 
+Several of the custom universes and the timeline playlists here were submitted to Kometa and adopted into its
+official defaults, so you may already know them from Kometa's
+[universe](https://kometa.wiki/en/latest/defaults/both/universe/) and
+[playlist](https://kometa.wiki/en/latest/defaults/playlist/) collections.
+
 - [What's in here](#whats-in-here)
 - [Services you need](#services-you-need)
 - [How to use it](#how-to-use-it)
