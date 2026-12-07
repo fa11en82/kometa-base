@@ -1,14 +1,125 @@
 # kometa-base
 
-Welcome to my shared Kometa script.
+Welcome to my shared Kometa config.
 
-This is a basic (somewhat redacted) copy of my config for kometa daily runs.
-If you would like to implement this as your own config just remove .template from the config.yaml.template and fill in the information required at the bottom, this config uses information from IMDB, MDBList, TMDB, and adds Charts for TMDB, SIMKL, AniList, and MyAnimeList (so logins/API connections will be needed where appropriate)
+This is the config I use for my daily [Kometa](https://kometa.wiki) runs, with my own logins and server details
+removed. It is updated automatically from my live setup, so what's here is what I'm actually running. You can use it
+as a starting point for your own.
 
-In addition to this script I also keep an assets directory that has 4 sub-directories:
-- Anime
-- Collections
-- Movies
-- TV Shows
+- [What's in here](#whats-in-here)
+- [Services you need](#services-you-need)
+- [How to use it](#how-to-use-it)
+- [The asset library](#the-asset-library)
+- [Tips](#tips)
 
-By keeping them organized this way I can add or replace posters, backgrounds, and title cards as necessary without having to dig too deeply, this is my own personal preference for organization so it is reflected that way in the asset_directory portion of the yaml.
+## What's in here
+
+| File | What it does |
+|---|---|
+| `config.yaml.template` | The main config: three Plex libraries (**Movies**, **TV Shows**, **Anime**), what Kometa builds in each, the overlays, and the settings. The logins are at the bottom, left empty for you to fill in |
+| `moviecollections/`, `tvcollections/`, `animecollections/` | My own collections (franchises, studios, universes and so on), loaded as a whole folder by each library |
+| `mytemplates.yml` | Shared templates that the collection files and playlists use (separators, IMDb/TMDb/MDBList list builders, smart filters, the optional Radarr/Sonarr settings) |
+| `playlistcollection.yml` | Timeline-order playlists across Movies and TV Shows (MCU, Star Wars, Star Trek, Arrowverse, DCAU, Pokémon and more), built from public IMDb and MDBList lists |
+
+Each library also uses Kometa's built-in defaults:
+- **Movies and TV Shows:** basic, IMDb, TMDb and SIMKL charts, streaming services, universes, seasonal, "based on", awards (Oscars, BAFTA, Emmys, Golden Globes and more) and franchises, plus resolution overlays.
+- **Anime:** AniList and MyAnimeList charts, AniDB, streaming services, plus audio-language-count overlays on episodes.
+
+## Services you need
+
+| Service | Needed for | Where it goes in the config |
+|---|---|---|
+| **Plex** | Everything. Kometa works on your Plex libraries | `plex:` url + token (**required**) |
+| **TMDb** API key | Everything. Most collections are built from TMDb lists and IDs | `tmdb:` apikey (**required**) |
+| **MDBList** API key | The many collections and playlists built from MDBList lists | `mdblist:` apikey |
+| **MyAnimeList** client ID + secret | The MyAnimeList charts in Anime | `mal:` (Kometa asks you to authorize it on the first run) |
+| SIMKL account | The SIMKL charts in Movies and TV Shows | see [the Kometa wiki](https://kometa.wiki) for authorizing SIMKL |
+| Tautulli | Optional: "most watched/popular on this server" charts | `tautulli:` |
+| OMDb API key | Optional: extra ratings | `omdb:` |
+| Radarr / Sonarr | Optional: only if you want Kometa to add missing items (off in this config) | `radarr:` / `sonarr:` |
+| Trakt, Notifiarr, Gotify, ntfy, GitHub, webhooks | Optional | their own sections |
+
+IMDb, AniList and AniDB need no login.
+
+The free tiers of TMDb, MDBList and MyAnimeList are enough.
+
+## How to use it
+
+1. **Install Kometa.** Docker is easiest; see the [Kometa install guide](https://kometa.wiki/en/latest/kometa/install/overview/).
+   Its config folder is `/config` inside the container.
+2. **Copy these files into your Kometa config folder:**
+   ```
+   config/
+   ├── config.yml                  ← config.yaml.template, renamed
+   ├── mytemplates.yml
+   ├── playlistcollection.yml
+   ├── moviecollections/
+   ├── tvcollections/
+   ├── animecollections/
+   └── assets/                     ← see "The asset library" below
+   ```
+3. **Fill in the bottom of `config.yml`.** At least the Plex URL and token and your TMDb API key, then the keys for
+   the other services you want (see the table above). Replace the example `192.168.1.12` addresses with your own servers.
+4. **Match your library names.** The libraries are called `Movies`, `TV Shows` and `Anime`. Rename them in the config
+   to match your Plex library names exactly, or delete one you don't have.
+5. **Trim to taste.** Remove any `- default:` line or collection file you don't want, and change the
+   `template_variables` (for example the resolution overlays, which only mark 4K here).
+6. **Run it once by hand** to see the result, then let Kometa's own schedule take over (mine runs daily):
+   ```
+   docker exec kometa python /app/kometa/kometa.py -r -c /config/config.yml        # full run
+   docker exec kometa python /app/kometa/kometa.py -co -r -c /config/config.yml    # collections only
+   docker exec kometa python /app/kometa/kometa.py -ov -r -c /config/config.yml    # overlays only
+   docker exec kometa python /app/kometa/kometa.py -op -r -c /config/config.yml    # posters (operations) only
+   ```
+   The first run takes a long time while it fills its cache. Later runs are much faster.
+
+## The asset library
+
+Assets are your own images: posters, backgrounds, season posters and episode title cards. Kometa puts them on your
+Plex items in place of the ones Plex downloads. I keep them in one `assets` folder with 4 subfolders:
+
+```
+assets/
+├── Anime/         anime shows and their seasons/episodes
+├── Collections/   posters and backgrounds for the collections and playlists
+├── Movies/        movies
+└── TV Shows/      shows and their seasons/episodes
+```
+
+All 4 are listed under `asset_directory` in the config. Kometa searches **all of them for every item**, so the split
+is only for keeping things tidy: an image works in whichever folder it is in. Each folder is flat (no subfolders)
+because the config has `asset_folders: false`. The files are named like this:
+
+| Image | File name |
+|---|---|
+| Movie or show poster | `Movie Name (Year).jpg` |
+| Background | `Movie Name (Year)_background.jpg` |
+| Season poster | `Show Name (Year)_Season01.jpg` |
+| Episode title card | `Show Name (Year)_S01E01.jpg` |
+| Collection poster | `Collection Name.jpg` (exactly the collection's name in Plex) |
+| Collection background | `Collection Name_background.jpg` |
+
+- The name has to match the item's **folder name in your media library**, not just its title. For example, the folder
+  `/movies/Dune (2021)/` needs `Dune (2021).jpg`.
+- `.jpg`, `.png` and `.webp` all work.
+
+How these settings use the asset library:
+- `prioritize_assets: true`: your image wins over any poster set by a collection file or a default.
+- `assets_for_all: true` (in each library's `operations`): assets are applied to every item in the library, not only
+  to items inside a collection.
+- `show_missing_assets: true`: the log lists items with no asset, which is handy for finding gaps.
+- `create_asset_folders: false` and `download_url_assets: false`: Kometa never writes into the asset folders itself.
+  They hold only what you put there.
+
+To change a poster: drop a correctly named image into the right folder, then run the posters-only command above.
+
+If you don't want assets at all, delete the `asset_directory` lines. Kometa then uses the posters from the collection
+files and defaults.
+
+## Tips
+
+- `playlist_sync_to_users: all` shares the playlists with every user on your Plex server. Set it to your own username
+  to keep them to yourself.
+- `minimum_items: 2`: a collection with fewer than 2 matching items in your library isn't created.
+- Kometa's own [defaults documentation](https://kometa.wiki/en/latest/defaults/guide/) explains every `- default:`
+  entry and its `template_variables`.
