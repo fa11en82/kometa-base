@@ -97,7 +97,7 @@ collections:
     sort_title: "!040_Dune Universe"
     summary: Dune is a science fiction novel written by Frank Herbert and published in 1965. A joint winner of the 1966 Hugo Award and the winner of the first Nebula Award for Best Novel, Dune is popularly considered one of the greatest science fiction novels of all time, is frequently cited as the best-selling science fiction novel in history and was the first bestselling hardcover science fiction novel ever.
   Hellaverse:
-    tvdb_list: https://thetvdb.com/lists/17273
+    tmdb_list: 8717372
     collection_order: release
     summary: The Hellaverse is the extended adult animated musical comedy media franchise for the Hazbin Hotel universe created by Vivienne Medrano (Vivziepop), encompassing Hazbin Hotel and its spin-off series set within the same universe across Hell, Heaven, and Earth.
   In Association With DC:
