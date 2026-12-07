@@ -426,6 +426,20 @@ settings:
   overlay_artwork_quality:
   show_unfiltered: false
   auto_sort_hubs:
+plex:                              # REQUIRED
+  url: http://192.168.1.12:32400   # Enter Plex URL (REQUIRED); this needs to point to your server, not app.plex.tv
+  token:                           # Enter Plex Token (REQUIRED)
+  timeout: 60
+  db_cache: 40
+  clean_bundles: false
+  empty_trash: false
+  optimize: false
+  verify_ssl: true
+tmdb:                              # REQUIRED
+  apikey:                          # Enter TMDb API Key (REQUIRED)
+  cache_expiration: 60
+  language: en
+  region:
 webhooks:                          # Can be individually specified per library as well
   changes:
   delete:
