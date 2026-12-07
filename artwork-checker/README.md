@@ -1,6 +1,6 @@
 # Kometa artwork checker
 
-`kometa-missing-assets.py` lists the posters your Kometa asset library is missing, with links to look for them.
+`kometa-missing-assets.py` lists the posters your Kometa asset library is missing, and what MediUX has for each.
 It reads your existing Kometa `config.yml` and works with any Kometa setup. You don't need the rest of kometa-base.
 It never changes anything in Kometa, Plex or your assets.
 
@@ -24,14 +24,15 @@ For each library in your config (backgrounds are ignored):
 | **Plex mismatches** | Items whose TMDb match in Plex doesn't fit the folder name (title, including alternative titles, or year), or with no TMDb match at all. Fix these with Plex → **Fix Match** |
 | **Metadata-file posters** | Items covered by `url_poster`, `file_poster` or `tpdb_poster` are counted as covered. A `file_poster` whose file is missing is reported. So is a `url_poster` link that no longer works, when run with `--check-urls` |
 
-**No scraping:** the checker never downloads or reads anything from ThePosterDB or MediUX.
-- **Links only:** for each missing poster it builds two links for you to open: a ThePosterDB search for the title,
-  and the item's MediUX page (from its TMDb ID). ThePosterDB has no public search API, and MediUX's API needs an
-  account, so reading their pages would be scraping. Whether artwork exists is for you to see when you click.
-- **Other services:** it talks only to your own Plex server, the TMDb API with your own key, and Discord when posting.
-- **MediUX is moving from mediux.pro to mediux.io.** Once per run the checker asks whether mediux.io is online (only
-  the status code; no page is read). Links go to mediux.io once it is, otherwise to mediux.pro, and the report says
-  so once when that changes. `--mediux-url` sets the address yourself and skips that check.
+**Where artwork comes from:**
+- **MediUX, through its official API.** For each missing poster the checker looks the title up by its TMDb ID on
+  MediUX's public API (`api.mediux.io`, no account or key, [docs](https://docs.mediux.io/api/)). The report says how many
+  posters MediUX has and who made them, with a link to the title on mediux.io, or "nothing on MediUX yet".
+  It follows MediUX's API rules: one request at a time, answers kept in `kometa-missing-assets-mediux.json` and
+  revalidated (an unchanged answer costs nothing), no polling. If MediUX says "too many requests" or is down, the rest
+  of that run is marked "not checked" and the next run waits as long as MediUX asked. `--no-mediux` turns it off.
+- **ThePosterDB: a search link only.** It has no public API, so its pages are never fetched (no scraping).
+- **Other services:** your own Plex server, the TMDb API with your own key, and Discord when posting.
 
 ## Install
 
@@ -83,8 +84,10 @@ python3 kometa-missing-assets.py --config CONFIG --wait --post     # first wait 
 python3 kometa-missing-assets.py --config CONFIG --new             # only items added since the last --new run
 python3 kometa-missing-assets.py --config CONFIG --print --library "TV Shows"   # one library
 ```
-**`--new`** checks items added since its last run that have no poster, and posts them with their links. It posts only
-when there's something to report. It keeps its place in `kometa-missing-assets-state.json` next to the script
+**`--new`** checks items added since its last run that have no poster, and posts them with what MediUX has and a
+ThePosterDB link. Titles with nothing on MediUX are watched for 60 days: `--new` reads MediUX's daily activity feed
+(one request per day, not one per title) and posts when one of them gets posters. It posts only when there's
+something to report. It keeps its place in `kometa-missing-assets-state.json` next to the script
 (`--state FILE` to move it).
 
 ## Fit it to your setup
@@ -189,7 +192,9 @@ finish.
 | `--check-urls` | Test every `url_poster` link used to cover a missing poster |
 | `--webhook URL` | Post to this Discord webhook instead of the config's |
 | `--state FILE` | Where `--new` keeps its place |
-| `--mediux-url URL` | The MediUX address for links (the `MEDIUX_URL` environment variable works too). Default: mediux.io once it's online, else mediux.pro |
+| `--mediux-url URL` | The MediUX website for links (the `MEDIUX_URL` environment variable works too). Default: https://mediux.io |
+| `--mediux-cache FILE` | Where MediUX answers and the watch list are kept. Default: next to the state file |
+| `--no-mediux` | Don't ask MediUX's API; ThePosterDB search links only |
 
 ## Troubleshooting
 
@@ -201,4 +206,7 @@ finish.
 - **Everything is reported missing:** check `asset_folders`. With `true`, posters must be `<Title (Year)>/poster.jpg`;
   with `false`, `<Title (Year)>.jpg`. The name must match the item's folder name in your library exactly.
 - **Can't reach Plex:** the config's URL may only work inside Docker. Use `--plex-url`.
-- **A MediUX link goes to the old site:** pass `--mediux-url https://mediux.io` (or the current address).
+- **"MediUX said too many requests":** nothing to do; the next run waits the time MediUX asked for, then carries on
+  from its saved answers.
+- **A title is "not on MediUX yet" but you see it there:** new titles can take up to an hour to show up in MediUX's
+  lookup. Check that Plex matched the right TMDb ID.
