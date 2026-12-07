@@ -108,6 +108,16 @@ because the config has `asset_folders: false`. The files are named like this:
   `/movies/Dune (2021)/` needs `Dune (2021).jpg`.
 - `.jpg`, `.png` and `.webp` all work.
 
+**Why it's set up this way:** many collections exist in more than one library (a franchise with both movies and
+shows, for example). Because every library searches every asset folder, each collection's poster is kept once in
+`Collections/` and used everywhere, instead of being duplicated in each library's folder.
+
+**Same name and year:** the flip side is that a movie and a show (or an anime) with the same name and year, such as
+`Title (2020)` in both Movies and TV Shows, both match the same file, so one of them gets the other's artwork. To fix
+it, make their folder names in your media library different, then name their assets to match. A common way is to add
+the ID to the folder name, for example `Title (2020) {tmdb-12345}`, which Plex also understands. Then rename that
+item's poster, background, season and episode images to the new folder name, so the right artwork is applied to each.
+
 How these settings use the asset library:
 - `prioritize_assets: true`: your image wins over any poster set by a collection file or a default.
 - `assets_for_all: true` (in each library's `operations`): assets are applied to every item in the library, not only
