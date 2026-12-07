@@ -135,8 +135,9 @@ files and defaults.
 
 ## Artwork checker
 
-[`artwork-checker/`](artwork-checker/) lists the posters your asset library is missing, with links to ThePosterDB and
-MediUX where artwork exists. It works with **any** Kometa setup, not just this one, and can be downloaded on its own.
+[`artwork-checker/`](artwork-checker/) lists the posters your asset library is missing, with ThePosterDB and MediUX
+links to find them. It only builds links and never reads those sites (no scraping). It works with **any** Kometa
+setup, not just this one, and can be downloaded on its own.
 
 - **What it checks:** posters, every missing season poster, title cards for shows that have some, and Plex matches
   that don't fit the folder name.

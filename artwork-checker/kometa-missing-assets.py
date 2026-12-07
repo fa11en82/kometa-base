@@ -2,18 +2,14 @@
 """kometa-missing-assets: which posters are missing from your Kometa asset folders, and where to get them.
 
 For every Plex library in your Kometa config it compares Plex with your asset folders (backgrounds are ignored):
-  posters          every movie / show with no poster (<library folder name>.jpg/.png/.webp), split into
-                   "no artwork on ThePosterDB or MediUX" and "artwork available" (with links): ThePosterDB by
-                   title + year (its search page), MediUX by TMDb ID (a set with a poster); 1.5 s between requests.
-                   MediUX is moving from mediux.pro to mediux.io: .io is used once live, else .pro (MEDIUX_ADDRESSES), --mediux-url first
+  posters          every movie / show with no poster, each with a ThePosterDB search link and a MediUX link (by
+                   TMDb ID). Links only: nothing is downloaded or read from either site (no scraping). MediUX links
+                   go to mediux.io once it's online, else mediux.pro (--mediux-url to choose)
   season posters   every show's seasons with no _SeasonNN file; shows with none at all are listed on one line each
   title cards      only for shows that already have SOME episode title cards (_SNNEMM): one line per show with how
                    many are missing, first through last
   Plex matches     each reported item's TMDb match in Plex is checked on TMDb: a title (incl. alternative titles)
                    or year that doesn't fit the folder name, or no TMDb match at all, is flagged
-  self-test        each run first looks up a title that has artwork on both sites; if a site shows nothing for it,
-                   that site's results count as "couldn't check" and the report says so (both sites are read from
-                   their web pages, so a site redesign would otherwise look like "no artwork")
 
 Settings come from your Kometa config.yml, read the way Kometa reads them: each library (and library_name) under
 libraries:, with the global settings: overridden by the library's own settings: block - asset_directory (one or a
@@ -301,33 +297,12 @@ def scan():
                 if miss: r["cards"].append((folder, sum(len(v) for v in miss.values()), len(leaves), miss))
         for k in ("posters", "seasons", "cards", "broken"): r[k].sort(key=lambda x: (x["folder"] if isinstance(x, dict) else x[0]).lower())
     for lib, r in res.items():                               # where poster artwork can be found
-        for p in r["posters"]: tmdb_check(p); p["sources"] = artwork_sources(p)
+        for p in r["posters"]: tmdb_check(p); p["links"] = artwork_links(p)
     return res
 
 def poster_entry(folder, md, kind):
     tmdb = next((g["id"][7:] for g in md.get("Guid", []) if g.get("id", "").startswith("tmdb://")), None)
     return {"folder": folder, "title": md.get("title", ""), "year": md.get("year"), "tmdb": tmdb, "kind": kind}
-
-UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
-def fetch(url):
-    """(status, html, final url after redirects); status None = unreachable."""
-    time.sleep(1.5)                                          # go easy on both sites
-    try:
-        r = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=30)
-        return r.status, r.read().decode(errors="replace"), r.geturl()
-    except urllib.error.HTTPError as e: return e.code, "", url
-    except Exception: return None, "", url
-
-# MediUX is moving from mediux.pro to mediux.io . The self-test tries these in order and uses the
-# first that shows artwork for the test title: mediux.io as soon as it's live, mediux.pro until then (redirects are
-# followed). The address used is remembered in mediux-address.txt; the report says so once when it changes.
-# MEDIUX_URL (env) is tried before all. Once mediux.pro is gone for good, it can be removed from the list.
-MEDIUX_ADDRESSES = [a for a in dict.fromkeys([os.environ.get("MEDIUX_URL"), "https://mediux.io", "https://mediux.pro"]) if a]
-MEDIUX_SEEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kometa-missing-assets-mediux.txt")
-MEDIUX = {"base": None, "tried": []}
-def mediux_page(base, p):
-    return fetch(f"{base.rstrip('/')}/{'movies' if p['kind'] == 'movie' else 'shows'}/{p['tmdb']}")
-def has_mediux_poster(html): return '\\"fileType\\":\\"poster\\"' in html or '"fileType":"poster"' in html
 
 def norm(t): return re.sub(r"[^a-z0-9]", "", t.lower().replace("&", "and"))
 
@@ -359,66 +334,43 @@ def tmdb_check(p):
     y_ok = not (year and f_year) or abs(year - f_year) <= 1
     if not (t_ok and y_ok): p["mismatch"] = f"Plex matched it to TMDb '{title} ({year or '?'})' (tmdb {p['tmdb']})"
 
-# ---- are the two sites' pages still readable? Checked once per run with a title that has artwork on both
-CANARY = {"title": "Barry Lyndon", "year": 1975, "tmdb": "3175", "kind": "movie", "folder": "Barry Lyndon (1975)"}
-SITE_OK = {}
-def site_ok(site):
-    if not SITE_OK:
-        SITE_OK["ThePosterDB"] = any(u for _, u in _tpdb(CANARY))
-        for base in MEDIUX_ADDRESSES:                         # the first MediUX address that works
-            code, html, final = mediux_page(base, CANARY)
-            MEDIUX["tried"].append(f"{base} ({code or 'unreachable'})")
-            if code == 200 and has_mediux_poster(html):
-                m = re.match(r"https?://[^/]+", final); MEDIUX["base"] = m.group(0) if m else base; break
-        SITE_OK["MediUX"] = bool(MEDIUX["base"])
-        try: MEDIUX["last"] = open(MEDIUX_SEEN).read().strip()
-        except OSError: MEDIUX["last"] = None
-        if MEDIUX["base"]:
-            log(f"self-test: MediUX at {MEDIUX['base']}" + (f" (was {MEDIUX['last']})" if MEDIUX["last"] and MEDIUX["last"] != MEDIUX["base"] else ""))
-            try: open(MEDIUX_SEEN, "w").write(MEDIUX["base"] + "\n")
-            except OSError: pass
-        for k, v in SITE_OK.items():
-            if not v: log(f"self-test: {k} didn't show artwork for {CANARY['folder']}; its results count as 'couldn't check'")
-    return SITE_OK[site]
+UA = "kometa-missing-assets"
 
-def site_warning():
-    out = []
-    bad = [k for k, v in SITE_OK.items() if not v]
-    if bad: out.append(f"⚠️ Self-test failed for {' and '.join(bad)} (a known title showed no artwork): its results are listed as \"couldn't check\". The site may be down or have changed its pages."
-                       + (f" MediUX addresses tried: {', '.join(MEDIUX['tried'])}." if "MediUX" in bad else ""))
-    if MEDIUX["base"] and MEDIUX.get("last") and MEDIUX["last"] != MEDIUX["base"]:
-        out.append(f"ℹ️ MediUX links now use {MEDIUX['base']} (before: {MEDIUX['last']}).")
-    live_unread = [t.split(" ")[0] for t in MEDIUX["tried"] if t.endswith("(200)") and not t.startswith(MEDIUX["base"] or "-")]
-    if live_unread:
-        out.append(f"⚠️ {', '.join(live_unread)} is up, but the artwork check doesn't recognise its pages (layout changed?): "
-                   f"using {MEDIUX['base'] or 'nothing'} instead. has_mediux_poster() in the script needs updating.")
-    return " ".join(out)
+# ---- where to find artwork: LINKS ONLY. Nothing is downloaded or read from ThePosterDB or MediUX (no scraping):
+# ThePosterDB has no public search API and MediUX's API needs an account, so each missing poster gets a ThePosterDB
+# search link and a MediUX page link (by TMDb ID) to open yourself. The only contact with either site is one check
+# per run of whether mediux.io is online yet (status code only, no content read): MediUX is moving there from
+# mediux.pro, and links follow once it's live. MEDIUX_URL (environment) sets the address and skips that check.
+MEDIUX = {"base": None, "last": None}
+MEDIUX_SEEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kometa-missing-assets-mediux.txt")
+def mediux_base():
+    if MEDIUX["base"] is None:
+        base = os.environ.get("MEDIUX_URL", "").rstrip("/")
+        if not base:
+            base = "https://mediux.pro"
+            try:
+                r = urllib.request.urlopen(urllib.request.Request("https://mediux.io/", method="HEAD",
+                                           headers={"User-Agent": "kometa-missing-assets"}), timeout=15)
+                if r.status < 400: base = "https://mediux.io"
+            except Exception: pass
+        MEDIUX["base"] = base
+        try: MEDIUX["last"] = open(MEDIUX_SEEN).read().strip() or None
+        except OSError: pass
+        try: open(MEDIUX_SEEN, "w").write(base + "\n")
+        except OSError: pass
+    return MEDIUX["base"]
 
-def artwork_sources(p):
-    """[(site, url)] where poster artwork for this item exists; None as url = couldn't check that site."""
-    site_ok("MediUX")                                         # runs the self-test once (picks the MediUX address)
-    found = _tpdb(p) + _mediux(p)
-    for site in ("ThePosterDB", "MediUX"):
-        if not site_ok(site) and not any(s == site and u for s, u in found):
-            found = [(s, u) for s, u in found if s != site] + [(site, None)]
-    return found
+def mediux_note():
+    b = mediux_base()
+    return f"ℹ️ MediUX links now go to {b} (before: {MEDIUX['last']})." if MEDIUX["last"] and MEDIUX["last"] != b else ""
 
-def _tpdb(p):
-    found = []
-    titles = [p["title"]] + ([p["tmdb_title"]] if p.get("tmdb_title") and not p.get("mismatch") and norm(p["tmdb_title"]) != norm(p["title"]) else [])
-    for t in titles:
-        code, html, _ = fetch(f"https://theposterdb.com/search?term={urllib.parse.quote_plus(t)}&section={'movies' if p['kind'] == 'movie' else 'shows'}")
-        if code != 200: found.append(("ThePosterDB", None)); break
-        hit = next((pid for pid, title, year in re.findall(r'href="https://theposterdb\.com/posters/(\d+)">\s*<strong>([^<]+)</strong>\s*\((\d{4})\)', html)
-                    if norm(title) == norm(t) and (not p["year"] or abs(int(year) - p["year"]) <= 1)), None)
-        if hit: found.append(("ThePosterDB", f"https://theposterdb.com/posters/{hit}")); break
-    return found
-
-def _mediux(p):
-    if not p["tmdb"] or not MEDIUX["base"]: return []          # no working address: the self-test marks it "couldn't check"
-    code, html, final = mediux_page(MEDIUX["base"], p)
-    if code == 200 and has_mediux_poster(html): return [("MediUX", final)]
-    return [] if code in (200, 404, 500) else [("MediUX", None)]
+def artwork_links(p):
+    """[(site, url)]: a ThePosterDB search and, with a TMDb ID, the item's MediUX page. Built here, not fetched."""
+    sect = "movies" if p["kind"] == "movie" else "shows"
+    t = p["tmdb_title"] if p.get("tmdb_title") and not p.get("mismatch") else p["title"]
+    out = [("ThePosterDB", f"https://theposterdb.com/search?term={urllib.parse.quote_plus(t)}&section={sect}")]
+    if p.get("tmdb"): out.append(("MediUX", f"{mediux_base()}/{sect}/{p['tmdb']}"))
+    return out
 
 def report(res):
     lines = [f"Kometa missing assets, {TODAY} (posters, season posters, and title cards for shows that have some)",
@@ -426,7 +378,7 @@ def report(res):
     summary = ["🖼️ **Missing assets after today's Kometa run** (backgrounds not counted)"]
     for lib, r in res.items():
         cards = sum(c[1] for c in r["cards"])
-        part = [f"{len(r['posters'])} posters ({sum(1 for p in r['posters'] if not p['sources'])} with no artwork on ThePosterDB or MediUX)"]
+        part = [f"{len(r['posters'])} posters"]
         nm = sum(1 for p in r["posters"] if p.get("mismatch"))
         if nm: part.append(f"⚠️ {nm} possible Plex mismatch{'es' if nm != 1 else ''}")
         if r["covered"]: part.append(f"{r['covered']} covered by posters in metadata files")
@@ -434,14 +386,8 @@ def report(res):
         if r["type"] != "movie": part += [f"{sum(len(s[1]) for s in r['seasons'])} season posters in {len(r['seasons'])} shows", f"{cards} title cards in {len(r['cards'])} shows"]
         summary.append(f"• **{lib}**: " + ", ".join(part))
         lines.append(f"===== {lib}")
-        avail = [p for p in r["posters"] if any(u for _, u in p["sources"])]
-        none = [p for p in r["posters"] if not p["sources"]]
-        unsure = [p for p in r["posters"] if p["sources"] and not any(u for _, u in p["sources"])]
-        lines += [f"-- Posters ({len(r['posters'])})", f"   no artwork on ThePosterDB or MediUX ({len(none)}):"]
-        lines += [f"     {p['folder']}" for p in none]
-        lines += [f"   artwork available ({len(avail)}):"]
-        lines += [f"     {p['folder']}: " + "  ".join(f"{site} {u}" for site, u in p["sources"] if u) for p in avail]
-        if unsure: lines += [f"   couldn't check ({len(unsure)}):"] + [f"     {p['folder']}" for p in unsure]
+        lines += [f"-- Posters ({len(r['posters'])}; links to look for artwork)"]
+        lines += [f"     {p['folder']}: " + "  ".join(f"{site} {u}" for site, u in p["links"]) for p in r["posters"]]
         mism = [p for p in r["posters"] if p.get("mismatch")]
         if mism: lines += [f"   Plex match differs from the folder name ({len(mism)}; fix the match in Plex, links above may be for the wrong item):"] + \
                          [f"     {p['folder']}: {p['mismatch']}" for p in mism]
@@ -463,7 +409,7 @@ def report(res):
                 span = f"S{s1:02d}E{e1:02d}" if n == 1 else f"S{s1:02d}E{e1:02d} through S{s2:02d}E{e2:02d}"
                 lines.append(f"  {f}: {n} episode{'s' if n != 1 else ''} missing, {span}")
             lines.append("")
-    if site_warning(): summary.append(site_warning()); lines.insert(2, site_warning())
+    if mediux_note(): summary.append(mediux_note()); lines.insert(2, mediux_note())
     summary.append("Full list attached.")
     return "\n".join(summary), "\n".join(lines) + "\n"
 
@@ -487,7 +433,6 @@ def post(content, filename, body):
 
 # ------------------------------------------------------------------ new items (daily)
 STATE = None                                             # set from --state
-WATCH_DAYS = 60
 
 def post_text(content, filename):
     """Short message as is; longer ones as a summary + attached file."""
@@ -498,17 +443,16 @@ def post_text(content, filename):
     else: post(content.split("\n", 1)[0] + "\nFull list attached.", filename, content + "\n")
 
 def new_items():
-    """Items added since the last check with no poster asset; plus re-check of earlier ones that had no artwork anywhere.
-    Posts what's new; quiet when there's nothing to say."""
+    """Items added since the last check with no poster asset, with links to look for artwork. Quiet when there are none."""
     now = int(time.time())
-    st = json.load(open(STATE)) if os.path.exists(STATE) else {"since": now - 86400, "waiting": {}}
+    st = json.load(open(STATE)) if os.path.exists(STATE) else {"since": now - 86400}
     added = []
     for lib in libraries():
         s_ = sections(lib).get(lib["name"])
         if not s_: continue
         idx = asset_index(lib)
         for it in plex(f"/library/sections/{s_['key']}/all?includeGuids=1", lib).get("Metadata", []):
-            if it.get("addedAt", 0) <= st["since"] or it["ratingKey"] in st["waiting"]: continue
+            if it.get("addedAt", 0) <= st["since"]: continue
             kind = "movie" if s_["type"] == "movie" else "show"
             md = it if kind == "movie" else plex(f"/library/metadata/{it['ratingKey']}?includeGuids=1", lib)["Metadata"][0]
             folder = asset_name(md, kind, lib)
@@ -516,37 +460,17 @@ def new_items():
             cov = cover_for(lib, md)
             if cov and cov["poster"] and source_ok(cov["poster"]): continue
             e = poster_entry(folder, md, kind); e["lib"] = lib["name"]; e["key"] = it["ratingKey"]
-            tmdb_check(e); e["sources"] = artwork_sources(e); added.append(e)
-    have = {}
-    for lib in libraries(): have[lib["name"]] = asset_index(lib)
-    now_found, dropped = [], 0
-    for key, w in list(st["waiting"].items()):
-        if have.get(w["lib"], {}).get(w["folder"], {}).get("poster"): st["waiting"].pop(key); continue   # an asset was added meanwhile
-        if now - w["first_seen"] > WATCH_DAYS * 86400: st["waiting"].pop(key); dropped += 1; continue
-        w["sources"] = artwork_sources(w)
-        if any(u for _, u in w["sources"]): now_found.append(w); st["waiting"].pop(key)
-    for e in added:
-        if not e["sources"]:
-            st["waiting"][e["key"]] = {k: e[k] for k in ("folder", "title", "year", "tmdb", "kind", "lib")} | {"first_seen": now}
-    st["since"] = now
-    def links(e): return " · ".join(f"[{site}](<{u}>)" for site, u in e["sources"] if u)
+            tmdb_check(e); e["links"] = artwork_links(e); added.append(e)
+    st.pop("waiting", None); st["since"] = now
+    def links(e): return " · ".join(f"[{site}](<{u}>)" for site, u in e["links"])
     msg = []
     if added:
-        avail = [e for e in added if any(u for _, u in e["sources"])]
-        none = [e for e in added if not e["sources"]]
-        unsure = [e for e in added if e["sources"] and not any(u for _, u in e["sources"])]
         msg.append(f"🆕 **{len(added)} newly added item{'s' if len(added) != 1 else ''} without a poster asset**")
-        msg += [f"• {e['lib']}: `{e['folder']}` — {links(e)}" for e in avail]
-        msg += [f"• {e['lib']}: `{e['folder']}` — no artwork on ThePosterDB or MediUX yet (re-checked daily)" for e in none]
-        msg += [f"• {e['lib']}: `{e['folder']}` — couldn't check ThePosterDB/MediUX" for e in unsure]
+        msg += [f"• {e['lib']}: `{e['folder']}` — {links(e)}" for e in added]
         msg += [f"  ⚠️ `{e['folder']}`: {e['mismatch']}; fix the match in Plex" for e in added if e.get("mismatch")]
-    if now_found:
-        msg.append(f"✅ **Artwork now available** for {len(now_found)} earlier item{'s' if len(now_found) != 1 else ''}")
-        msg += [f"• {e['lib']}: `{e['folder']}` — {links(e)}" for e in now_found]
-    if msg and site_warning(): msg.append(site_warning())
+        if mediux_note(): msg.append(mediux_note())
     if msg: post_text("\n".join(msg), f"kometa-new-items-{TODAY}.txt"); log("posted:", msg[0])
     else: log("nothing new")
-    if dropped: log(f"stopped watching {dropped} item(s) after {WATCH_DAYS} days")
     tmp = STATE + ".part"; json.dump(st, open(tmp, "w"), indent=1); os.replace(tmp, STATE)
 
 def main():
@@ -565,7 +489,7 @@ def main():
     ap.add_argument("--library", action="append", help="only this library (repeat); default: every library in config.yml")
     ap.add_argument("--check-urls", action="store_true", help="also check that url_poster links in metadata files still work")
     ap.add_argument("--state", help="state file for --new (default: next to this script)")
-    ap.add_argument("--mediux-url", help="MediUX address to try first (default: https://mediux.io, then https://mediux.pro)")
+    ap.add_argument("--mediux-url", help="MediUX address for the links (default: https://mediux.io once it's online, else https://mediux.pro)")
     A = ap.parse_args()
     A.config = os.path.abspath(os.path.expanduser(A.config))
     global CONFIG_DIR
@@ -573,7 +497,7 @@ def main():
     if not os.path.isfile(A.config): ap.error(f"config not found: {A.config}")
     for m in A.path_map or []:
         if "=" not in m: ap.error(f"--path-map needs CONTAINER=HOST, got {m}")
-    if A.mediux_url: MEDIUX_ADDRESSES.insert(0, A.mediux_url.rstrip("/"))
+    if A.mediux_url: os.environ["MEDIUX_URL"] = A.mediux_url
     STATE = A.state or os.path.join(os.path.dirname(os.path.realpath(__file__)), "kometa-missing-assets-state.json")
     if not (A.print or A.post or A.new): ap.error("say what to do: --print, --post or --new")
     if A.wait:
