@@ -141,7 +141,8 @@ It changes nothing in Kometa, Plex or your assets.
 **What it reports**, for each library in your config (backgrounds are ignored):
 - **Posters:** every movie or show with no poster in your asset folders. These are split into "no artwork on
   ThePosterDB or MediUX" and "artwork available", with a link to each site that has one.
-- **Season posters:** missing seasons, but only for shows that already have season posters.
+- **Season posters:** every missing season poster. Shows missing only some are listed with the seasons they lack;
+  shows with no season posters at all get one line each (e.g. `Show (2019): all 3 seasons (Season 01 – Season 03)`).
 - **Title cards:** only for shows that already have some. One line per show, for example
   `Show (2010): 14 episodes missing, S01E01 through S02E04`.
 - **Plex mismatches:** items whose TMDb match in Plex doesn't fit their folder name (a different title or year), or
@@ -153,10 +154,10 @@ It changes nothing in Kometa, Plex or your assets.
 - It waits 1.5 seconds between requests, so a large library takes a while: about 25 minutes for 500 missing posters.
 - It only reads public web pages, the same ones you'd open in a browser, one page per missing poster. It doesn't use
   either site's API, doesn't log in, and never uploads or changes anything.
-- **MediUX is moving from mediux.pro to mediux.io.** The checker tries mediux.pro first, then mediux.io, follows a
-  redirect from one to the other, and uses whichever address works. When it isn't mediux.pro, the report says so.
-  Then run it with `--mediux-url https://mediux.io` (or edit `MEDIUX_ADDRESSES` at the top of the script) so the new
-  address is tried first.
+- **MediUX is moving from mediux.pro to mediux.io.** The checker tries mediux.io first and uses it as soon as it's
+  live, otherwise mediux.pro (redirects are followed). The report says so once when the address changes. If mediux.io
+  is up but its pages can't be read, the report warns and mediux.pro keeps being used. `--mediux-url` puts another
+  address first.
 - Each run starts with a self-test: a title that has artwork on both sites is looked up first. Neither site has an
   official way for scripts to ask, so the checker reads their web pages. If a site changes its layout, that site's
   results are shown as "couldn't check" with a warning, instead of quietly reporting "no artwork".

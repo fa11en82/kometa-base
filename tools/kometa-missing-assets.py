@@ -5,8 +5,8 @@ For every Plex library in your Kometa config it compares Plex with your asset fo
   posters          every movie / show with no poster (<library folder name>.jpg/.png/.webp), split into
                    "no artwork on ThePosterDB or MediUX" and "artwork available" (with links): ThePosterDB by
                    title + year (its search page), MediUX by TMDb ID (a set with a poster); 1.5 s between requests.
-                   MediUX is moving from mediux.pro to mediux.io: both are tried (see MEDIUX_ADDRESSES), --mediux-url first
-  season posters   seasons with no _SeasonNN file, for shows that have season posters at all
+                   MediUX is moving from mediux.pro to mediux.io: .io is used once live, else .pro (MEDIUX_ADDRESSES), --mediux-url first
+  season posters   every show's seasons with no _SeasonNN file; shows with none at all are listed on one line each
   title cards      only for shows that already have SOME episode title cards (_SNNEMM): one line per show with how
                    many are missing, first through last
   Plex matches     each reported item's TMDb match in Plex is checked on TMDb: a title (incl. alternative titles)
@@ -119,10 +119,10 @@ def scan():
             if not md.get("Location"): continue
             folder = os.path.basename(md["Location"][0]["path"])
             if folder not in names: r["posters"].append(poster_entry(folder, md, "show"))
-            if folder in seasons:
-                ch = [c for c in plex(f"/library/metadata/{it['ratingKey']}/children").get("Metadata", []) if c.get("type") == "season"]
-                miss = sorted(c.get("index", 0) for c in ch if c.get("index", 0) not in seasons[folder])
-                if miss: r["seasons"].append((folder, miss))
+            ch = [c for c in plex(f"/library/metadata/{it['ratingKey']}/children").get("Metadata", []) if c.get("type") == "season"]
+            have = seasons.get(folder, set())
+            miss = sorted(c.get("index", 0) for c in ch if c.get("index", 0) not in have)
+            if miss: r["seasons"].append((folder, miss, len(ch), bool(have)))
             if folder in eps:
                 leaves = plex(f"/library/metadata/{it['ratingKey']}/allLeaves").get("Metadata", [])
                 miss = {}
@@ -149,10 +149,12 @@ def fetch(url):
     except urllib.error.HTTPError as e: return e.code, "", url
     except Exception: return None, "", url
 
-# MediUX is moving from mediux.pro to mediux.io at some point. The self-test tries these in order and uses the first
-# that shows artwork for the test title (a redirect from .pro to .io is followed and the new address used). When it
-# isn't the first one, the report says so; then put the new address first here. MEDIUX_URL (env) is tried before all.
-MEDIUX_ADDRESSES = [a for a in dict.fromkeys([os.environ.get("MEDIUX_URL"), "https://mediux.pro", "https://mediux.io"]) if a]
+# MediUX is moving from mediux.pro to mediux.io . The self-test tries these in order and uses the
+# first that shows artwork for the test title: mediux.io as soon as it's live, mediux.pro until then (redirects are
+# followed). The address used is remembered in mediux-address.txt; the report says so once when it changes.
+# MEDIUX_URL (env) is tried before all. Once mediux.pro is gone for good, it can be removed from the list.
+MEDIUX_ADDRESSES = [a for a in dict.fromkeys([os.environ.get("MEDIUX_URL"), "https://mediux.io", "https://mediux.pro"]) if a]
+MEDIUX_SEEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kometa-missing-assets-mediux.txt")
 MEDIUX = {"base": None, "tried": []}
 def mediux_page(base, p):
     return fetch(f"{base.rstrip('/')}/{'movies' if p['kind'] == 'movie' else 'shows'}/{p['tmdb']}")
@@ -200,7 +202,12 @@ def site_ok(site):
             if code == 200 and has_mediux_poster(html):
                 m = re.match(r"https?://[^/]+", final); MEDIUX["base"] = m.group(0) if m else base; break
         SITE_OK["MediUX"] = bool(MEDIUX["base"])
-        if MEDIUX["base"] and MEDIUX["base"] != MEDIUX_ADDRESSES[0]: log(f"self-test: MediUX answered at {MEDIUX['base']} instead of {MEDIUX_ADDRESSES[0]}")
+        try: MEDIUX["last"] = open(MEDIUX_SEEN).read().strip()
+        except OSError: MEDIUX["last"] = None
+        if MEDIUX["base"]:
+            log(f"self-test: MediUX at {MEDIUX['base']}" + (f" (was {MEDIUX['last']})" if MEDIUX["last"] and MEDIUX["last"] != MEDIUX["base"] else ""))
+            try: open(MEDIUX_SEEN, "w").write(MEDIUX["base"] + "\n")
+            except OSError: pass
         for k, v in SITE_OK.items():
             if not v: log(f"self-test: {k} didn't show artwork for {CANARY['folder']}; its results count as 'couldn't check'")
     return SITE_OK[site]
@@ -210,8 +217,12 @@ def site_warning():
     bad = [k for k, v in SITE_OK.items() if not v]
     if bad: out.append(f"⚠️ Self-test failed for {' and '.join(bad)} (a known title showed no artwork): its results are listed as \"couldn't check\". The site may be down or have changed its pages."
                        + (f" MediUX addresses tried: {', '.join(MEDIUX['tried'])}." if "MediUX" in bad else ""))
-    if MEDIUX["base"] and MEDIUX["base"] != MEDIUX_ADDRESSES[0]:
-        out.append(f"ℹ️ MediUX now answers at {MEDIUX['base']} ({MEDIUX_ADDRESSES[0]} didn't): links use the new address. Pass --mediux-url with it (or put it first in MEDIUX_ADDRESSES).")
+    if MEDIUX["base"] and MEDIUX.get("last") and MEDIUX["last"] != MEDIUX["base"]:
+        out.append(f"ℹ️ MediUX links now use {MEDIUX['base']} (before: {MEDIUX['last']}).")
+    live_unread = [t.split(" ")[0] for t in MEDIUX["tried"] if t.endswith("(200)") and not t.startswith(MEDIUX["base"] or "-")]
+    if live_unread:
+        out.append(f"⚠️ {', '.join(live_unread)} is up, but the artwork check doesn't recognise its pages (layout changed?): "
+                   f"using {MEDIUX['base'] or 'nothing'} instead. has_mediux_poster() in the script needs updating.")
     return " ".join(out)
 
 def artwork_sources(p):
@@ -249,7 +260,7 @@ def report(res):
         part = [f"{len(r['posters'])} posters ({sum(1 for p in r['posters'] if not p['sources'])} with no artwork on ThePosterDB or MediUX)"]
         nm = sum(1 for p in r["posters"] if p.get("mismatch"))
         if nm: part.append(f"⚠️ {nm} possible Plex mismatch{'es' if nm != 1 else ''}")
-        if lib != "Movies": part += [f"{sum(len(s[1]) for s in r['seasons'])} season posters", f"{cards} title cards in {len(r['cards'])} shows"]
+        if lib != "Movies": part += [f"{sum(len(s[1]) for s in r['seasons'])} season posters in {len(r['seasons'])} shows", f"{cards} title cards in {len(r['cards'])} shows"]
         summary.append(f"• **{lib}**: " + ", ".join(part))
         lines.append(f"===== {lib}")
         avail = [p for p in r["posters"] if any(u for _, u in p["sources"])]
@@ -265,8 +276,13 @@ def report(res):
                          [f"     {p['folder']}: {p['mismatch']}" for p in mism]
         lines.append("")
         if lib != "Movies":
-            lines += [f"-- Season posters ({sum(len(s[1]) for s in r['seasons'])}, shows that have season posters)"]
-            lines += [f"  {f}: " + ", ".join("Specials" if n == 0 else f"Season {n:02d}" for n in miss) for f, miss in r["seasons"]] + [""]
+            def sname(n): return "Specials" if n == 0 else f"Season {n:02d}"
+            some = [x for x in r["seasons"] if x[3]]; none_ = [x for x in r["seasons"] if not x[3]]
+            lines += [f"-- Season posters ({sum(len(x[1]) for x in r['seasons'])} in {len(r['seasons'])} shows)"]
+            lines += [f"   shows missing some ({len(some)}):"] + [f"     {f}: " + ", ".join(sname(n) for n in miss) for f, miss, _, _ in some]
+            lines += [f"   shows with no season posters ({len(none_)}):"]
+            lines += [f"     {f}: " + (f"all {total} seasons ({sname(miss[0])} – {sname(miss[-1])})" if total > 1 else sname(miss[0]))
+                      for f, miss, total, _ in none_] + [""]
             lines += [f"-- Title cards ({cards}, only shows that already have some)"]
             for f, n, total, miss in r["cards"]:             # one line per show: count, first through last missing
                 eps_missing = sorted((s, e) for s, es in miss.items() for e in es)
@@ -377,7 +393,7 @@ def main():
     ap.add_argument("--webhook", help="Discord webhook URL instead of the one in config.yml")
     ap.add_argument("--assets", action="append", help="asset folder (repeat); default: asset_directory from config.yml")
     ap.add_argument("--state", help="state file for --new (default: next to this script)")
-    ap.add_argument("--mediux-url", help="MediUX address to try first (default: https://mediux.pro, then https://mediux.io)")
+    ap.add_argument("--mediux-url", help="MediUX address to try first (default: https://mediux.io, then https://mediux.pro)")
     A = ap.parse_args()
     A.config = os.path.abspath(os.path.expanduser(A.config))
     if A.mediux_url: MEDIUX_ADDRESSES.insert(0, A.mediux_url.rstrip("/"))
