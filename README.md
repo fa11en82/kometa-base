@@ -15,6 +15,7 @@ official defaults, so you may already know them from Kometa's
 - [Services you need](#services-you-need)
 - [How to use it](#how-to-use-it)
 - [The asset library](#the-asset-library)
+- [Artwork checker](#artwork-checker)
 - [Tips](#tips)
 
 ## What's in here
@@ -24,6 +25,7 @@ official defaults, so you may already know them from Kometa's
 | `config.yaml.template` | The main config: three Plex libraries (**Movies**, **TV Shows**, **Anime**), what Kometa builds in each, the overlays, and the settings. The logins are at the bottom, left empty for you to fill in |
 | `moviecollections/`, `tvcollections/`, `animecollections/` | My own collections (franchises, studios, universes and so on), loaded as a whole folder by each library |
 | `mytemplates.yml` | Shared templates that the collection files and playlists use (separators, IMDb/TMDb/MDBList list builders, smart filters, the optional Radarr/Sonarr settings) |
+| `tools/kometa-missing-assets.py` | The [artwork checker](#artwork-checker): which posters your asset folders are missing, and whether ThePosterDB or MediUX has them |
 | `playlistcollection.yml` | Timeline-order playlists across Movies and TV Shows (MCU, Star Wars, Star Trek, Arrowverse, DCAU, Pokémon and more), built from public IMDb and MDBList lists |
 
 Each library also uses Kometa's built-in defaults:
@@ -130,6 +132,71 @@ To change a poster: drop a correctly named image into the right folder, then run
 
 If you don't want assets at all, delete the `asset_directory` lines. Kometa then uses the posters from the collection
 files and defaults.
+
+## Artwork checker
+
+`tools/kometa-missing-assets.py` finds the posters your asset library is missing and tells you where to get them.
+It changes nothing in Kometa, Plex or your assets.
+
+**What it reports**, for each library in your config (backgrounds are ignored):
+- **Posters:** every movie or show with no poster in your asset folders. These are split into "no artwork on
+  ThePosterDB or MediUX" and "artwork available", with a link to each site that has one.
+- **Season posters:** missing seasons, but only for shows that already have season posters.
+- **Title cards:** only for shows that already have some. One line per show, for example
+  `Show (2010): 14 episodes missing, S01E01 through S02E04`.
+- **Plex mismatches:** items whose TMDb match in Plex doesn't fit their folder name (a different title or year), or
+  that have no TMDb match at all. Fix these in Plex (**Fix Match**), otherwise the links may be for the wrong title.
+
+**How it checks:**
+- ThePosterDB is searched by title and year. MediUX is checked by the item's TMDb ID, and only counts if a set
+  there has a poster.
+- It waits 1.5 seconds between requests, so a large library takes a while: about 25 minutes for 500 missing posters.
+- Each run starts with a self-test: a title that has artwork on both sites is looked up first. Neither site has an
+  official way for scripts to ask, so the checker reads their web pages. If a site changes its layout, that site's
+  results are shown as "couldn't check" with a warning, instead of quietly reporting "no artwork".
+
+### Install
+
+You need Python 3 (no extra packages) on a machine that can reach your Plex server and read your Kometa config folder,
+usually the one running Kometa.
+```
+mkdir -p ~/kometa-tools && cd ~/kometa-tools
+curl -fsSLO https://raw.githubusercontent.com/fa11en82/kometa-base/main/tools/kometa-missing-assets.py
+```
+It reads everything else from your Kometa `config.yml`:
+
+| From config.yml | Used for |
+|---|---|
+| `plex:` url and token | Reading your libraries. If the url only works inside Docker (e.g. `http://plex:32400`), pass `--plex-url http://<server-ip>:32400` |
+| `tmdb:` apikey | The Plex match check |
+| `libraries:` names | Which Plex libraries to check |
+| `asset_directory` | Where your assets are. `/config/...` paths are taken relative to the config's folder. Or pass `--assets DIR` (repeat it for more folders) |
+| `webhooks:` (run_end, else the first Discord one) | Posting with `--post` or `--new`. Or pass `--webhook URL` |
+
+Both asset layouts work: flat folders (`Title (Year).jpg`, `Title (Year)_Season01.jpg`, `Title (Year)_S01E01.jpg`)
+and `asset_folders: true` (`Title (Year)/poster.jpg`, `Season01.jpg`, `S01E01.jpg`).
+
+### Use
+
+```
+python3 kometa-missing-assets.py --config ~/kometa/config/config.yml --print          # the full list, on screen
+python3 kometa-missing-assets.py --config ~/kometa/config/config.yml --post           # post it to Discord, list attached
+python3 kometa-missing-assets.py --config ~/kometa/config/config.yml --wait --post    # wait for today's Kometa run first
+python3 kometa-missing-assets.py --config ~/kometa/config/config.yml --new            # only newly added items
+```
+**`--new`** looks at items added since its last run that have no poster, with the same ThePosterDB/MediUX check. It
+posts only when there's something to report. Items with no artwork anywhere yet are re-checked on each run for up to
+60 days, and you get a post when artwork appears. It keeps its place in `kometa-missing-assets-state.json` next to
+the script (change this with `--state FILE`).
+
+**Run it automatically** with cron (`crontab -e`):
+```
+0 20 * * * cd ~/kometa-tools && python3 kometa-missing-assets.py --config ~/kometa/config/config.yml --new >> new-items.log 2>&1
+```
+Optionally, add a full list once a week, after Kometa's run (Sundays at 05:00 here):
+```
+0 5 * * 0  cd ~/kometa-tools && python3 kometa-missing-assets.py --config ~/kometa/config/config.yml --wait --post >> weekly.log 2>&1
+```
 
 ## Tips
 
