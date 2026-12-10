@@ -3,6 +3,7 @@
 `kometa-playlist-posters.py` gives everyone you share your Plex server with the same playlist posters you see.
 It works with any Kometa setup that shares playlists. You don't need the rest of kometa-base.
 
+- [Why I made it](#why-i-made-it)
 - [Why you need it](#why-you-need-it)
 - [What it does](#what-it-does)
 - [Install](#install): inside your Kometa container, or on its own
@@ -10,6 +11,18 @@ It works with any Kometa setup that shares playlists. You don't need the rest of
 - [Run it every day after Kometa](#run-it-every-day-after-kometa)
 - [Options](#options)
 - [Troubleshooting](#troubleshooting)
+
+## Why I made it
+
+The timeline playlists in this repo (Star Wars, the MCU, Star Trek and the rest) are shared with everyone on my Plex
+server, and I spent time giving each one a proper poster. Then I looked at how my users actually see them. They got
+none of that artwork, just Plex's automatic collage of whatever happened to be first in the playlist. Nothing was
+wrong with my setup. Kometa simply doesn't carry the poster over when it shares a playlist, and it makes fresh copies
+on every run, so fixing a user's copy by hand would be undone the next day.
+
+I wanted my users to see the same thing I see, without anyone having to do anything. So I wrote this to run quietly
+after Kometa every day and put the posters back. It now runs on my server every morning, and I'm sharing it here
+because anyone who shares Kometa playlists has the same problem.
 
 ## Why you need it
 
