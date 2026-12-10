@@ -16,6 +16,7 @@ official defaults, so you may already know them from Kometa's
 - [How to use it](#how-to-use-it)
 - [The asset library](#the-asset-library)
 - [Artwork checker](#artwork-checker)
+- [Playlist posters for your users](#playlist-posters-for-your-users)
 - [Tips](#tips)
 
 ## What's in here
@@ -26,6 +27,7 @@ official defaults, so you may already know them from Kometa's
 | `moviecollections/`, `tvcollections/`, `animecollections/` | My own collections (franchises, studios, universes and so on), loaded as a whole folder by each library |
 | `mytemplates.yml` | Shared templates that the collection files and playlists use (separators, IMDb/TMDb/MDBList list builders, smart filters, the optional Radarr/Sonarr settings) |
 | `artwork-checker/` | The [artwork checker](#artwork-checker): which posters your asset folders are missing, what MediUX has for each (official API), and a ThePosterDB search link |
+| `playlist-posters/` | [Playlist posters for your users](#playlist-posters-for-your-users): puts your playlist posters on your Plex users' copies, which Kometa shares without artwork |
 | `playlistcollection.yml` | Timeline-order playlists across Movies and TV Shows (MCU, Star Wars, Star Trek, Arrowverse, DCAU, Pokémon and more), built from public IMDb and MDBList lists |
 
 Each library also uses Kometa's built-in defaults:
@@ -156,6 +158,22 @@ python3 kometa-missing-assets.py --config /path/to/kometa/config/config.yml --pr
 ```
 Install options, how to fit it to your setup (Docker paths, per-library settings, metadata files), automatic runs and
 every option are in **[artwork-checker/README.md](artwork-checker/README.md)**.
+
+## Playlist posters for your users
+
+This config shares its playlists with everyone on the server (`playlist_sync_to_users: all`). Kometa copies the items
+and the summary to each user, but **not the poster**, so your users see Plex's collage instead of the artwork.
+[`playlist-posters/`](playlist-posters/) fixes that: after each Kometa run, it puts the poster of each of your
+playlists on every user's copy. It works with **any** Kometa setup that shares playlists, and can be downloaded on its own.
+
+Quick start, inside your Kometa container (it has everything already):
+```
+cd /path/to/kometa/config
+curl -fsSLO https://raw.githubusercontent.com/fa11en82/kometa-base/main/playlist-posters/kometa-playlist-posters.py
+docker exec kometa python3 /config/kometa-playlist-posters.py --config /config/config.yml --dry-run
+```
+Running it on its own, a daily schedule after Kometa, Discord summaries and every option are in
+**[playlist-posters/README.md](playlist-posters/README.md)**.
 
 ## Tips
 
