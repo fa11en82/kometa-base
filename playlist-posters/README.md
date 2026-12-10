@@ -63,6 +63,7 @@ curl -fsSLO https://raw.githubusercontent.com/fa11en82/kometa-base/main/playlist
 docker exec kometa python3 /config/kometa-playlist-posters.py --config /config/config.yml --dry-run
 ```
 - If your container isn't named `kometa`, use its name.
+- I run the linuxserver.io Kometa image myself; it isn't required. The tool works the same with the official image.
 - The official image (`kometateam/kometa`) runs as root, so `docker exec` needs nothing extra. If you run the
   container as another user (`user:` in your compose file), add the same `-u UID:GID` after `docker exec`.
 

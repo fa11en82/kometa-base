@@ -15,7 +15,6 @@ official defaults, so you may already know them from Kometa's
 - [Services you need](#services-you-need)
 - [How to use it](#how-to-use-it)
 - [The asset library](#the-asset-library)
-- [Artwork checker](#artwork-checker)
 - [Playlist posters for your users](#playlist-posters-for-your-users)
 - [Tips](#tips)
 
@@ -26,7 +25,6 @@ official defaults, so you may already know them from Kometa's
 | `config.yaml.template` | The main config: three Plex libraries (**Movies**, **TV Shows**, **Anime**), what Kometa builds in each, the overlays, and the settings. The logins are at the bottom, left empty for you to fill in |
 | `moviecollections/`, `tvcollections/`, `animecollections/` | My own collections (franchises, studios, universes and so on), loaded as a whole folder by each library |
 | `mytemplates.yml` | Shared templates that the collection files and playlists use (separators, IMDb/TMDb/MDBList list builders, smart filters, the optional Radarr/Sonarr settings) |
-| `artwork-checker/` | The [artwork checker](#artwork-checker): which posters your asset folders are missing, what MediUX has for each (official API), and a ThePosterDB search link |
 | `playlist-posters/` | [Playlist posters for your users](#playlist-posters-for-your-users): puts your playlist posters on your Plex users' copies, which Kometa shares without artwork |
 | `playlistcollection.yml` | Timeline-order playlists across Movies and TV Shows (MCU, Star Wars, Star Trek, Arrowverse, DCAU, Pokémon and more), built from public IMDb and MDBList lists |
 
@@ -56,6 +54,8 @@ The free tiers of TMDb, MDBList and MyAnimeList are enough.
 
 1. **Install Kometa.** Docker with the official image (`kometateam/kometa`) is easiest; see the
    [Kometa install guide](https://kometa.wiki/en/latest/kometa/install/overview/). Its config folder is `/config` inside the container.
+   I run the [linuxserver.io image](https://docs.linuxserver.io/images/docker-kometa/) myself, but that isn't required:
+   everything here, including the playlist posters tool, works with the official image, and the commands below are written for it.
 2. **Copy these files into your Kometa config folder:**
    ```
    config/
@@ -136,30 +136,6 @@ To change a poster: drop a correctly named image into the right folder, then run
 
 If you don't want assets at all, delete the `asset_directory` lines. Kometa then uses the posters from the collection
 files and defaults.
-
-## Artwork checker
-
-[`artwork-checker/`](artwork-checker/) lists the posters your asset library is missing. For each, it asks MediUX's
-official public API (no account or key) how many posters it has and who made them, with a link, and adds a
-ThePosterDB search link (ThePosterDB has no API, so its pages are never read). It works with **any** Kometa
-setup, not just this one, and can be downloaded on its own.
-
-- **What it checks:** posters, every missing season poster, title cards for shows that have some, and Plex matches
-  that don't fit the folder name.
-- **Settings:** read from your own `config.yml`, the way Kometa reads them: per-library settings, `asset_folders`
-  true or false, `asset_depth`, and posters set in metadata files (`url_poster`, `file_poster`, `tpdb_poster`).
-- **Where it runs:** on its own with Python, or inside your Kometa container with nothing to install.
-- **Reporting:** posts the list to Discord, and can check new additions daily, plus titles that had nothing on MediUX
-  and now do (from MediUX's daily activity feed).
-
-Quick start:
-```
-curl -fsSLO https://raw.githubusercontent.com/fa11en82/kometa-base/main/artwork-checker/kometa-missing-assets.py
-pip install pyyaml
-python3 kometa-missing-assets.py --config /path/to/kometa/config/config.yml --print
-```
-Install options, how to fit it to your setup (Docker paths, per-library settings, metadata files), automatic runs and
-every option are in **[artwork-checker/README.md](artwork-checker/README.md)**.
 
 ## Playlist posters for your users
 
