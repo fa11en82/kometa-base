@@ -150,6 +150,8 @@ cd /path/to/kometa/config
 curl -fsSLO https://raw.githubusercontent.com/fa11en82/kometa-base/main/playlist-posters/kometa-playlist-posters.py
 docker exec kometa python3 /config/kometa-playlist-posters.py --config /config/config.yml --dry-run
 ```
+It can also be downloaded on its own as a ZIP:
+[kometa-playlist-posters.zip](https://github.com/fa11en82/kometa-base/raw/main/playlist-posters/kometa-playlist-posters.zip).
 Running it on its own, a daily schedule after Kometa, Discord summaries and every option are in
 **[playlist-posters/README.md](playlist-posters/README.md)**.
 
