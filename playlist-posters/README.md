@@ -55,7 +55,7 @@ You only need this one file. Pick one way:
 
 ### A. Inside your Kometa container (nothing to install)
 
-The Kometa image already has Python, plexapi and a YAML reader. Put the script in your Kometa **config folder** (the one
+The official Kometa image (`kometateam/kometa`) already has Python, plexapi and a YAML reader. Put the script in your Kometa **config folder** (the one
 mounted as `/config`):
 ```
 cd /path/to/kometa/config
@@ -63,7 +63,8 @@ curl -fsSLO https://raw.githubusercontent.com/fa11en82/kometa-base/main/playlist
 docker exec kometa python3 /config/kometa-playlist-posters.py --config /config/config.yml --dry-run
 ```
 - If your container isn't named `kometa`, use its name.
-- For the linuxserver.io image, add `-u abc` after `docker exec`.
+- The official image (`kometateam/kometa`) runs as root, so `docker exec` needs nothing extra. If you run the
+  container as another user (`user:` in your compose file), add the same `-u UID:GID` after `docker exec`.
 
 ### B. On its own (any machine with Python 3.8+ that can reach Plex)
 
@@ -115,9 +116,9 @@ Kometa's `logs/meta.log` next to your config:
 
 Linux cron (Kometa runs at 03:00 here, Docker install):
 ```
-10 3 * * * docker exec -u abc kometa python3 /config/kometa-playlist-posters.py --config /config/config.yml --wait-for-kometa --quiet >> /path/to/kometa-playlist-posters.log 2>&1
+10 3 * * * docker exec kometa python3 /config/kometa-playlist-posters.py --config /config/config.yml --wait-for-kometa --quiet >> /path/to/kometa-playlist-posters.log 2>&1
 ```
-- Drop `-u abc` if you don't use the linuxserver.io image.
+- If you run the container as another user, add `-u UID:GID` after `docker exec` (see [Install](#install)).
 - Add `--discord YOUR-DISCORD-WEBHOOK-URL` for a one-line summary after each run. It gets a ⚠️ if anything failed.
 - Kometa runs at 05:00 by default; set your cron a few minutes after whatever time you use.
 

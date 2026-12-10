@@ -58,7 +58,7 @@ Update later with `git pull`, or by running the `curl` line again.
 
 ### B. Inside your Kometa container (nothing to install)
 
-The Kometa image already has Python and a YAML reader, and inside it every path in your config is correct as written.
+The official Kometa image (`kometateam/kometa`) already has Python and a YAML reader, and inside it every path in your config is correct as written.
 Put the script in your Kometa **config folder** (the one mounted as `/config`):
 ```
 cd /path/to/kometa/config
@@ -66,7 +66,8 @@ curl -fsSLO https://raw.githubusercontent.com/fa11en82/kometa-base/main/artwork-
 docker exec kometa python3 /config/kometa-missing-assets.py --config /config/config.yml --print
 ```
 - If your container isn't named `kometa`, use its name.
-- For the linuxserver.io image, add `-u abc` after `docker exec`, so the files it saves belong to the right user.
+- The official image (`kometateam/kometa`) runs as root, so `docker exec` needs nothing extra. If you run the
+  container as another user (`user:` in your compose file), add the same `-u UID:GID` after `docker exec`.
 
 ### C. With a Kometa you installed with Python (no Docker)
 
