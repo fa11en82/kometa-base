@@ -3,6 +3,7 @@
 `kometa-playlist-posters.py` gives everyone you share your Plex server with the same playlist posters you see.
 It works with any Kometa setup that shares playlists. You don't need the rest of kometa-base.
 
+- [Download](#download): the tool on its own, no need for the rest of kometa-base
 - [Why I made it](#why-i-made-it)
 - [Why you need it](#why-you-need-it)
 - [What it does](#what-it-does)
@@ -11,6 +12,23 @@ It works with any Kometa setup that shares playlists. You don't need the rest of
 - [Run it every day after Kometa](#run-it-every-day-after-kometa)
 - [Options](#options)
 - [Troubleshooting](#troubleshooting)
+
+## Download
+
+The tool doesn't need anything else from kometa-base. Get it on its own, whichever way suits you:
+
+| What | Link |
+|---|---|
+| **Everything in one ZIP** (script, this README, requirements.txt) | [kometa-playlist-posters.zip](https://github.com/fa11en82/kometa-base/raw/main/playlist-posters/kometa-playlist-posters.zip) |
+| **Just the script** (one file is all you need to run it) | [kometa-playlist-posters.py](https://github.com/fa11en82/kometa-base/raw/main/playlist-posters/kometa-playlist-posters.py), right-click → *Save link as* |
+
+From a terminal:
+```
+curl -fsSL -o kometa-playlist-posters.zip https://github.com/fa11en82/kometa-base/raw/main/playlist-posters/kometa-playlist-posters.zip
+unzip kometa-playlist-posters.zip            # makes a kometa-playlist-posters/ folder
+```
+The ZIP is rebuilt automatically whenever the tool changes, so it always matches the files here. To update, download it
+again. [Install](#install) explains where to put the script.
 
 ## Why I made it
 
