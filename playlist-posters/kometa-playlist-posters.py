@@ -10,7 +10,7 @@ Copies that already have an uploaded poster are skipped, so it's cheap to run ev
 
     python3 kometa-playlist-posters.py --config /path/to/kometa/config/config.yml --dry-run
     python3 kometa-playlist-posters.py --config /path/to/kometa/config/config.yml
-    docker exec -u abc kometa python3 /config/kometa-playlist-posters.py --config /config/config.yml
+    docker exec kometa python3 /config/kometa-playlist-posters.py --config /config/config.yml
 
 Needs: Python 3.8+, plexapi and a YAML reader (both already inside the Kometa container).
 Docs: https://github.com/fa11en82/kometa-base/tree/main/playlist-posters

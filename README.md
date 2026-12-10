@@ -54,8 +54,8 @@ The free tiers of TMDb, MDBList and MyAnimeList are enough.
 
 ## How to use it
 
-1. **Install Kometa.** Docker is easiest; see the [Kometa install guide](https://kometa.wiki/en/latest/kometa/install/overview/).
-   Its config folder is `/config` inside the container.
+1. **Install Kometa.** Docker with the official image (`kometateam/kometa`) is easiest; see the
+   [Kometa install guide](https://kometa.wiki/en/latest/kometa/install/overview/). Its config folder is `/config` inside the container.
 2. **Copy these files into your Kometa config folder:**
    ```
    config/
@@ -75,11 +75,13 @@ The free tiers of TMDb, MDBList and MyAnimeList are enough.
    `template_variables` (for example the resolution overlays, which only mark 4K here).
 6. **Run it once by hand** to see the result, then let Kometa's own schedule take over (mine runs daily):
    ```
-   docker exec kometa python /app/kometa/kometa.py -r -c /config/config.yml        # full run
-   docker exec kometa python /app/kometa/kometa.py -co -r -c /config/config.yml    # collections only
-   docker exec kometa python /app/kometa/kometa.py -ov -r -c /config/config.yml    # overlays only
-   docker exec kometa python /app/kometa/kometa.py -op -r -c /config/config.yml    # posters (operations) only
+   docker exec kometa python3 /kometa.py -r -c /config/config.yml        # full run
+   docker exec kometa python3 /kometa.py -co -r -c /config/config.yml    # collections only
+   docker exec kometa python3 /kometa.py -ov -r -c /config/config.yml    # overlays only
+   docker exec kometa python3 /kometa.py -op -r -c /config/config.yml    # posters (operations) only
    ```
+   Use your container's name if it isn't `kometa`. Without Docker, run `python kometa.py` with the same options from
+   your Kometa folder.
    The first run takes a long time while it fills its cache. Later runs are much faster.
 
 ## The asset library
