@@ -1,1 +1,8 @@
 __pycache__/
+# your own files if you unzip aura-handoff into a clone
+aura-handoff/aura-handoff.ini
+aura-handoff/protected.txt
+aura-handoff/state.json
+aura-handoff/replaced/
+aura-handoff/*.log
+aura-handoff/.lock

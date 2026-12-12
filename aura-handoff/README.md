@@ -1,0 +1,251 @@
+# AURA → Kometa hand-off
+
+`aura-kometa-handoff.py` lets you pick artwork in [AURA](https://github.com/mediux-team/aura) (MediUX posters,
+backgrounds, season posters and title cards) and keep it in **Kometa's asset folders**, so Kometa applies it and
+keeps applying it. It works with any Kometa setup that uses assets. You don't need the rest of kometa-base.
+
+- [Download](#download)
+- [Why I made it](#why-i-made-it)
+- [How it works](#how-it-works)
+- [What you need](#what-you-need)
+- [Setup](#setup): [1. AURA](#1-set-up-aura-to-save-images), [2. the folders](#2-let-the-script-see-the-folders),
+  [3. settings](#3-settings), [4. test](#4-test-it), [5. schedule](#5-run-it-every-15-minutes)
+- [Protecting your own artwork](#protecting-your-own-artwork)
+- [Should AURA also change Plex?](#should-aura-also-change-plex)
+- [Files it keeps](#files-it-keeps)
+- [Troubleshooting](#troubleshooting)
+
+## Download
+
+| What | Link |
+|---|---|
+| **Everything in one ZIP** (script, settings example, this README) | [aura-kometa-handoff.zip](https://github.com/fa11en82/kometa-base/raw/main/aura-handoff/aura-kometa-handoff.zip) |
+| **Just the script** | [aura-kometa-handoff.py](https://github.com/fa11en82/kometa-base/raw/main/aura-handoff/aura-kometa-handoff.py), right-click → *Save link as* |
+
+From a terminal, into Kometa's config folder:
+```
+cd /path/to/kometa/config
+curl -fsSL -o aura-kometa-handoff.zip https://github.com/fa11en82/kometa-base/raw/main/aura-handoff/aura-kometa-handoff.zip
+unzip aura-kometa-handoff.zip                 # makes an aura-handoff/ folder
+cp aura-handoff/aura-handoff.ini.example aura-handoff/aura-handoff.ini
+```
+The ZIP is rebuilt automatically whenever the tool changes. To update, download it again: your `aura-handoff.ini`,
+`protected.txt` and state aren't in the ZIP, so they're kept.
+
+## Why I made it
+
+AURA makes choosing MediUX artwork easy, but it applies the images to Plex directly. Kometa manages my posters
+from its asset folders, so on its next run it put my assets back over AURA's choices, and anything I picked in AURA
+had no copy in my assets (my artwork backup).
+
+AURA can also save the images to a folder. The catch is the names: Kometa finds an asset by the item's **folder
+name** in your media library (`Alien (1979).jpg`), and in my libraries about 1 in 4 folders differ from the Plex
+title (a different year, an edition, `{tmdb-…}` tags, punctuation). AURA's save names can't use the folder name.
+They can use the TMDb ID, so AURA saves by ID and this script does the translation. It runs every 15 minutes on
+my own server and has handed over several thousand images.
+
+## How it works
+
+```
+AURA ── saves by TMDb ID ──▶ <staging>/Movies/348/poster.jpg
+                                        │
+aura-kometa-handoff.py (every 15 min):  │ asks Plex: TMDb 348 in Movies = folder "Alien (1979)"
+                                        ▼
+                             <assets>/Movies/Alien (1979).jpg ──▶ Kometa applies it on its next run
+```
+
+| AURA saves | Kometa `asset_folders: false` (`layout = flat`) | Kometa `asset_folders: true` (`layout = folders`) |
+|---|---|---|
+| `poster` | `Alien (1979).jpg` | `Alien (1979)/poster.jpg` |
+| `background` | `Alien (1979)_background.jpg` | `Alien (1979)/background.jpg` |
+| `Season01` (`Season00` = specials) | `Severance (2022)_Season01.jpg` | `Severance (2022)/Season01.jpg` |
+| `S01E02` (title card) | `Severance (2022)_S01E02.jpg` | `Severance (2022)/S01E02.jpg` |
+
+What it takes care of:
+- **Replacing safely:** an asset it replaces (same name, any image type: `.jpg`, `.png`, `.webp`…, any case) is moved
+  to `replaced/<date>/` and kept 14 days, so a change of mind costs nothing.
+- **Protected items:** list items or single images in `protected.txt` and they're never replaced (see
+  [below](#protecting-your-own-artwork)).
+- **Problems are reported once:** an image whose TMDb ID isn't in that Plex library, or with an unexpected name, stays
+  in staging, is retried every run, and is posted to Discord once.
+- **Staging tidies itself:** images are deleted from staging 7 days after they were handed off, unless AURA saved a
+  newer version meanwhile.
+- **The same movie twice** (two editions in two folders): both folders get the image.
+- **Unfinished files:** an image younger than 60 seconds is left for the next run, in case AURA is still writing it.
+- `--dry-run` shows what it would do and changes nothing; `--check` tests your setup.
+
+It only writes into your asset folders and its own folder. It doesn't change Plex or AURA.
+
+## What you need
+
+- AURA and Kometa, with Kometa using assets (`asset_directory` in its config).
+- Plex. The script reads the Plex address and token from Kometa's `config.yml` (or you can set them).
+- Python 3.8 or newer. Kometa's container already has it, so the easiest place to run the script is **inside the
+  Kometa container**, which is what the defaults assume. It can also run on the host or anywhere that can see the
+  folders and reach Plex.
+
+## Setup
+
+### 1. Set up AURA to save images
+
+In AURA's settings, turn on **saving images locally**, set the path to a folder of its own (here `/aura-staging`
+inside the AURA container), and set the name templates to exactly these:
+
+| Image | Name template |
+|---|---|
+| Poster | `/{{LibraryTitle}}/{{TMDBID}}/poster` |
+| Backdrop | `/{{LibraryTitle}}/{{TMDBID}}/background` |
+| Season poster | `/{{LibraryTitle}}/{{TMDBID}}/Season{{SeasonNumber}}` |
+| Special season poster | `/{{LibraryTitle}}/{{TMDBID}}/Season00` |
+| Title card | `/{{LibraryTitle}}/{{TMDBID}}/S{{SeasonNumber}}E{{EpisodeNumber}}` |
+
+If you set AURA up with a `config.yaml`, the same in its format (AURA reads this file on its first start; after that,
+change settings in the web UI):
+```yaml
+Images:
+  SaveImagesLocally:
+    Enabled: true
+    Path: "/aura-staging"
+    NameTemplates:
+      Poster: "/{{LibraryTitle}}/{{TMDBID}}/poster"
+      Backdrop: "/{{LibraryTitle}}/{{TMDBID}}/background"
+      SeasonPoster: "/{{LibraryTitle}}/{{TMDBID}}/Season{{SeasonNumber}}"
+      SpecialSeasonPoster: "/{{LibraryTitle}}/{{TMDBID}}/Season00"
+      Titlecard: "/{{LibraryTitle}}/{{TMDBID}}/S{{SeasonNumber}}E{{EpisodeNumber}}"
+```
+`{{LibraryTitle}}` is the Plex library's name, which is how the script knows where to look the ID up.
+
+### 2. Let the script see the folders
+
+AURA's staging folder needs to be a folder on your server that both containers can see. In your compose file:
+```yaml
+  aura:
+    image: ghcr.io/mediux-team/aura:latest
+    volumes:
+      - /srv/aura/config:/config
+      - /srv/aura/staging:/aura-staging          # AURA saves here
+  kometa:
+    image: kometateam/kometa
+    volumes:
+      - /srv/kometa/config:/config               # config.yml, assets/, and aura-handoff/ from the ZIP
+      - /srv/aura/staging:/aura-staging          # add this: the same folder, same path
+```
+Recreate Kometa (`docker compose up -d kometa`) after adding the line. Use your own folders on the left. Make sure
+AURA's container user can write to the staging folder.
+
+### 3. Settings
+
+Copy `aura-handoff.ini.example` to `aura-handoff.ini` next to the script and change what differs. Every setting is
+optional; with Kometa's usual layout, the defaults already fit:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `[paths] staging` | `/aura-staging` | AURA's save folder |
+| `[paths] assets` | `/config/assets` | Kometa's asset folder |
+| `[paths] kometa_config` | `/config/config.yml` | Plex url/token and a Discord webhook are read from it |
+| `[paths] data` | the script's folder | where `state.json`, `protected.txt` and `replaced/` live |
+| `[plex] url`, `token` | from Kometa's config | only if you want other values. `<<PLEX_TOKEN>>`-style Kometa variables are read from the environment |
+| `[options] layout` | `flat` | `flat` for `asset_folders: false`, `folders` for `asset_folders: true` |
+| `[options] keep_replaced_days` | `14` | how long replaced assets are kept |
+| `[options] staging_days` | `7` | days an image stays in staging after the hand-off (`0` = never deleted) |
+| `[options] discord_webhook` | `kometa` | `kometa` = the first Discord webhook in Kometa's `run_end`, `error` or `changes`; or a webhook URL; or `none` |
+| `[libraries]` | empty | empty = every library AURA saves, into the asset subfolder of the same name. Otherwise `<Plex library> = <folder under assets>` per library: only those are handed off. An empty value is the assets folder itself |
+
+Examples for `[libraries]`:
+```ini
+[libraries]
+# all libraries share one asset folder
+Movies =
+TV Shows =
+
+# or: Plex library "4K Movies" uses the assets/Movies folder
+4K Movies = Movies
+```
+
+Your Kometa config must look in the same folders, for example:
+```yaml
+libraries:
+  Movies:
+    settings:
+      asset_directory: config/assets/Movies
+```
+
+### 4. Test it
+
+```
+docker exec kometa python3 /config/aura-handoff/aura-kometa-handoff.py --check
+docker exec kometa python3 /config/aura-handoff/aura-kometa-handoff.py --dry-run
+```
+`--check` shows each folder, whether Plex answers, which libraries are in staging and where they'll go. Lines marked
+`FIX` say what to change. `--dry-run` lists every copy it would make. Then save one poster in AURA, run the script
+without `--dry-run`, and look for the file in your assets.
+
+### 5. Run it every 15 minutes
+
+On the host, `crontab -e`:
+```
+*/15 * * * * docker exec -u 1000:1000 kometa python3 /config/aura-handoff/aura-kometa-handoff.py >> /srv/kometa/config/aura-handoff/aura-handoff.log 2>&1
+```
+`-u 1000:1000` makes the new files belong to your user (use the owner of your asset folder: `ls -ln`). Without it,
+the files are owned by the container's user, often root. Kometa picks the images up on its next run.
+
+Not in a container? Run it with Python directly and set the paths in `aura-handoff.ini` to your host folders:
+```
+*/15 * * * * python3 /srv/aura-handoff/aura-kometa-handoff.py >> /srv/aura-handoff/aura-handoff.log 2>&1
+```
+Overlapping runs are fine: a run that starts while the previous one is busy just exits.
+
+## Protecting your own artwork
+
+If you made a poster yourself and don't want AURA's to replace it, add a line to `protected.txt` (in the `data`
+folder, next to the script by default):
+```
+# the whole item: poster, background, seasons, title cards
+Movies/Alien (1979)
+# one image only
+TV Shows/Severance (2022)_Season01
+```
+Use the Plex library name and the media folder name, plus `_background`, `_Season01` or `_S01E02` for one image. A
+protected image that already exists is left as it is and posted to Discord once; missing images of a protected item
+are still added. Remove the line and AURA's image is used on the next run, if it's still in staging.
+
+## Should AURA also change Plex?
+
+AURA applies the images in Plex as soon as you save them, as well as writing them to the staging folder. With this
+script that's harmless: Kometa applies the same image from your assets on its next run, so you see the new artwork
+straight away and it stays.
+
+If you'd rather have only Kometa change your artwork (for example because Kometa adds overlays), give AURA a Plex
+token that can read your libraries but not change them: a separate Plex account that your libraries are shared with.
+AURA then saves the images but its changes in Plex fail (it reports them as failed and retries them), and Kometa
+applies them at its next run. If a later AURA version has an option to only save images, use that instead.
+
+## Files it keeps
+
+In the `data` folder (the script's folder by default):
+
+| File | What |
+|---|---|
+| `aura-handoff.ini` | your settings |
+| `protected.txt` | protected items, if you made one |
+| `state.json` | what has been handed off, so each image is copied once. Delete it and the next run checks everything again (identical files aren't copied twice) |
+| `replaced/<date>/<library>/` | assets it replaced, named `<name> [YYYY-MM-DD HHMM].<ext>`, kept 14 days. To undo, copy one back under its original name |
+| `.lock` | stops two runs at once |
+
+## Troubleshooting
+
+| Message | What to do |
+|---|---|
+| `not found in Plex by TMDb ID` | The item isn't in that Plex library, or Plex matched it to another TMDb entry. Fix the match in Plex; the image is retried every run |
+| `unexpected file name` | AURA's name templates differ from [step 1](#1-set-up-aura-to-save-images) |
+| `staging has 'X' but [libraries] doesn't list it` | Add the library to `[libraries]`, or leave it out on purpose |
+| `'X' isn't a Plex library name` | A `[libraries]` name differs from the Plex library's name |
+| `no Plex url/token` | Set `kometa_config` to Kometa's `config.yml`, or fill in `[plex]` |
+| `Plex: HTTP Error 401` | The token is wrong or expired |
+| Copied, but Plex doesn't show it | Kometa applies assets on its next run. Check that `asset_directory` covers the folder and `layout` matches `asset_folders` |
+| `Permission denied` | The script's user can't write to the assets folder; use `docker exec -u <uid>:<gid>` or fix the folder's owner |
+
+## License
+
+MIT, like the rest of [kometa-base](https://github.com/fa11en82/kometa-base). Not affiliated with AURA, MediUX,
+Kometa or Plex.
