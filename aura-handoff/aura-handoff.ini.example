@@ -1,0 +1,38 @@
+# aura-kometa-handoff settings. Copy this file to aura-handoff.ini next to the script and change what differs.
+# Every line is optional: the values shown are the defaults. Paths are as the script sees them
+# (inside the container if you run it in one).
+
+[paths]
+# Where AURA saves images: the folder you set as AURA's "Save images locally" path
+staging = /aura-staging
+# Kometa's asset folder: the asset_directory in Kometa's config.yml
+assets = /config/assets
+# Kometa's config.yml: the Plex url/token and a Discord webhook are read from it
+kometa_config = /config/config.yml
+# Where the hand-off keeps its own files: state.json, protected.txt, replaced/ (default: next to the script)
+# data = /config/aura-handoff
+
+[plex]
+# Only needed if Kometa's config.yml isn't readable from here, or you want different values
+# url = http://192.0.2.10:32400
+# token = your-plex-token
+
+[options]
+# flat    = Kometa's asset_folders: false  ->  Alien (1979).jpg, Alien (1979)_background.jpg
+# folders = Kometa's asset_folders: true   ->  Alien (1979)/poster.jpg, Alien (1979)/background.jpg
+layout = flat
+# Days to keep the assets it replaced (in <data>/replaced/<date>/)
+keep_replaced_days = 14
+# Days to keep an image in AURA's staging folder after it was handed off (0 = never delete)
+staging_days = 7
+# Discord: "kometa" = the first Discord webhook in Kometa's run_end / error / changes webhooks,
+# a https://discord.com/api/webhooks/... URL, or "none"
+discord_webhook = kometa
+
+[libraries]
+# <Plex library name> = <folder under assets>. Leave this section empty to hand off every library that AURA
+# saves, each into the asset subfolder of the same name. List libraries here when the names differ, or to
+# hand off only some. An empty value means the assets folder itself (one folder for all libraries).
+# Movies = Movies
+# TV Shows = TV Shows
+# Anime = Anime
