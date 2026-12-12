@@ -162,3 +162,7 @@ Running it on its own, a daily schedule after Kometa, Discord summaries and ever
 - `minimum_items: 2`: a collection with fewer than 2 matching items in your library isn't created.
 - Kometa's own [defaults documentation](https://kometa.wiki/en/latest/defaults/guide/) explains every `- default:`
   entry and its `template_variables`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
