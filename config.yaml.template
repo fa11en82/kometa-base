@@ -126,6 +126,8 @@ libraries:                       # This is called out once within the config.yml
         - 383987    # Attack on Titan: Animation Collection
         - 961121    # Eureka Seven Hi-Evolution Collection
         - 91697     # Battlestar Galactica (Reboot) Collection
+        - 1852325   # Cloverfield Collection (deleted on TMDb 2026-12)
+        - 1136366   # Avatar Aang: The Last Airbender Collection (deleted on TMDb 2026-12)
         - 754601    # LUPIN THE IIIRD Collection
         - 1143843   # Lupin the Third vs Detective Conan Collection
         - 1185967   # Lupin the Third Collection
@@ -415,7 +417,7 @@ settings:
   save_report: false
   tvdb_language: eng
   ignore_ids:
-  ignore_imdb_ids:
+  ignore_imdb_ids: tt3348258   # Arrow: Blood Rush (web series in the Arrowverse list, not on TVDb)
   item_refresh_delay: 0
   playlist_sync_to_users: all
   playlist_exclude_users:
