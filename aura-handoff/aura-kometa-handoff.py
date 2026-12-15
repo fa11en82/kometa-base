@@ -24,7 +24,8 @@ Kometa then applies them on its next run. Safety:
 
 Collections (IN DEVELOPMENT, NOT AVAILABLE YET): AURA currently applies a collection's poster and background
 straight to the Plex collection and doesn't save them to disk. AURA's developer is working on saving them
-(planned, may still change: <save path>/<Collection Name>/collection-poster.<ext> and collection-backdrop.<ext>).
+(planned, pending release, may still change: <save path>/<Library>/<Collection Name>/collection-poster.<ext>
+and collection-backdrop.<ext>).
 This script is ready for that layout and a few variations; until AURA ships it, this part simply has nothing to do.
 Collection images go to Kometa's collection asset folder ([options] collections), under the name of the
 matching Kometa collection asset or Plex collection. See README.md.
@@ -38,7 +39,7 @@ Needs Python 3.8+ and nothing else (PyYAML is used if it's installed, but isn't 
 """
 import argparse, configparser, datetime, fcntl, json, os, re, shutil, sys, time, urllib.request
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 HERE = os.path.dirname(os.path.realpath(__file__))
 IMG_EXT = (".jpg", ".jpeg", ".png", ".webp", ".jfif")   # compared lower-case, so .JPG counts too
 NAME = re.compile(r"^(poster|background|Season\d{2,}|S\d{2,}E\d{2,})$")
@@ -248,12 +249,9 @@ class Collections:
             return self.cache[key]
         self._load()
         titles = [key]
-        if key.isdigit():
+        if key.isdigit():                                 # TMDb collection ID, or a name that is only digits
             n = self.tmdb_name(key)
-            if not n:
-                self.cache[key] = (None, "TMDb collection ID not found (needs Kometa's tmdb apikey)")
-                return self.cache[key]
-            titles = [n]
+            titles = ([n] if n else []) + [key]
         for t in list(titles):
             if re.search(r"\s+collection$", t, re.I):
                 titles.append(re.sub(r"\s+collection$", "", t, flags=re.I))

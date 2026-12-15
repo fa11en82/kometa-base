@@ -201,18 +201,18 @@ Overlapping runs are fine: a run that starts while the previous one is busy just
 
 > **Status: not in place yet.** AURA doesn't save collection images to disk today: it applies a collection's
 > poster and background straight to the Plex collection. AURA's developer is working on saving them, and the
-> layout below is the **current plan, which may still change**. This script (1.1.0 and later) is ready for it,
+> layout below is the **current plan (pending release), which may still change**. This script (1.1.0 and later) is ready for it,
 > but until AURA ships the feature this part has nothing to do, and there is nothing to set up in AURA yet.
 > If the final layout differs, a new version of this script will follow.
 
-Planned AURA layout: `<save path>/<Collection Name>/collection-poster.<ext>` and `collection-backdrop.<ext>`.
+Planned AURA layout: `<save path>/<Library>/<Collection Name>/collection-poster.<ext>` and `collection-backdrop.<ext>`.
 The script also accepts these variations, in case the plan changes a little:
 
 | In AURA's staging folder | Read as |
 |---|---|
-| `<Collection Name>/collection-poster.jpg`, `collection-backdrop.jpg` | the planned layout |
-| `<Library>/<Collection Name>/collection-...` | the library in the path |
-| `<Library>/<TMDb collection ID>/collection-...` | an ID instead of the name (TMDb is asked for the name, with Kometa's `tmdb` apikey) |
+| `<Library>/<Collection Name>/collection-poster.jpg`, `collection-backdrop.jpg` | the planned layout |
+| `<Collection Name>/collection-...` | without the library (an earlier plan) |
+| `<Library>/<TMDb collection ID>/collection-...` | an ID instead of the name (TMDb is asked for the name, with Kometa's `tmdb` apikey; a collection whose name is only digits still matches by name) |
 | `Collections/<name>/poster.jpg`, `background.jpg` or `backdrop.jpg` | a `Collections` folder |
 
 Where they go: the folder set by `collections` in `[options]` (default `Collections`, under the assets folder).
