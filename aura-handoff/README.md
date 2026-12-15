@@ -10,7 +10,7 @@ keeps applying it. It works with any Kometa setup that uses assets. You don't ne
 - [What you need](#what-you-need)
 - [Setup](#setup): [1. AURA](#1-set-up-aura-to-save-images), [2. the folders](#2-let-the-script-see-the-folders),
   [3. settings](#3-settings), [4. test](#4-test-it), [5. schedule](#5-run-it-every-15-minutes)
-- [Collections (in development, not available yet)](#collections-in-development-not-available-yet)
+- [Collections (new in AURA 1.1.0)](#collections-new-in-aura-110)
 - [Protecting your own artwork](#protecting-your-own-artwork)
 - [Should AURA also change Plex?](#should-aura-also-change-plex)
 - [Files it keeps](#files-it-keeps)
@@ -150,7 +150,7 @@ optional; with Kometa's usual layout, the defaults already fit:
 | `[options] keep_replaced_days` | `14` | how long replaced assets are kept |
 | `[options] staging_days` | `7` | days an image stays in staging after the hand-off (`0` = never deleted) |
 | `[options] discord_webhook` | `kometa` | `kometa` = the first Discord webhook in Kometa's `run_end`, `error` or `changes`; or a webhook URL; or `none` |
-| `[options] collections` | `Collections` | folder under assets for collection images (must be in Kometa's `asset_directory`); `.` = the assets folder. Collections are [in development in AURA](#collections-in-development-not-available-yet), not available yet |
+| `[options] collections` | `Collections` | folder under assets for collection images (must be in Kometa's `asset_directory`); `.` = the assets folder. needs AURA 1.1.0 or later, see [Collections](#collections-new-in-aura-110) |
 | `[libraries]` | empty | empty = every library AURA saves, into the asset subfolder of the same name. Otherwise `<Plex library> = <folder under assets>` per library: only those are handed off. An empty value is the assets folder itself |
 
 Examples for `[libraries]`:
@@ -197,22 +197,22 @@ Not in a container? Run it with Python directly and set the paths in `aura-hando
 ```
 Overlapping runs are fine: a run that starts while the previous one is busy just exits.
 
-## Collections (in development, not available yet)
+## Collections (new in AURA 1.1.0)
 
-> **Status: not in place yet.** AURA doesn't save collection images to disk today: it applies a collection's
-> poster and background straight to the Plex collection. AURA's developer is working on saving them, and the
-> layout below is the **current plan (pending release), which may still change**. This script (1.1.0 and later) is ready for it,
-> but until AURA ships the feature this part has nothing to do, and there is nothing to set up in AURA yet.
-> If the final layout differs, a new version of this script will follow.
+> **Status:** AURA saves collection images from **version 1.1.0** (released December 2026). Older versions apply them to
+> the Plex collection only, so with those this part has nothing to do. The feature is new on AURA's side, so its
+> folder layout may still change; if it does, a new version of this script will follow.
 
-Planned AURA layout: `<save path>/<Library>/<Collection Name>/collection-poster.<ext>` and `collection-backdrop.<ext>`.
-The script also accepts these variations, in case the plan changes a little:
+AURA 1.1.0's default: `<save path>/{{LibraryFolderName}}/{{Title}}/collection-poster.<ext>`, `collection-backdrop.<ext>`
+and `collection-square.<ext>`. `{{LibraryFolderName}}` is a folder name on disk (for example `movies`), **not** the
+Plex library name, so the script doesn't rely on it: **any folder in staging that holds `collection-*` images is read
+as a collection, named after that folder.** `collection-square` is skipped quietly (Kometa doesn't use square art) and
+cleaned up with the rest of staging. Also accepted:
 
 | In AURA's staging folder | Read as |
 |---|---|
-| `<Library>/<Collection Name>/collection-poster.jpg`, `collection-backdrop.jpg` | the planned layout |
-| `<Collection Name>/collection-...` | without the library (an earlier plan) |
-| `<Library>/<TMDb collection ID>/collection-...` | an ID instead of the name (TMDb is asked for the name, with Kometa's `tmdb` apikey; a collection whose name is only digits still matches by name) |
+| `<anything>/<Collection Name>/collection-poster.jpg`, `collection-backdrop.jpg` | AURA 1.1.0's default |
+| `<Library>/<TMDb collection ID>/collection-...` | an ID instead of the name (TMDb is asked for the name, with Kometa's `tmdb` apikey; a name that is only digits still matches by name) |
 | `Collections/<name>/poster.jpg`, `background.jpg` or `backdrop.jpg` | a `Collections` folder |
 
 Where they go: the folder set by `collections` in `[options]` (default `Collections`, under the assets folder).
@@ -234,7 +234,8 @@ Kometa finds collection assets by the collection's name, so the script picks the
 flat: `Spider-Man Spider-Verse.jpg`, `Spider-Man Spider-Verse_background.jpg`;
 folders: `Spider-Man Spider-Verse/poster.jpg`, `Spider-Man Spider-Verse/background.jpg`.
 Replaced images, protected.txt (`Collections/<name>`) and the staging cleanup work as for movies and shows.
-A top folder in staging that isn't one of your Plex libraries is read as a collection.
+AURA 1.1.0 also has a setting to save images without applying them in Plex; see
+[Should AURA also change Plex?](#should-aura-also-change-plex).
 
 ## Protecting your own artwork
 
@@ -259,7 +260,9 @@ straight away and it stays.
 If you'd rather have only Kometa change your artwork (for example because Kometa adds overlays), give AURA a Plex
 token that can read your libraries but not change them: a separate Plex account that your libraries are shared with.
 AURA then saves the images but its changes in Plex fail (it reports them as failed and retries them), and Kometa
-applies them at its next run. If a later AURA version has an option to only save images, use that instead.
+applies them at its next run.
+
+**AURA 1.1.0 and later** can save images without applying them in Plex (an "apply images" preference, stored as `ApplyImages`): turn applying off and AURA only saves, so you no longer need the separate account. Its log then says "images saved only".
 
 ## Files it keeps
 
