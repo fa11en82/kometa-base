@@ -22,6 +22,13 @@ Kometa then applies them on its next run. Safety:
   and are posted to Discord once.
 - Staging files are deleted 7 days after they were handed off, unless AURA saved a newer version.
 
+Collections (IN DEVELOPMENT, NOT AVAILABLE YET): AURA currently applies a collection's poster and background
+straight to the Plex collection and doesn't save them to disk. AURA's developer is working on saving them
+(planned, may still change: <save path>/<Collection Name>/collection-poster.<ext> and collection-backdrop.<ext>).
+This script is ready for that layout and a few variations; until AURA ships it, this part simply has nothing to do.
+Collection images go to Kometa's collection asset folder ([options] collections), under the name of the
+matching Kometa collection asset or Plex collection. See README.md.
+
     python3 aura-kometa-handoff.py --check       # test the settings, Plex and the folders; changes nothing
     python3 aura-kometa-handoff.py --dry-run     # show what it would do; changes nothing, posts nothing
     python3 aura-kometa-handoff.py               # do it (run it every 15 minutes)
@@ -31,10 +38,13 @@ Needs Python 3.8+ and nothing else (PyYAML is used if it's installed, but isn't 
 """
 import argparse, configparser, datetime, fcntl, json, os, re, shutil, sys, time, urllib.request
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 HERE = os.path.dirname(os.path.realpath(__file__))
 IMG_EXT = (".jpg", ".jpeg", ".png", ".webp", ".jfif")   # compared lower-case, so .JPG counts too
 NAME = re.compile(r"^(poster|background|Season\d{2,}|S\d{2,}E\d{2,})$")
+COLL = "Collections"   # staging folder name for collections, and how protected.txt / messages name them
+COLL_NAME = re.compile(r"^(collection-poster|collection-backdrop|collection-background|poster|background|backdrop)$")
+COLL_FILE = re.compile(r"^collection-(poster|backdrop|background)$")   # marks a collection image anywhere
 WEBHOOK_RE = re.compile(r"https://(?:discord|discordapp)\.com/api/webhooks/[^\s'\"]+")
 
 
@@ -65,6 +75,7 @@ class Settings:
         self.keep_days = int(g("options", "keep_replaced_days", "14"))
         self.staging_days = int(g("options", "staging_days", "7"))
         self.webhook = g("options", "discord_webhook", "kometa")
+        self.collections = g("options", "collections", "Collections")   # folder under assets; "." = assets itself
         # [libraries] <Plex library name> = <folder under assets> ; empty section: every library, same name
         self.libraries = dict(cp.items("libraries")) if cp.has_section("libraries") else {}
         self.state = os.path.join(self.data, "state.json")
@@ -79,6 +90,9 @@ class Settings:
         if lib not in self.libraries:
             return None
         return os.path.join(self.assets, self.libraries[lib]) if self.libraries[lib] else self.assets
+
+    def collections_dir(self):
+        return self.assets if self.collections in ("", ".") else os.path.join(self.assets, self.collections)
 
     def kometa(self):
         """Kometa's config.yml as a dict (PyYAML), or as text for the simple fallback reader"""
@@ -186,6 +200,81 @@ class Folders:
         return out
 
 
+def loose(t):
+    return re.sub(r"[^0-9a-z]", "", t.casefold())
+
+
+def kometa_name(title):
+    """the file name Kometa uses for a collection asset: characters not allowed in file names removed"""
+    return re.sub(r"\s{2,}", " ", re.sub(r'[\\/:*?"<>|]', "", title)).strip().rstrip(".")
+
+
+class Collections:
+    """collection key from staging (title or TMDb collection ID) -> Kometa collection asset name"""
+    def __init__(self, s, folders):
+        self.s, self.folders, self.assets, self.titles, self.cache = s, folders, None, None, {}
+
+    def _load(self):
+        if self.assets is not None:
+            return
+        d, self.assets = self.s.collections_dir(), set()
+        for n in os.listdir(d) if os.path.isdir(d) else []:
+            b, e = os.path.splitext(n)
+            if self.s.layout == "folders" and os.path.isdir(os.path.join(d, n)):
+                self.assets.add(n)
+            elif e.lower() in IMG_EXT:
+                self.assets.add(re.sub(r"_background$", "", b))
+        self.titles = set()
+        for lib, sec in self.folders.sections_by_title().items():
+            if self.s.libraries and lib not in self.s.libraries:
+                continue
+            for c in self.folders.plex.get(f"/library/sections/{sec['key']}/collections").get("Metadata", []):
+                self.titles.add(c["title"])
+
+    def tmdb_name(self, cid):
+        key = self.s.kometa_value("tmdb", "apikey")
+        if not key:
+            return None
+        try:
+            r = urllib.request.urlopen(f"https://api.themoviedb.org/3/collection/{cid}?api_key={key}", timeout=30)
+            return json.loads(r.read()).get("name")
+        except Exception as e:
+            log(f"TMDb lookup of collection {cid} failed ({type(e).__name__})")
+            return None
+
+    def get(self, key):
+        """(asset name, how) or (None, reason)"""
+        if key in self.cache:
+            return self.cache[key]
+        self._load()
+        titles = [key]
+        if key.isdigit():
+            n = self.tmdb_name(key)
+            if not n:
+                self.cache[key] = (None, "TMDb collection ID not found (needs Kometa's tmdb apikey)")
+                return self.cache[key]
+            titles = [n]
+        for t in list(titles):
+            if re.search(r"\s+collection$", t, re.I):
+                titles.append(re.sub(r"\s+collection$", "", t, flags=re.I))
+        out = (None, f"no Kometa collection asset or Plex collection named {titles[0]!r}")
+        for t in titles:
+            if kometa_name(t) in self.assets:
+                out = (kometa_name(t), "existing asset"); break
+            hits = sorted(a for a in self.assets if loose(a) == loose(t))
+            if len(hits) == 1:
+                out = (hits[0], "existing asset"); break
+            if len(hits) > 1:
+                out = (None, f"several Kometa assets match {t!r}: {', '.join(hits)}"); break
+            ph = sorted(p for p in self.titles if loose(p) == loose(t))
+            if len(ph) == 1:
+                out = (kometa_name(ph[0]), "new"); break
+            if len(ph) > 1:
+                out = (None, f"several Plex collections match {t!r}"); break
+        self.cache[key] = out
+        return out
+
+
 # --------------------------------------------------------------------------------------------- hand-off
 def asset_key(folder, name):
     """Kometa's flat name without extension; also how protected.txt and messages name an image"""
@@ -271,7 +360,7 @@ def prune_replaced(s):
             log(f"deleted replaced/{d} (older than {s.keep_days} days)")
 
 
-def clean_staging(s, state):
+def clean_staging(s, state, is_library=lambda name: True):
     """delete staging files handed off more than staging_days ago and unchanged since"""
     if s.staging_days <= 0:
         return
@@ -290,13 +379,16 @@ def clean_staging(s, state):
             pass
         state["done"].pop(rel, None)
         state["done_at"].pop(rel, None)
-    for lib in os.listdir(s.staging) if os.path.isdir(s.staging) else []:
-        ld = os.path.join(s.staging, lib)
-        for t in os.listdir(ld) if os.path.isdir(ld) else []:
-            try:
-                os.rmdir(os.path.join(ld, t))              # only succeeds when empty
-            except OSError:
-                pass
+    for root, dirs, files in os.walk(s.staging, topdown=False) if os.path.isdir(s.staging) else []:
+        if root == s.staging:
+            continue
+        name = os.path.basename(root)
+        if os.path.dirname(root) == s.staging and (name == COLL or is_library(name)):
+            continue                                       # keep library folders and Collections
+        try:
+            os.rmdir(root)                                 # only succeeds when empty
+        except OSError:
+            pass
     if n:
         log(f"staging: deleted {n} file(s) handed off more than {s.staging_days} days ago")
 
@@ -344,6 +436,10 @@ def check(s):
     staged = sorted(d for d in os.listdir(s.staging) if os.path.isdir(os.path.join(s.staging, d))) \
         if os.path.isdir(s.staging) else []
     for lib in sorted(set(staged) | set(s.libraries)):
+        if lib == COLL or (lib not in s.libraries and lib not in secs and secs):
+            n = sum(len(f) for _, _, f in os.walk(os.path.join(s.staging, lib)))
+            print(f"  ..    '{lib}' in staging isn't a Plex library: read as a collection ({n} files)")
+            continue
         d = s.library_dir(lib)
         n = sum(len(f) for _, _, f in os.walk(os.path.join(s.staging, lib)))
         if d is None:
@@ -353,6 +449,10 @@ def check(s):
             line(False, f"'{lib}' isn't a Plex library name (AURA's {{{{LibraryTitle}}}} is the Plex name)")
             continue
         line(os.path.isdir(d), f"'{lib}' -> {d}  ({n} files waiting in staging)")
+    cd = s.collections_dir()
+    line(os.path.isdir(cd), f"collection assets folder: {cd} (must be in Kometa's asset_directory list)"
+         if os.path.isdir(cd) else f"collection assets folder {cd} doesn't exist (only needed once AURA saves "
+         "collection images, which is still in development; make it and add it to Kometa's asset_directory)")
     hook = s.discord()
     print(f"  ..    Discord: {'posts to ' + hook[:45] + '…' if hook else 'off (no webhook found or set)'}")
     print("all good: run it with --dry-run next" if ok else "fix the lines marked FIX, then run --check again")
@@ -386,18 +486,38 @@ def main():
     copied, replaced, unmatched, skipped, held = [], 0, [], [], []
     now = time.time()
 
-    for lib in sorted(os.listdir(s.staging)) if os.path.isdir(s.staging) else []:
-        libdir = s.library_dir(lib)
-        if libdir is None or not os.path.isdir(os.path.join(s.staging, lib)):
+    def has_coll_files(d):
+        return any(COLL_FILE.match(os.path.splitext(f)[0]) for f in os.listdir(d))
+
+    work = []      # (library, staging dir, key, rel dir, collection folder?)
+    for top in sorted(os.listdir(s.staging)) if os.path.isdir(s.staging) else []:
+        td = os.path.join(s.staging, top)
+        if top.startswith(".") or not os.path.isdir(td):
             continue
-        for tmdb in sorted(os.listdir(os.path.join(s.staging, lib))):
-            d = os.path.join(s.staging, lib, tmdb)
+        if top == COLL:                                   # <staging>/Collections/<key>/
+            work += [(COLL, os.path.join(td, k), k, f"{COLL}/{k}", True) for k in sorted(os.listdir(td))]
+            continue
+        if has_coll_files(td):                            # <staging>/<Collection Name>/collection-poster.jpg
+            work.append((COLL, td, top, top, True))
+            continue
+        if s.library_dir(top) is None:
+            continue
+        for tmdb in sorted(os.listdir(td)):
+            if tmdb == COLL and os.path.isdir(os.path.join(td, COLL)):
+                cd = os.path.join(td, COLL)
+                work += [(COLL, os.path.join(cd, k), k, f"{top}/{COLL}/{k}", True) for k in sorted(os.listdir(cd))]
+            else:                                         # <Library>/<TMDb ID or Collection Name>/
+                work.append((top, os.path.join(td, tmdb), tmdb, f"{top}/{tmdb}", False))
+
+    colls = None
+    why = {}       # unmatched collection image -> reason
+    for lib, d, tmdb, reld, is_coll in work:
             if not os.path.isdir(d):
                 continue
             for fn in sorted(os.listdir(d)):
                 src = os.path.join(d, fn)
                 name, ext = os.path.splitext(fn)
-                rel = f"{lib}/{tmdb}/{fn}"
+                rel = f"{reld}/{fn}"
                 if ext.lower() not in IMG_EXT or not os.path.isfile(src):
                     continue
                 if now - os.path.getmtime(src) < 60:
@@ -406,16 +526,33 @@ def main():
                 sig = [int(st.st_mtime), st.st_size]
                 if state["done"].get(rel) == sig:
                     continue
-                if not tmdb.isdigit() or not NAME.match(name):
-                    if rel not in state["reported"]:
-                        skipped.append(rel)
-                    continue
-                folders = folders or Folders(Plex(s))
-                names = folders.get(lib, tmdb)
-                if not names:
-                    if rel not in state["reported"]:
-                        unmatched.append(rel)
-                    continue
+                coll_img = is_coll or bool(COLL_FILE.match(name))
+                if coll_img:
+                    if not COLL_NAME.match(name):
+                        if rel not in state["reported"]:
+                            skipped.append(rel)
+                        continue
+                    folders = folders or Folders(Plex(s))
+                    colls = colls or Collections(s, folders)
+                    cname, how = colls.get(tmdb)
+                    if not cname:
+                        if rel not in state["reported"]:
+                            unmatched.append(rel); why[rel] = how
+                        continue
+                    names, name, libdir, plib = [cname], ("poster" if name.endswith("poster") else "background"), \
+                        s.collections_dir(), COLL
+                else:
+                    if not tmdb.isdigit() or not NAME.match(name):
+                        if rel not in state["reported"]:
+                            skipped.append(rel)
+                        continue
+                    folders = folders or Folders(Plex(s))
+                    names = folders.get(lib, tmdb)
+                    if not names:
+                        if rel not in state["reported"]:
+                            unmatched.append(rel)
+                        continue
+                    libdir, plib, how = s.library_dir(lib), lib, ""
                 ext = ".jpg" if ext.lower() == ".jpeg" else ext.lower()
                 holding = False
                 for folder in names:
@@ -424,7 +561,7 @@ def main():
                     dst = os.path.join(tdir, stem + ext)
                     show = os.path.relpath(dst, s.assets)
                     olds = old_versions(tdir, stem)
-                    p = protected_by(prot, lib, key)
+                    p = protected_by(prot, plib, key)
                     if p and olds:                        # protected and something is there: leave it
                         if not (os.path.exists(dst) and same_file(src, dst)):
                             holding = True
@@ -438,7 +575,7 @@ def main():
                         if a.dry_run:
                             log(f"would move {len(olds)} other format(s) of {show} aside"); continue
                         for old in olds:
-                            keep_old(s, lib, old); replaced += 1
+                            keep_old(s, plib, old); replaced += 1
                         _index[tdir][stem] = [os.path.basename(dst)]
                         log(f"{show} already current; moved {len(olds)} other format(s) aside")
                         continue
@@ -446,13 +583,14 @@ def main():
                         log(f"would copy {rel} -> {show}" + (f" (replacing {len(olds)})" if olds else "")); continue
                     os.makedirs(tdir, exist_ok=True)
                     for old in olds:
-                        keep_old(s, lib, old); replaced += 1
+                        keep_old(s, plib, old); replaced += 1
                     tmp = os.path.join(tdir, f".aura-{os.getpid()}{ext}")
                     shutil.copyfile(src, tmp)
                     os.replace(tmp, dst)
                     _index.setdefault(tdir, {})[stem] = [os.path.basename(dst)]
                     copied.append(show)
-                    log(f"copied {rel} -> {show}" + (f" (replaced {len(olds)})" if olds else ""))
+                    log(f"copied {rel} -> {show}" + (f" (replaced {len(olds)})" if olds else "")
+                        + (" [new collection asset name: check it is the collection's name in Kometa]" if how == "new" else ""))
                 if a.dry_run:
                     continue
                 if holding:                               # retried every run; applied once unprotected
@@ -468,7 +606,7 @@ def main():
         for r, t, p in held:
             log(f"protected ({p}), would leave {t} as is")
         for r in unmatched:
-            log(f"not in Plex: {r}")
+            log(f"not matched: {r} ({why.get(r, 'TMDb ID not in Plex')})")
         for r in skipped:
             log(f"unexpected name: {r}")
         log("dry run: nothing changed")
@@ -486,17 +624,25 @@ def main():
         post(s, "\n".join(lines))
     if unmatched or skipped:
         lines = [f"⚠️ **AURA hand-off:** {len(unmatched) + len(skipped)} image(s) couldn't go to Kometa's asset folders"]
-        lines += [f"- not found in Plex by TMDb ID: `{r}`" for r in unmatched[:15]]
+        lines += [f"- collection not matched: `{r}` ({why[r]})" if r in why else f"- not found in Plex by TMDb ID: `{r}`"
+                  for r in unmatched[:15]]
         lines += [f"- unexpected file name (check AURA's name templates): `{r}`" for r in skipped[:15]]
         if len(unmatched) > 15 or len(skipped) > 15:
             lines.append("- … more in the hand-off's log")
         lines.append("They stay in AURA's staging folder and are retried every run; this is posted once per file.")
         for r in unmatched + skipped:
-            log(f"couldn't hand off: {r}")
+            log(f"couldn't hand off: {r}" + (f" ({why[r]})" if r in why else ""))
         if post(s, "\n".join(lines)):
             state["reported"] += unmatched + skipped
     prune_replaced(s)
-    clean_staging(s, state)
+    def is_library(name):
+        if s.libraries:
+            return name in s.libraries
+        try:
+            return name in (folders or Folders(Plex(s))).sections_by_title()
+        except Exception:
+            return True                                   # can't tell: keep the folder
+    clean_staging(s, state, is_library)
     tmp = s.state + ".tmp"
     json.dump(state, open(tmp, "w"), indent=1)
     os.replace(tmp, s.state)

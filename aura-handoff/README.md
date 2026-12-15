@@ -10,6 +10,7 @@ keeps applying it. It works with any Kometa setup that uses assets. You don't ne
 - [What you need](#what-you-need)
 - [Setup](#setup): [1. AURA](#1-set-up-aura-to-save-images), [2. the folders](#2-let-the-script-see-the-folders),
   [3. settings](#3-settings), [4. test](#4-test-it), [5. schedule](#5-run-it-every-15-minutes)
+- [Collections (in development, not available yet)](#collections-in-development-not-available-yet)
 - [Protecting your own artwork](#protecting-your-own-artwork)
 - [Should AURA also change Plex?](#should-aura-also-change-plex)
 - [Files it keeps](#files-it-keeps)
@@ -149,6 +150,7 @@ optional; with Kometa's usual layout, the defaults already fit:
 | `[options] keep_replaced_days` | `14` | how long replaced assets are kept |
 | `[options] staging_days` | `7` | days an image stays in staging after the hand-off (`0` = never deleted) |
 | `[options] discord_webhook` | `kometa` | `kometa` = the first Discord webhook in Kometa's `run_end`, `error` or `changes`; or a webhook URL; or `none` |
+| `[options] collections` | `Collections` | folder under assets for collection images (must be in Kometa's `asset_directory`); `.` = the assets folder. Collections are [in development in AURA](#collections-in-development-not-available-yet), not available yet |
 | `[libraries]` | empty | empty = every library AURA saves, into the asset subfolder of the same name. Otherwise `<Plex library> = <folder under assets>` per library: only those are handed off. An empty value is the assets folder itself |
 
 Examples for `[libraries]`:
@@ -194,6 +196,45 @@ Not in a container? Run it with Python directly and set the paths in `aura-hando
 */15 * * * * python3 /srv/aura-handoff/aura-kometa-handoff.py >> /srv/aura-handoff/aura-handoff.log 2>&1
 ```
 Overlapping runs are fine: a run that starts while the previous one is busy just exits.
+
+## Collections (in development, not available yet)
+
+> **Status: not in place yet.** AURA doesn't save collection images to disk today: it applies a collection's
+> poster and background straight to the Plex collection. AURA's developer is working on saving them, and the
+> layout below is the **current plan, which may still change**. This script (1.1.0 and later) is ready for it,
+> but until AURA ships the feature this part has nothing to do, and there is nothing to set up in AURA yet.
+> If the final layout differs, a new version of this script will follow.
+
+Planned AURA layout: `<save path>/<Collection Name>/collection-poster.<ext>` and `collection-backdrop.<ext>`.
+The script also accepts these variations, in case the plan changes a little:
+
+| In AURA's staging folder | Read as |
+|---|---|
+| `<Collection Name>/collection-poster.jpg`, `collection-backdrop.jpg` | the planned layout |
+| `<Library>/<Collection Name>/collection-...` | the library in the path |
+| `<Library>/<TMDb collection ID>/collection-...` | an ID instead of the name (TMDb is asked for the name, with Kometa's `tmdb` apikey) |
+| `Collections/<name>/poster.jpg`, `background.jpg` or `backdrop.jpg` | a `Collections` folder |
+
+Where they go: the folder set by `collections` in `[options]` (default `Collections`, under the assets folder).
+**Kometa only finds collection assets in a folder that is in its `asset_directory` list**, for example:
+```yaml
+settings:
+  asset_directory:
+  - /config/assets/Movies
+  - /config/assets/Collections
+```
+Kometa finds collection assets by the collection's name, so the script picks the name like this:
+1. an asset that's already in the collections folder with a matching name, ignoring case and punctuation
+   (`Spider-Man: Spider-Verse` from AURA → your existing `Spider-Man Spider-Verse.jpg`; a trailing " Collection"
+   may be dropped);
+2. otherwise a Plex collection with that title, named the way Kometa names files (`\ / : * ? " < > |` removed).
+   The log marks these as a "new collection asset name": check it is the collection's name in Kometa;
+3. otherwise it isn't copied, and it's posted to Discord once as "collection not matched".
+
+flat: `Spider-Man Spider-Verse.jpg`, `Spider-Man Spider-Verse_background.jpg`;
+folders: `Spider-Man Spider-Verse/poster.jpg`, `Spider-Man Spider-Verse/background.jpg`.
+Replaced images, protected.txt (`Collections/<name>`) and the staging cleanup work as for movies and shows.
+A top folder in staging that isn't one of your Plex libraries is read as a collection.
 
 ## Protecting your own artwork
 
