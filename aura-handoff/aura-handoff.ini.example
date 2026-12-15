@@ -28,6 +28,10 @@ staging_days = 7
 # Discord: "kometa" = the first Discord webhook in Kometa's run_end / error / changes webhooks,
 # a https://discord.com/api/webhooks/... URL, or "none"
 discord_webhook = kometa
+# Collections (IN DEVELOPMENT, NOT AVAILABLE YET: AURA doesn't save collection images to disk yet; see README.md).
+# Folder under assets for collection posters/backgrounds; it must be in Kometa's asset_directory list.
+# "." = the assets folder itself.
+collections = Collections
 
 [libraries]
 # <Plex library name> = <folder under assets>. Leave this section empty to hand off every library that AURA
