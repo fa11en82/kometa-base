@@ -39,7 +39,7 @@ Needs Python 3.8+ and nothing else (PyYAML is used if it's installed, but isn't 
 """
 import argparse, configparser, datetime, fcntl, json, os, re, shutil, sys, time, urllib.request
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 HERE = os.path.dirname(os.path.realpath(__file__))
 IMG_EXT = (".jpg", ".jpeg", ".png", ".webp", ".jfif")   # compared lower-case, so .JPG counts too
 NAME = re.compile(r"^(poster|background|Season\d{2,}|S\d{2,}E\d{2,})$")
@@ -227,9 +227,7 @@ class Collections:
             elif e.lower() in IMG_EXT:
                 self.assets.add(re.sub(r"_background$", "", b))
         self.titles = set()
-        for lib, sec in self.folders.sections_by_title().items():
-            if self.s.libraries and lib not in self.s.libraries:
-                continue
+        for lib, sec in self.folders.sections_by_title().items():   # every library: collection assets are shared
             for c in self.folders.plex.get(f"/library/sections/{sec['key']}/collections").get("Metadata", []):
                 self.titles.add(c["title"])
 

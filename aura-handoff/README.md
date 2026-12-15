@@ -215,7 +215,7 @@ cleaned up with the rest of staging. Also accepted:
 | `<Library>/<TMDb collection ID>/collection-...` | an ID instead of the name (TMDb is asked for the name, with Kometa's `tmdb` apikey; a name that is only digits still matches by name) |
 | `Collections/<name>/poster.jpg`, `background.jpg` or `backdrop.jpg` | a `Collections` folder |
 
-Where they go: the folder set by `collections` in `[options]` (default `Collections`, under the assets folder).
+Where they go: one shared folder for all libraries, set by `collections` in `[options]` (default `Collections`, under the assets folder), with no library in the name.
 **Kometa only finds collection assets in a folder that is in its `asset_directory` list**, for example:
 ```yaml
 settings:
@@ -227,7 +227,7 @@ Kometa finds collection assets by the collection's name, so the script picks the
 1. an asset that's already in the collections folder with a matching name, ignoring case and punctuation
    (`Spider-Man: Spider-Verse` from AURA → your existing `Spider-Man Spider-Verse.jpg`; a trailing " Collection"
    may be dropped);
-2. otherwise a Plex collection with that title, named the way Kometa names files (`\ / : * ? " < > |` removed).
+2. otherwise a Plex collection with that title (in any library, also ones not listed in `[libraries]`: collection assets are shared by all libraries), named the way Kometa names files (`\ / : * ? " < > |` removed).
    The log marks these as a "new collection asset name": check it is the collection's name in Kometa;
 3. otherwise it isn't copied, and it's posted to Discord once as "collection not matched".
 
