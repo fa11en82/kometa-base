@@ -22,11 +22,11 @@ Kometa then applies them on its next run. Safety:
   and are posted to Discord once.
 - Staging files are deleted 7 days after they were handed off, unless AURA saved a newer version.
 
-Collections (IN DEVELOPMENT, NOT AVAILABLE YET): AURA currently applies a collection's poster and background
-straight to the Plex collection and doesn't save them to disk. AURA's developer is working on saving them
-(planned, pending release, may still change: <save path>/<Library>/<Collection Name>/collection-poster.<ext>
-and collection-backdrop.<ext>).
-This script is ready for that layout and a few variations; until AURA ships it, this part simply has nothing to do.
+Collections (NEW, needs AURA 1.1.0 or later): AURA saves collection images as
+<save path>/{{LibraryFolderName}}/{{Title}}/collection-poster, collection-backdrop and collection-square.<ext>
+({{LibraryFolderName}} is a folder name on disk, e.g. "movies", not the Plex library name). Any folder in staging
+that holds collection-* images is read as a collection named after that folder; collection-square is skipped
+(Kometa doesn't use square art). Older AURA versions don't save collection images, so this part has nothing to do.
 Collection images go to Kometa's collection asset folder ([options] collections), under the name of the
 matching Kometa collection asset or Plex collection. See README.md.
 
@@ -39,13 +39,14 @@ Needs Python 3.8+ and nothing else (PyYAML is used if it's installed, but isn't 
 """
 import argparse, configparser, datetime, fcntl, json, os, re, shutil, sys, time, urllib.request
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 HERE = os.path.dirname(os.path.realpath(__file__))
 IMG_EXT = (".jpg", ".jpeg", ".png", ".webp", ".jfif")   # compared lower-case, so .JPG counts too
 NAME = re.compile(r"^(poster|background|Season\d{2,}|S\d{2,}E\d{2,})$")
 COLL = "Collections"   # staging folder name for collections, and how protected.txt / messages name them
 COLL_NAME = re.compile(r"^(collection-poster|collection-backdrop|collection-background|poster|background|backdrop)$")
 COLL_FILE = re.compile(r"^collection-(poster|backdrop|background)$")   # marks a collection image anywhere
+COLL_SKIP = re.compile(r"^collection-square$")                          # AURA saves it; Kometa doesn't use it
 WEBHOOK_RE = re.compile(r"https://(?:discord|discordapp)\.com/api/webhooks/[^\s'\"]+")
 
 
@@ -485,27 +486,33 @@ def main():
     now = time.time()
 
     def has_coll_files(d):
-        return any(COLL_FILE.match(os.path.splitext(f)[0]) for f in os.listdir(d))
+        return any(COLL_FILE.match(os.path.splitext(f)[0]) or COLL_SKIP.match(os.path.splitext(f)[0])
+                   for f in os.listdir(d))
 
-    work = []      # (library, staging dir, key, rel dir, collection folder?)
+    work, seen = [], set()   # (library, staging dir, key, rel dir, collection folder?)
     for top in sorted(os.listdir(s.staging)) if os.path.isdir(s.staging) else []:
         td = os.path.join(s.staging, top)
         if top.startswith(".") or not os.path.isdir(td):
             continue
         if top == COLL:                                   # <staging>/Collections/<key>/
-            work += [(COLL, os.path.join(td, k), k, f"{COLL}/{k}", True) for k in sorted(os.listdir(td))]
+            for k in sorted(os.listdir(td)):
+                work.append((COLL, os.path.join(td, k), k, f"{COLL}/{k}", True)); seen.add(os.path.join(td, k))
             continue
-        if has_coll_files(td):                            # <staging>/<Collection Name>/collection-poster.jpg
-            work.append((COLL, td, top, top, True))
-            continue
-        if s.library_dir(top) is None:
-            continue
+        if has_coll_files(td) or s.library_dir(top) is None:
+            continue                                      # a collection folder, or not a library: found by the walk below
         for tmdb in sorted(os.listdir(td)):
-            if tmdb == COLL and os.path.isdir(os.path.join(td, COLL)):
-                cd = os.path.join(td, COLL)
-                work += [(COLL, os.path.join(cd, k), k, f"{top}/{COLL}/{k}", True) for k in sorted(os.listdir(cd))]
-            else:                                         # <Library>/<TMDb ID or Collection Name>/
-                work.append((top, os.path.join(td, tmdb), tmdb, f"{top}/{tmdb}", False))
+            sd = os.path.join(td, tmdb)
+            if tmdb == COLL and os.path.isdir(sd):
+                for k in sorted(os.listdir(sd)):
+                    work.append((COLL, os.path.join(sd, k), k, f"{top}/{COLL}/{k}", True)); seen.add(os.path.join(sd, k))
+            elif os.path.isdir(sd) and not (has_coll_files(sd) and not tmdb.isdigit()):
+                work.append((top, sd, tmdb, f"{top}/{tmdb}", False)); seen.add(sd)   # <Library>/<TMDb ID>/
+    for root, dirs, files in os.walk(s.staging):         # any other folder with collection-* images
+        dirs[:] = sorted(d for d in dirs if not d.startswith("."))   # (AURA 1.1.0: <LibraryFolderName>/<Title>/)
+        if root == s.staging or root in seen:
+            continue
+        if any(COLL_FILE.match(os.path.splitext(f)[0]) or COLL_SKIP.match(os.path.splitext(f)[0]) for f in files):
+            work.append((COLL, root, os.path.basename(root), os.path.relpath(root, s.staging), True)); seen.add(root)
 
     colls = None
     why = {}       # unmatched collection image -> reason
@@ -523,6 +530,11 @@ def main():
                 st = os.stat(src)
                 sig = [int(st.st_mtime), st.st_size]
                 if state["done"].get(rel) == sig:
+                    continue
+                if COLL_SKIP.match(name):                         # not used by Kometa: just let it age out
+                    if not a.dry_run:
+                        state["done"][rel] = sig
+                        state["done_at"].setdefault(rel, time.time())
                     continue
                 coll_img = is_coll or bool(COLL_FILE.match(name))
                 if coll_img:
