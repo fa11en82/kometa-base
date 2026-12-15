@@ -212,7 +212,7 @@ cleaned up with the rest of staging. Also accepted:
 | In AURA's staging folder | Read as |
 |---|---|
 | `<anything>/<Collection Name>/collection-poster.jpg`, `collection-backdrop.jpg` | AURA 1.1.0's default |
-| `<Library>/<TMDb collection ID>/collection-...` | an ID instead of the name (TMDb is asked for the name, with Kometa's `tmdb` apikey; a name that is only digits still matches by name) |
+| `<Library>/<TMDb collection ID>/collection-...` | an ID instead of the name: the folder name is always tried as a name first (titles can be digits, like `300`); only if nothing matches is TMDb asked for that collection ID's name, with Kometa's `tmdb` apikey |
 | `Collections/<name>/poster.jpg`, `background.jpg` or `backdrop.jpg` | a `Collections` folder |
 
 Where they go: one shared folder for all libraries, set by `collections` in `[options]` (default `Collections`, under the assets folder), with no library in the name.

@@ -39,7 +39,7 @@ Needs Python 3.8+ and nothing else (PyYAML is used if it's installed, but isn't 
 """
 import argparse, configparser, datetime, fcntl, json, os, re, shutil, sys, time, urllib.request
 
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 HERE = os.path.dirname(os.path.realpath(__file__))
 IMG_EXT = (".jpg", ".jpeg", ".png", ".webp", ".jfif")   # compared lower-case, so .JPG counts too
 NAME = re.compile(r"^(poster|background|Season\d{2,}|S\d{2,}E\d{2,})$")
@@ -242,32 +242,38 @@ class Collections:
             log(f"TMDb lookup of collection {cid} failed ({type(e).__name__})")
             return None
 
-    def get(self, key):
-        """(asset name, how) or (None, reason)"""
-        if key in self.cache:
-            return self.cache[key]
-        self._load()
-        titles = [key]
-        if key.isdigit():                                 # TMDb collection ID, or a name that is only digits
-            n = self.tmdb_name(key)
-            titles = ([n] if n else []) + [key]
+    def match(self, titles):
+        """first title that matches an existing asset or a Plex collection: (name, how) or (None, reason)"""
         for t in list(titles):
             if re.search(r"\s+collection$", t, re.I):
                 titles.append(re.sub(r"\s+collection$", "", t, flags=re.I))
-        out = (None, f"no Kometa collection asset or Plex collection named {titles[0]!r}")
         for t in titles:
             if kometa_name(t) in self.assets:
-                out = (kometa_name(t), "existing asset"); break
+                return (kometa_name(t), "existing asset")
             hits = sorted(a for a in self.assets if loose(a) == loose(t))
             if len(hits) == 1:
-                out = (hits[0], "existing asset"); break
+                return (hits[0], "existing asset")
             if len(hits) > 1:
-                out = (None, f"several Kometa assets match {t!r}: {', '.join(hits)}"); break
+                return (None, f"several Kometa assets match {t!r}: {', '.join(hits)}")
             ph = sorted(p for p in self.titles if loose(p) == loose(t))
             if len(ph) == 1:
-                out = (kometa_name(ph[0]), "new"); break
+                return (kometa_name(ph[0]), "new")
             if len(ph) > 1:
-                out = (None, f"several Plex collections match {t!r}"); break
+                return (None, f"several Plex collections match {t!r}")
+        return (None, f"no Kometa collection asset or Plex collection named {titles[0]!r}")
+
+    def get(self, key):
+        """(asset name, how) or (None, reason). The folder name is tried as a name first (AURA names the folder by
+        the collection's title, which can be digits, e.g. "300"); only if nothing matches is a numeric folder name
+        looked up as a TMDb collection ID."""
+        if key in self.cache:
+            return self.cache[key]
+        self._load()
+        out = self.match([key])
+        if not out[0] and key.isdigit():
+            n = self.tmdb_name(key)
+            if n:
+                out = self.match([n])
         self.cache[key] = out
         return out
 
