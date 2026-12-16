@@ -11,6 +11,9 @@ assets = /config/assets
 kometa_config = /config/config.yml
 # Where the hand-off keeps its own files: state.json, protected.txt, replaced/ (default: next to the script)
 # data = /config/aura-handoff
+# AURA's database (AURA.db in AURA's config folder), read-only. When set, an item's old images that its new
+# AURA set doesn't cover are moved to replaced/ (see README.md, "Leftovers from an older set"). Empty = off.
+# aura_db = /aura-config/AURA.db
 
 [plex]
 # Only needed if Kometa's config.yml isn't readable from here, or you want different values
@@ -23,8 +26,9 @@ kometa_config = /config/config.yml
 layout = flat
 # Days to keep the assets it replaced (in <data>/replaced/<date>/)
 keep_replaced_days = 14
-# Days to keep an image in AURA's staging folder after it was handed off (0 = never delete)
-staging_days = 7
+# Days to keep an image in AURA's staging folder after it was handed off
+# (0 = delete it in the same run, never = keep it)
+staging_days = 0
 # Discord: "kometa" = the first Discord webhook in Kometa's run_end / error / changes webhooks,
 # a https://discord.com/api/webhooks/... URL, or "none"
 discord_webhook = kometa
