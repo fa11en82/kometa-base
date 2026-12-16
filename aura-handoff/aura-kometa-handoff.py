@@ -20,7 +20,9 @@ Kometa then applies them on its next run. Safety:
 - Items listed in protected.txt are never replaced (missing images are still added).
 - Images it can't place (TMDb ID not in Plex, unexpected file name) stay in staging, are retried every run,
   and are posted to Discord once.
-- Staging files are deleted 7 days after they were handed off, unless AURA saved a newer version.
+- Staging files are deleted as soon as they are handed off (staging_days = 0, the default since 1.3.0).
+- Leftovers (optional, needs [paths] aura_db): when a movie or show gets a new set, its older images that the new
+  set doesn't cover (a background, Season03, an old title card) are moved to replaced/ too. See README.md.
 
 Collections (NEW, needs AURA 1.1.0 or later): AURA saves collection images as
 <save path>/{{LibraryFolderName}}/{{Title}}/collection-poster, collection-backdrop and collection-square.<ext>
@@ -39,7 +41,7 @@ Needs Python 3.8+ and nothing else (PyYAML is used if it's installed, but isn't 
 """
 import argparse, configparser, datetime, fcntl, json, os, re, shutil, sys, time, urllib.request
 
-VERSION = "1.2.2"
+VERSION = "1.3.0"
 HERE = os.path.dirname(os.path.realpath(__file__))
 IMG_EXT = (".jpg", ".jpeg", ".png", ".webp", ".jfif")   # compared lower-case, so .JPG counts too
 NAME = re.compile(r"^(poster|background|Season\d{2,}|S\d{2,}E\d{2,})$")
@@ -75,7 +77,9 @@ class Settings:
         if self.layout not in ("flat", "folders"):
             sys.exit("layout must be flat or folders")
         self.keep_days = int(g("options", "keep_replaced_days", "14"))
-        self.staging_days = int(g("options", "staging_days", "7"))
+        sd = g("options", "staging_days", "0").lower()
+        self.staging_days = None if sd in ("never", "-1") else int(sd)    # None = never delete
+        self.aura_db = g("paths", "aura_db")                               # AURA.db, read-only; "" = no leftovers
         self.webhook = g("options", "discord_webhook", "kometa")
         self.collections = g("options", "collections", "Collections")   # folder under assets; "." = assets itself
         # [libraries] <Plex library name> = <folder under assets> ; empty section: every library, same name
@@ -364,8 +368,8 @@ def prune_replaced(s):
 
 
 def clean_staging(s, state, is_library=lambda name: True):
-    """delete staging files handed off more than staging_days ago and unchanged since"""
-    if s.staging_days <= 0:
+    """delete staging files handed off more than staging_days ago (0 = this run) and unchanged since"""
+    if s.staging_days is None:
         return
     cutoff, n = time.time() - s.staging_days * 86400, 0
     for rel, at in list(state["done_at"].items()):
@@ -393,7 +397,124 @@ def clean_staging(s, state, is_library=lambda name: True):
         except OSError:
             pass
     if n:
-        log(f"staging: deleted {n} file(s) handed off more than {s.staging_days} days ago")
+        log(f"staging: deleted {n} handed-off file(s)" if not s.staging_days
+            else f"staging: deleted {n} file(s) handed off more than {s.staging_days} days ago")
+
+
+# -------------------------------------------------------------------------------------------- leftovers
+LEFT_TYPES = {"poster": "poster_selected", "backdrop": "backdrop_selected",
+              "season_poster": "season_poster_selected", "titlecard": "titlecard_selected"}
+
+
+def image_kind(name):
+    """(AURA image type, key) for a Kometa image name (poster, background, Season01, S01E02), else None"""
+    if name == "poster": return ("poster", "poster")
+    if name == "background": return ("backdrop", "backdrop")
+    m = re.fullmatch(r"Season(\d+)", name)
+    if m: return ("season_poster", f"S{int(m.group(1))}")
+    m = re.fullmatch(r"S(\d+)E(\d+)", name)
+    if m: return ("titlecard", f"S{int(m.group(1))}E{int(m.group(2))}")
+    return None
+
+
+def aura_plan(s, lib, tmdb):
+    """per image type: the keys the saved set(s) give, "keep" or "remove"; None when AURA has no saved set.
+    AURA.db: SavedItems = which set each image type of an item was saved from, ImageFiles = what a set holds."""
+    import sqlite3
+    c = sqlite3.connect(f"file:{s.aura_db}?mode=ro", uri=True, timeout=10)
+    try:
+        rows = c.execute("select poster_set_id, " + ", ".join(LEFT_TYPES.values()) +
+                         " from SavedItems where tmdb_id = ? and library_title = ?", (str(tmdb), lib)).fetchall()
+        if not rows:
+            return None
+        have = {}                                         # set id -> {type: keys}
+        for sid in {r[0] for r in rows}:
+            d = have.setdefault(sid, {})
+            for t, sn, en in c.execute("select image_type, image_season_number, image_episode_number from ImageFiles "
+                                       "where poster_set_id = ? and item_tmdb_id = ?", (sid, str(tmdb))):
+                if t in ("poster", "backdrop"): key = t
+                elif t == "season_poster" and sn is not None: key = f"S{sn}"
+                elif t == "titlecard" and sn is not None and en is not None: key = f"S{sn}E{en}"
+                else: continue
+                d.setdefault(t, set()).add(key)
+    finally:
+        c.close()
+    plan = {}
+    for i, t in enumerate(LEFT_TYPES):
+        chosen = [r[0] for r in rows if r[1 + i]]
+        if chosen:                                        # this type came from a set: only what the set has
+            plan[t] = set().union(*(have[sid].get(t, set()) for sid in chosen))
+        elif any(have[sid].get(t) for sid in have):
+            plan[t] = "keep"                              # a set has it, but it was left out on purpose
+        else:
+            plan[t] = "remove"                            # no saved set covers it
+    return plan
+
+
+def item_images(s, libdir, folder):
+    """{(type, key): [paths]} of one item's images in Kometa's folder"""
+    out = {}
+    if s.layout == "folders":
+        tdir = os.path.join(libdir, folder)
+        old_versions(tdir, "")
+        names = {stem: stem for stem in _index[tdir]}
+    else:
+        tdir = libdir
+        old_versions(tdir, "")
+        names = {stem: ("poster" if stem == folder else stem[len(folder) + 1:])
+                 for stem in _index[tdir] if stem == folder or stem.startswith(folder + "_")}
+    for stem, name in names.items():
+        k = image_kind(name)
+        if k:
+            out.setdefault(k, []).extend((os.path.join(tdir, n), stem, name) for n in _index[tdir][stem])
+    return tdir, out
+
+
+def remove_leftovers(s, state, prot, touched, handled, dry_run):
+    """after an item's new images are in, move its Kometa images the saved AURA set(s) don't cover to replaced/"""
+    n = 0
+    for (lib, tmdb), (names, d, reld) in sorted(touched.items()):
+        waiting = False                                   # more of this item still to come: clean up later
+        for fn in os.listdir(d) if os.path.isdir(d) else []:
+            if os.path.splitext(fn)[1].lower() not in IMG_EXT:
+                continue
+            r, st = f"{reld}/{fn}", os.stat(os.path.join(d, fn))
+            if r not in handled and state["done"].get(r) != [int(st.st_mtime), st.st_size]:
+                waiting = True
+        if waiting:
+            continue
+        try:
+            plan = aura_plan(s, lib, tmdb)
+        except Exception as e:
+            log(f"leftovers: couldn't read AURA's database ({type(e).__name__}: {e})")
+            return n
+        if not plan:
+            continue
+        libdir = s.library_dir(lib)
+        for folder in names:
+            if f"{lib}/{folder}" in prot:
+                continue                                  # whole item protected
+            tdir, imgs = item_images(s, libdir, folder)
+            missing = [k for t, r in plan.items() if isinstance(r, set) for k in r if (t, k) not in imgs]
+            left = [x for (t, k), xs in imgs.items() for x in xs
+                    if plan.get(t) == "remove" or (isinstance(plan.get(t), set) and k not in plan[t])]
+            if not left:
+                continue
+            if missing:
+                log(f"leftovers: {lib}/{folder} left as is, {len(missing)} image(s) of the saved set aren't there yet")
+                continue
+            for path, stem, name in left:
+                show = os.path.relpath(path, s.assets)
+                if protected_by(prot, lib, asset_key(folder, name)):
+                    continue
+                if dry_run:
+                    log(f"would remove leftover {show} (not in AURA's saved set)"); continue
+                keep_old(s, lib, path); n += 1
+                _index[tdir][stem] = [x for x in _index[tdir][stem] if x != os.path.basename(path)]
+                if not _index[tdir][stem]:
+                    del _index[tdir][stem]
+                log(f"removed leftover {show} (not in AURA's saved set; kept in replaced/ {s.keep_days} days)")
+    return n
 
 
 def post(s, content):
@@ -456,6 +577,16 @@ def check(s):
     line(os.path.isdir(cd), f"collection assets folder: {cd} (must be in Kometa's asset_directory list)"
          if os.path.isdir(cd) else f"collection assets folder {cd} doesn't exist (only needed once AURA saves "
          "collection images, which is still in development; make it and add it to Kometa's asset_directory)")
+    if s.aura_db:
+        try:
+            import sqlite3
+            c = sqlite3.connect(f"file:{s.aura_db}?mode=ro", uri=True, timeout=10)
+            n = c.execute("select count(*) from SavedItems").fetchone()[0]; c.close()
+            line(True, f"AURA database: {s.aura_db} ({n} saved items): leftovers are removed")
+        except Exception as e:
+            line(False, f"AURA database {s.aura_db}: {type(e).__name__}: {e}")
+    else:
+        print("  ..    leftovers: off (set [paths] aura_db to remove old images a new set doesn't cover)")
     hook = s.discord()
     print(f"  ..    Discord: {'posts to ' + hook[:45] + '…' if hook else 'off (no webhook found or set)'}")
     print("all good: run it with --dry-run next" if ok else "fix the lines marked FIX, then run --check again")
@@ -520,6 +651,8 @@ def main():
 
     colls = None
     why = {}       # unmatched collection image -> reason
+    touched = {}   # (library, TMDb ID) -> (folder names, staging dir, rel dir): items handed off this run
+    handled = set()
     for lib, d, tmdb, reld, is_coll in work:
             if not os.path.isdir(d):
                 continue
@@ -605,6 +738,8 @@ def main():
                     copied.append(show)
                     log(f"copied {rel} -> {show}" + (f" (replaced {len(olds)})" if olds else "")
                         + (" [new collection asset name: check it is the collection's name in Kometa]" if how == "new" else ""))
+                if not coll_img and not holding:
+                    touched[(lib, tmdb)] = (names, d, reld); handled.add(rel)
                 if a.dry_run:
                     continue
                 if holding:                               # retried every run; applied once unprotected
@@ -616,6 +751,7 @@ def main():
                     if rel in state["reported"]:
                         state["reported"].remove(rel)
 
+    cleaned = remove_leftovers(s, state, prot, touched, handled, a.dry_run) if s.aura_db and touched else 0
     if a.dry_run:
         for r, t, p in held:
             log(f"protected ({p}), would leave {t} as is")
@@ -625,8 +761,8 @@ def main():
             log(f"unexpected name: {r}")
         log("dry run: nothing changed")
         return
-    if copied:
-        log(f"{len(copied)} copied, {replaced} replaced")
+    if copied or cleaned:
+        log(f"{len(copied)} copied, {replaced} replaced" + (f", {cleaned} leftover(s) removed" if s.aura_db else ""))
     if held:
         lines = [f"🔒 **AURA hand-off:** {len(held)} image(s) not applied because the item is protected"]
         lines += [f"- `{t}` (protected by `{p}`)" for r, t, p in held[:20]]

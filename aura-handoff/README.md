@@ -69,8 +69,10 @@ What it takes care of:
   [below](#protecting-your-own-artwork)).
 - **Problems are reported once:** an image whose TMDb ID isn't in that Plex library, or with an unexpected name, stays
   in staging, is retried every run, and is posted to Discord once.
-- **Staging tidies itself:** images are deleted from staging 7 days after they were handed off, unless AURA saved a
-  newer version meanwhile.
+- **Staging tidies itself:** an image is deleted from staging as soon as it's handed off (since 1.3.0; set
+  `staging_days` to keep them longer). Protected and unmatched images stay until they can be applied.
+- **Leftovers from an older set (optional):** when an item gets a new set, its older images that the new set doesn't
+  cover are moved to `replaced/` too (see [Leftovers](#leftovers-from-an-older-set)). Needs `[paths] aura_db`.
 - **The same movie twice** (two editions in two folders): both folders get the image.
 - **Unfinished files:** an image younger than 60 seconds is left for the next run, in case AURA is still writing it.
 - `--dry-run` shows what it would do and changes nothing; `--check` tests your setup.
@@ -148,7 +150,8 @@ optional; with Kometa's usual layout, the defaults already fit:
 | `[plex] url`, `token` | from Kometa's config | only if you want other values. `<<PLEX_TOKEN>>`-style Kometa variables are read from the environment |
 | `[options] layout` | `flat` | `flat` for `asset_folders: false`, `folders` for `asset_folders: true` |
 | `[options] keep_replaced_days` | `14` | how long replaced assets are kept |
-| `[options] staging_days` | `7` | days an image stays in staging after the hand-off (`0` = never deleted) |
+| `[paths] aura_db` | empty (off) | AURA's `AURA.db`, read-only, to remove [leftovers](#leftovers-from-an-older-set) |
+| `[options] staging_days` | `0` | days an image stays in staging after the hand-off (`0` = deleted in the same run, `never` = kept) |
 | `[options] discord_webhook` | `kometa` | `kometa` = the first Discord webhook in Kometa's `run_end`, `error` or `changes`; or a webhook URL; or `none` |
 | `[options] collections` | `Collections` | folder under assets for collection images (must be in Kometa's `asset_directory`); `.` = the assets folder. needs AURA 1.1.0 or later, see [Collections](#collections-new-in-aura-110) |
 | `[libraries]` | empty | empty = every library AURA saves, into the asset subfolder of the same name. Otherwise `<Plex library> = <folder under assets>` per library: only those are handed off. An empty value is the assets folder itself |
@@ -236,6 +239,33 @@ folders: `Spider-Man Spider-Verse/poster.jpg`, `Spider-Man Spider-Verse/backgrou
 Replaced images, protected.txt (`Collections/<name>`) and the staging cleanup work as for movies and shows.
 AURA 1.1.0 also has a setting to save images without applying them in Plex; see
 [Should AURA also change Plex?](#should-aura-also-change-plex).
+
+## Leftovers from an older set
+
+The hand-off replaces image by image. Without this option, an item that had a poster, background and season
+posters from one set, and then gets a set with only a poster, keeps the old background and season posters: a mix of
+two sets.
+
+Set `[paths] aura_db` to AURA's database (`AURA.db` in AURA's config folder) and, after an item's new images are
+handed off, the script reads which set each image type was saved from and what that set contains. Per type (poster,
+background, season posters, title cards):
+
+| In AURA you… | Kometa's image of that type |
+|---|---|
+| chose it from a set | kept if the set has it, removed if not (e.g. `Season03` when the set has seasons 1-2) |
+| didn't choose it, and no saved set has it | removed: the new set doesn't cover it |
+| didn't choose it, but a saved set has it | kept: you left it out on purpose |
+
+Removed images go to `replaced/<date>/` like replaced ones (kept 14 days). Never touched: items AURA has no saved
+set for, protected items and images, collections, items whose images are still waiting in staging, and items where
+an image the set should give isn't in Kometa's folder yet. Only items that get a new set from now on are cleaned.
+
+Give the script read access to the database, for example in Kometa's compose file:
+```yaml
+      - /srv/aura/config:/aura-config:ro          # then: aura_db = /aura-config/AURA.db
+```
+`--check` shows whether it can read it. Removing an asset doesn't change Plex: Plex keeps showing the last image it
+was given until something replaces it.
 
 ## Protecting your own artwork
 
