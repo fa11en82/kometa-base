@@ -22,7 +22,7 @@ official defaults, so you may already know them from Kometa's
 
 | File | What it does |
 |---|---|
-| `aura-handoff/` | [AURA → Kometa hand-off](#aura--kometa-hand-off): artwork you pick in AURA (MediUX) goes into Kometa's asset folders under the names Kometa looks for |
+| [aura-kometa-handoff](https://github.com/fa11en82/aura-kometa-handoff) (own repo) | [AURA → Kometa hand-off](#aura--kometa-hand-off): artwork you pick in AURA (MediUX) goes into Kometa's asset folders under the names Kometa looks for |
 | `config.yaml.template` | The main config: three Plex libraries (**Movies**, **TV Shows**, **Anime**), what Kometa builds in each, the overlays, and the settings. The logins are at the bottom, left empty for you to fill in |
 | `moviecollections/`, `tvcollections/`, `animecollections/` | My own collections (franchises, studios, universes and so on), loaded as a whole folder by each library |
 | `mytemplates.yml` | Shared templates that the collection files and playlists use (separators, IMDb/TMDb/MDBList list builders, smart filters, the optional Radarr/Sonarr settings) |
@@ -158,23 +158,9 @@ Running it on its own, a daily schedule after Kometa, Discord summaries and ever
 
 ## AURA → Kometa hand-off
 
-[AURA](https://github.com/mediux-team/aura) is a handy way to pick MediUX posters, backgrounds, season posters and
-title cards, but Kometa finds assets by the media's **folder name**, which AURA can't save under. AURA can save by
-TMDb ID, and [`aura-handoff/`](aura-handoff/) does the rest: every 15 minutes it looks each ID up in Plex and copies
-the image into Kometa's asset folder as `Alien (1979).jpg`, `Severance (2022)_Season01.jpg` and so on (or into
-per-item folders with `asset_folders: true`). Replaced assets are kept 14 days, your own artwork can be protected,
-and problems are posted to Discord once. Collection images (AURA 1.1.0+) go to Kometa's collection of the same name,
-or wait until it exists; optionally, the duplicate collections AURA creates in Plex are deleted.
-It works with **any** Kometa setup that uses assets.
-
-Quick start, inside your Kometa container once AURA's save folder is mounted there:
-```
-cd /path/to/kometa/config
-curl -fsSL -o aura-kometa-handoff.zip https://github.com/fa11en82/kometa-base/raw/main/aura-handoff/aura-kometa-handoff.zip
-unzip aura-kometa-handoff.zip
-docker exec kometa python3 /config/aura-handoff/aura-kometa-handoff.py --check
-```
-AURA's settings, the folders, every option and the schedule are in **[aura-handoff/README.md](aura-handoff/README.md)**.
+The AURA → Kometa hand-off (artwork you pick in [AURA](https://github.com/mediux-team/aura) goes into Kometa's asset
+folders under the names Kometa looks for) has moved to its own repo, with a Docker image, Windows support and the ZIP
+on every release: **[fa11en82/aura-kometa-handoff](https://github.com/fa11en82/aura-kometa-handoff)**.
 
 ## Tips
 
