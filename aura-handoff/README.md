@@ -10,7 +10,8 @@ keeps applying it. It works with any Kometa setup that uses assets. You don't ne
 - [What you need](#what-you-need)
 - [Setup](#setup): [1. AURA](#1-set-up-aura-to-save-images), [2. the folders](#2-let-the-script-see-the-folders),
   [3. settings](#3-settings), [4. test](#4-test-it), [5. schedule](#5-run-it-every-15-minutes)
-- [Collections (new in AURA 1.1.0)](#collections-new-in-aura-110)
+- [Collections (new in AURA 1.1.0)](#collections-new-in-aura-110): [waiting for a collection](#waiting-for-a-collection),
+  [collections AURA creates](#collections-aura-creates)
 - [Protecting your own artwork](#protecting-your-own-artwork)
 - [Should AURA also change Plex?](#should-aura-also-change-plex)
 - [Files it keeps](#files-it-keeps)
@@ -67,8 +68,13 @@ What it takes care of:
   to `replaced/<date>/` and kept 14 days, so a change of mind costs nothing.
 - **Protected items:** list items or single images in `protected.txt` and they're never replaced (see
   [below](#protecting-your-own-artwork)).
-- **Problems are reported once:** an image whose TMDb ID isn't in that Plex library, or with an unexpected name, stays
-  in staging, is retried every run, and is posted to Discord once.
+- **Problems are reported once:** an image whose TMDb ID isn't in that Plex library, with an unexpected name, or in no
+  library or collection folder, is posted to Discord once and retried every run for 24 hours (`hold_hours`). If it
+  still can't be placed, it's moved out of staging to `replaced/<date>/Unplaced/` and listed once more.
+- **Collections that don't exist yet:** a collection image waits in staging, with no time limit, until the collection
+  exists (see [below](#waiting-for-a-collection)).
+- **Newest wins:** if AURA saved the same image twice (for example a collection under two library folders), the one
+  it saved last is used and the older one is skipped.
 - **Staging tidies itself:** an image is deleted from staging as soon as it's handed off (since 1.3.0; set
   `staging_days` to keep them longer). Protected and unmatched images stay until they can be applied.
 - **Leftovers from an older set (optional):** when an item gets a new set, its older images that the new set doesn't
@@ -77,7 +83,8 @@ What it takes care of:
 - **Unfinished files:** an image younger than 60 seconds is left for the next run, in case AURA is still writing it.
 - `--dry-run` shows what it would do and changes nothing; `--check` tests your setup.
 
-It only writes into your asset folders and its own folder. It doesn't change Plex or AURA.
+It only writes into your asset folders and its own folder. It doesn't change Plex or AURA, unless you turn on
+[`aura_collections = delete`](#collections-aura-creates), which deletes the Plex collections AURA creates itself.
 
 ## What you need
 
@@ -116,7 +123,9 @@ Images:
       SpecialSeasonPoster: "/{{LibraryTitle}}/{{TMDBID}}/Season00"
       Titlecard: "/{{LibraryTitle}}/{{TMDBID}}/S{{SeasonNumber}}E{{EpisodeNumber}}"
 ```
-`{{LibraryTitle}}` is the Plex library's name, which is how the script knows where to look the ID up.
+`{{LibraryTitle}}` is the Plex library's name, which is how the script knows where to look the ID up. A top folder
+named after one of the library's **root folders** works too (AURA's `{{LibraryFolderName}}`, e.g. `movies-4k` for
+`/data/movies-4k` in "4K Movies"), so a library with several root folders can be saved under any of them.
 
 ### 2. Let the script see the folders
 
@@ -153,6 +162,8 @@ optional; with Kometa's usual layout, the defaults already fit:
 | `[paths] aura_db` | empty (off) | AURA's `AURA.db`, read-only, to remove [leftovers](#leftovers-from-an-older-set) |
 | `[options] staging_days` | `0` | days an image stays in staging after the hand-off (`0` = deleted in the same run, `never` = kept) |
 | `[options] discord_webhook` | `kometa` | `kometa` = the first Discord webhook in Kometa's `run_end`, `error` or `changes`; or a webhook URL; or `none` |
+| `[options] hold_hours` | `24` | hours an image that can't be placed stays in staging before it's moved to `replaced/<date>/Unplaced/`; `never` = keep retrying. Collection images waiting for their collection have no limit |
+| `[options] aura_collections` | `keep` | `delete` = delete the Plex collections AURA creates itself, so only Kometa's count. Needs `aura_db`; see [Collections AURA creates](#collections-aura-creates) |
 | `[options] collections` | `Collections` | folder under assets for collection images (must be in Kometa's `asset_directory`); `.` = the assets folder. needs AURA 1.1.0 or later, see [Collections](#collections-new-in-aura-110) |
 | `[libraries]` | empty | empty = every library AURA saves, into the asset subfolder of the same name. Otherwise `<Plex library> = <folder under assets>` per library: only those are handed off. An empty value is the assets folder itself |
 
@@ -230,15 +241,40 @@ Kometa finds collection assets by the collection's name, so the script picks the
 1. an asset that's already in the collections folder with a matching name, ignoring case and punctuation
    (`Spider-Man: Spider-Verse` from AURA → your existing `Spider-Man Spider-Verse.jpg`; a trailing " Collection"
    may be dropped);
-2. otherwise a Plex collection with that title (in any library, also ones not listed in `[libraries]`: collection assets are shared by all libraries), named the way Kometa names files (`\ / : * ? " < > |` removed).
-   The log marks these as a "new collection asset name": check it is the collection's name in Kometa;
-3. otherwise it isn't copied, and it's posted to Discord once as "collection not matched".
+2. otherwise a Plex collection with that title, from the library the staging folder belongs to first, then any
+   other (also ones not listed in `[libraries]`: collection assets are shared by all libraries), named the way Kometa
+   names files (`\ / : * ? " < > |` removed). The log marks these as a "new collection asset name": check it is the
+   collection's name in Kometa;
+3. otherwise it [waits](#waiting-for-a-collection) until such a collection exists.
 
 flat: `Spider-Man Spider-Verse.jpg`, `Spider-Man Spider-Verse_background.jpg`;
 folders: `Spider-Man Spider-Verse/poster.jpg`, `Spider-Man Spider-Verse/background.jpg`.
 Replaced images, protected.txt (`Collections/<name>`) and the staging cleanup work as for movies and shows.
 AURA 1.1.0 also has a setting to save images without applying them in Plex; see
 [Should AURA also change Plex?](#should-aura-also-change-plex).
+
+### Waiting for a collection
+
+A collection image whose collection doesn't exist yet (no matching asset, no Plex collection with that name) isn't
+thrown away after `hold_hours`. It stays in staging and goes in on the first run after the collection exists, for
+example once Kometa makes it (Kometa skips collections below its `minimum_items`, so a series where you own one movie
+often has none). It's posted to Discord once ("waiting for their collection"). To drop one, delete it from staging.
+
+### Collections AURA creates
+
+When you save a MediUX collection set and AURA finds no Plex collection with TMDb's name for it, AURA creates one
+itself, and locks the Collection field of the items it adds. TMDb's names usually end in "Collection" ("The Avengers
+Collection") while Kometa's don't ("The Avengers"), so if Kometa manages your collections you get duplicates.
+
+With `aura_collections = delete` (needs `[paths] aura_db`):
+- collections AURA created (AURA's database lists them) don't count when matching, so the images go to Kometa's
+  collection of the same name without "Collection", or [wait](#waiting-for-a-collection) until Kometa makes it;
+- they are deleted from Plex once they are 10 minutes old (AURA has finished with them). Only collections AURA's
+  database says it created, and only if the title still matches; protect one with `Collections/<name>`;
+- before deleting, the collection's items are noted; afterwards, any whose Collection field is still locked is
+  unlocked, so Plex and Kometa can still edit it. Only the lock changes. Each run that deleted something posts once.
+
+AURA may create the same collection again the next time it saves that set; the next run deletes it again.
 
 ## Leftovers from an older set
 
@@ -302,8 +338,9 @@ In the `data` folder (the script's folder by default):
 |---|---|
 | `aura-handoff.ini` | your settings |
 | `protected.txt` | protected items, if you made one |
-| `state.json` | what has been handed off, so each image is copied once. Delete it and the next run checks everything again (identical files aren't copied twice) |
+| `state.json` | what has been handed off, reported and is waiting for its collection, so each image is copied and posted once. Delete it and the next run checks everything again (identical files aren't copied twice) |
 | `replaced/<date>/<library>/` | assets it replaced, named `<name> [YYYY-MM-DD HHMM].<ext>`, kept 14 days. To undo, copy one back under its original name |
+| `replaced/<date>/Unplaced/` | images that couldn't be placed within `hold_hours`, named after their staging path |
 | `.lock` | stops two runs at once |
 
 ## Troubleshooting
@@ -312,8 +349,10 @@ In the `data` folder (the script's folder by default):
 |---|---|
 | `not found in Plex by TMDb ID` | The item isn't in that Plex library, or Plex matched it to another TMDb entry. Fix the match in Plex; the image is retried every run |
 | `unexpected file name` | AURA's name templates differ from [step 1](#1-set-up-aura-to-save-images) |
-| `staging has 'X' but [libraries] doesn't list it` | Add the library to `[libraries]`, or leave it out on purpose |
-| `'X' isn't a Plex library name` | A `[libraries]` name differs from the Plex library's name |
+| `'X' in staging isn't a handled Plex library or one of its root folders` (`--check`) | The top folder isn't a Plex library's name or root folder name, or `[libraries]` leaves that library out. Only collection images in it are used |
+| `in no library or collection folder` | The image isn't in a `<library>/<TMDb ID>/` or collection folder; check AURA's name templates |
+| `waiting for its collection` | No collection with that name exists yet; it goes in once one does. Delete it from staging to drop it |
+| `skipped …: comes from the newer …` | AURA saved the same image twice; the newer one was used |
 | `no Plex url/token` | Set `kometa_config` to Kometa's `config.yml`, or fill in `[plex]` |
 | `Plex: HTTP Error 401` | The token is wrong or expired |
 | Copied, but Plex doesn't show it | Kometa applies assets on its next run. Check that `asset_directory` covers the folder and `layout` matches `asset_folders` |

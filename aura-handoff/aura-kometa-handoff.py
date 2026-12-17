@@ -18,8 +18,9 @@ then copies each image to the name Kometa looks for:
 Kometa then applies them on its next run. Safety:
 - An asset it replaces (same name, any image extension) is moved to replaced/<date>/ and kept 14 days.
 - Items listed in protected.txt are never replaced (missing images are still added).
-- Images it can't place (TMDb ID not in Plex, unexpected file name) stay in staging, are retried every run,
-  and are posted to Discord once.
+- Images it can't place (TMDb ID not in Plex, unexpected file name, in no library or collection folder) are
+  posted to Discord once and retried every run for hold_hours (24 by default), then moved to replaced/<date>/Unplaced/.
+- If AURA saved the same image twice in one go (the same collection under two library folders), the newest wins.
 - Staging files are deleted as soon as they are handed off (staging_days = 0, the default since 1.3.0).
 - Leftovers (optional, needs [paths] aura_db): when a movie or show gets a new set, its older images that the new
   set doesn't cover (a background, Season03, an old title card) are moved to replaced/ too. See README.md.
@@ -30,7 +31,13 @@ Collections (NEW, needs AURA 1.1.0 or later): AURA saves collection images as
 that holds collection-* images is read as a collection named after that folder; collection-square is skipped
 (Kometa doesn't use square art). Older AURA versions don't save collection images, so this part has nothing to do.
 Collection images go to Kometa's collection asset folder ([options] collections), under the name of the
-matching Kometa collection asset or Plex collection. See README.md.
+matching Kometa collection asset or Plex collection (of the same library first). A collection image whose
+collection doesn't exist yet waits in staging, with no time limit, and goes in once the collection exists.
+Optional ([options] aura_collections = delete, needs aura_db): Plex collections AURA creates itself are ignored and
+deleted, so only Kometa's count; the movies' Collection field is left unlocked. See README.md.
+
+Library folders: a staging top folder is a Plex library by its name, or by the name of one of the library's root
+folders (AURA's {{LibraryFolderName}}, e.g. "movies-4k" for /data/movies-4k in "4K Movies").
 
     python3 aura-kometa-handoff.py --check       # test the settings, Plex and the folders; changes nothing
     python3 aura-kometa-handoff.py --dry-run     # show what it would do; changes nothing, posts nothing
@@ -41,7 +48,7 @@ Needs Python 3.8+ and nothing else (PyYAML is used if it's installed, but isn't 
 """
 import argparse, configparser, datetime, fcntl, json, os, re, shutil, sys, time, urllib.request
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 HERE = os.path.dirname(os.path.realpath(__file__))
 IMG_EXT = (".jpg", ".jpeg", ".png", ".webp", ".jfif")   # compared lower-case, so .JPG counts too
 NAME = re.compile(r"^(poster|background|Season\d{2,}|S\d{2,}E\d{2,})$")
@@ -82,6 +89,11 @@ class Settings:
         self.aura_db = g("paths", "aura_db")                               # AURA.db, read-only; "" = no leftovers
         self.webhook = g("options", "discord_webhook", "kometa")
         self.collections = g("options", "collections", "Collections")   # folder under assets; "." = assets itself
+        hh = g("options", "hold_hours", "24").lower()
+        self.hold_hours = None if hh in ("never", "-1", "0") else float(hh)     # None = keep retrying forever
+        self.aura_collections = g("options", "aura_collections", "keep").lower()
+        if self.aura_collections not in ("keep", "delete"):
+            sys.exit("aura_collections must be keep or delete")
         # [libraries] <Plex library name> = <folder under assets> ; empty section: every library, same name
         self.libraries = dict(cp.items("libraries")) if cp.has_section("libraries") else {}
         self.state = os.path.join(self.data, "state.json")
@@ -165,6 +177,26 @@ class Plex:
         r = urllib.request.Request(self.url + path, headers={"X-Plex-Token": self.token, "Accept": "application/json"})
         return json.loads(urllib.request.urlopen(r, timeout=120).read())["MediaContainer"]
 
+    def send(self, method, path):
+        r = urllib.request.Request(self.url + path, method=method,
+                                   headers={"X-Plex-Token": self.token, "Accept": "application/json"})
+        urllib.request.urlopen(r, timeout=120).read()
+
+
+def aura_created(s):
+    """[(rating key, title, created_at)] of the Plex collections AURA created itself (AURA.db CreatedCollections);
+    empty unless aura_collections = delete and aura_db is set"""
+    if s.aura_collections != "delete" or not s.aura_db:
+        return []
+    import sqlite3
+    c = sqlite3.connect(f"file:{s.aura_db}?mode=ro", uri=True, timeout=10)
+    try:
+        if not c.execute("select 1 from sqlite_master where name = 'CreatedCollections'").fetchone():
+            return []                                     # AURA before 1.1: never creates collections
+        return [tuple(r) for r in c.execute("select rating_key, title, created_at from CreatedCollections")]
+    finally:
+        c.close()
+
 
 class Folders:
     """TMDb ID -> media folder name(s), per library; Plex is asked only when there is something to hand off."""
@@ -175,6 +207,19 @@ class Folders:
         if self.sections is None:
             self.sections = {d["title"]: d for d in self.plex.get("/library/sections").get("Directory", [])}
         return self.sections
+
+    def library_of(self, top, s):
+        """the Plex library a staging top folder belongs to: its name (any case), or the name of one of its root
+        folders (AURA's {{LibraryFolderName}}); None if neither, or the library isn't handled ([libraries])"""
+        secs = self.sections_by_title()
+        hits = {t for t in secs if t.casefold() == top.casefold()}
+        if not hits:
+            hits = {t for t, d in secs.items() for loc in d.get("Location", [])
+                    if loc["path"].replace("\\", "/").rstrip("/").split("/")[-1].casefold() == top.casefold()}
+        lib = hits.pop() if len(hits) == 1 else None
+        if lib is None and top in s.libraries:
+            lib = top                                     # listed in [libraries] by that exact name
+        return lib if lib and s.library_dir(lib) is not None else None
 
     def _load(self, lib):
         if lib in self.ids:
@@ -206,6 +251,9 @@ class Folders:
         return out
 
 
+NO_COLL = "no Kometa collection asset or Plex collection named "   # such images wait for their collection
+
+
 def loose(t):
     return re.sub(r"[^0-9a-z]", "", t.casefold())
 
@@ -230,10 +278,15 @@ class Collections:
                 self.assets.add(n)
             elif e.lower() in IMG_EXT:
                 self.assets.add(re.sub(r"_background$", "", b))
-        self.titles = set()
+        self.titles = set()                                # (title, library)
+        try:
+            made = {r[0] for r in aura_created(self.s)}    # AURA's own collections don't count (aura_collections)
+        except Exception as e:
+            log(f"couldn't read AURA's created collections ({type(e).__name__}: {e})"); made = set()
         for lib, sec in self.folders.sections_by_title().items():   # every library: collection assets are shared
             for c in self.folders.plex.get(f"/library/sections/{sec['key']}/collections").get("Metadata", []):
-                self.titles.add(c["title"])
+                if c["ratingKey"] not in made:
+                    self.titles.add((c["title"], lib))
 
     def tmdb_name(self, cid):
         key = self.s.kometa_value("tmdb", "apikey")
@@ -246,8 +299,9 @@ class Collections:
             log(f"TMDb lookup of collection {cid} failed ({type(e).__name__})")
             return None
 
-    def match(self, titles):
-        """first title that matches an existing asset or a Plex collection: (name, how) or (None, reason)"""
+    def match(self, titles, lib=None):
+        """first title that matches an existing asset or a Plex collection (of lib first, when known):
+        (name, how) or (None, reason)"""
         for t in list(titles):
             if re.search(r"\s+collection$", t, re.I):
                 titles.append(re.sub(r"\s+collection$", "", t, flags=re.I))
@@ -259,26 +313,28 @@ class Collections:
                 return (hits[0], "existing asset")
             if len(hits) > 1:
                 return (None, f"several Kometa assets match {t!r}: {', '.join(hits)}")
-            ph = sorted(p for p in self.titles if loose(p) == loose(t))
+            ph = sorted({p for p, l in self.titles if loose(p) == loose(t) and l == lib}) if lib else []
+            if not ph:
+                ph = sorted({p for p, l in self.titles if loose(p) == loose(t)})
             if len(ph) == 1:
                 return (kometa_name(ph[0]), "new")
             if len(ph) > 1:
                 return (None, f"several Plex collections match {t!r}")
-        return (None, f"no Kometa collection asset or Plex collection named {titles[0]!r}")
+        return (None, NO_COLL + repr(titles[0]))
 
-    def get(self, key):
+    def get(self, key, lib=None):
         """(asset name, how) or (None, reason). The folder name is tried as a name first (AURA names the folder by
         the collection's title, which can be digits, e.g. "300"); only if nothing matches is a numeric folder name
         looked up as a TMDb collection ID."""
-        if key in self.cache:
-            return self.cache[key]
+        if (key, lib) in self.cache:
+            return self.cache[(key, lib)]
         self._load()
-        out = self.match([key])
+        out = self.match([key], lib)
         if not out[0] and key.isdigit():
             n = self.tmdb_name(key)
             if n:
-                out = self.match([n])
-        self.cache[key] = out
+                out = self.match([n], lib)
+        self.cache[(key, lib)] = out
         return out
 
 
@@ -399,6 +455,94 @@ def clean_staging(s, state, is_library=lambda name: True):
     if n:
         log(f"staging: deleted {n} handed-off file(s)" if not s.staging_days
             else f"staging: deleted {n} file(s) handed off more than {s.staging_days} days ago")
+
+
+def expire_reported(s, state, dry_run):
+    """reported images (not in Plex, unexpected name, stray) wait hold_hours in staging; placed sooner (handed off,
+    or moved/deleted by you): forgotten. Still there after that: moved to replaced/<today>/Unplaced/ as
+    "<staging path with / as ' - '> [YYYY-MM-DD HHMM].<ext>" (deleted with the rest of replaced/ after keep_replaced_days)"""
+    now, out = time.time(), []
+    at = state.setdefault("reported_at", {})
+    for rel in state["reported"]:
+        at.setdefault(rel, now)                           # reported by an older version: the clock starts now
+    for rel in list(at):
+        src = os.path.join(s.staging, rel)
+        if rel not in state["reported"] or not os.path.isfile(src):
+            if not dry_run:
+                at.pop(rel, None)
+                if rel in state["reported"]:
+                    state["reported"].remove(rel)
+            continue
+        if s.hold_hours is None or now - at[rel] < s.hold_hours * 3600:
+            continue
+        if dry_run:
+            log(f"would move unplaced {rel} out of staging (reported {s.hold_hours:g} h ago)"); continue
+        stamp = datetime.datetime.now()
+        keep = os.path.join(s.replaced, f"{stamp:%Y-%m-%d}", "Unplaced")
+        os.makedirs(keep, exist_ok=True)
+        b, e = os.path.splitext(rel.replace("/", " - "))
+        t, i = os.path.join(keep, f"{b} [{stamp:%Y-%m-%d %H%M}]{e}"), 2
+        while os.path.exists(t):
+            t, i = os.path.join(keep, f"{b} [{stamp:%Y-%m-%d %H%M}] {i}{e}"), i + 1
+        shutil.move(src, t)
+        at.pop(rel); state["reported"].remove(rel); out.append(rel)
+        log(f"moved unplaced {rel} out of staging after {s.hold_hours:g} h (kept in replaced/{stamp:%Y-%m-%d}/Unplaced)")
+    return out
+
+
+AURA_COLL_MIN_AGE = 600   # seconds: leave a collection AURA just created alone until it has finished with it
+
+
+def remove_aura_collections(s, plex, prot, dry_run):
+    """aura_collections = delete: delete the Plex collections AURA created; afterwards unlock the Collection field of
+    their items if it is still locked (AURA locks it when it adds them), so Plex and Kometa can edit it.
+    Only the lock is changed. Returns [(title, items)]"""
+    out = []
+    try:
+        made = aura_created(s)
+    except Exception as e:
+        log(f"couldn't read AURA's created collections ({type(e).__name__}: {e})"); return out
+    def locked(it):
+        return any(f.get("name") == "collection" and f.get("locked") for f in it.get("Field", []))
+    for rk, title, created in made:
+        try:
+            t = datetime.datetime.fromisoformat(re.sub(r"(\.\d{6})\d*", r"\1", str(created))
+                                                .replace(" +00:00", "+00:00").replace("Z", "+00:00"))
+            if t.tzinfo is None:
+                t = t.replace(tzinfo=datetime.timezone.utc)
+            if time.time() - t.timestamp() < AURA_COLL_MIN_AGE:
+                continue
+        except ValueError:
+            pass
+        try:
+            m = plex.get(f"/library/metadata/{rk}")["Metadata"][0]
+        except Exception:
+            continue                                      # already gone
+        if m.get("type") != "collection" or m.get("title") != title:
+            continue                                      # rating key now belongs to something else
+        if protected_by(prot, COLL, kometa_name(title)):
+            continue
+        kids = [k["ratingKey"] for k in plex.get(f"/library/collections/{rk}/children").get("Metadata", [])]
+        if dry_run:
+            log(f"would delete collection {title!r} (made by AURA, {len(kids)} item(s)) and unlock their Collection field"); continue
+        plex.send("DELETE", f"/library/collections/{rk}")
+        unlocked = 0
+        for k in kids:
+            try:
+                it = plex.get(f"/library/metadata/{k}")["Metadata"][0]
+                if not locked(it):
+                    continue
+                typ = {"movie": 1, "show": 2, "season": 3, "episode": 4}.get(it.get("type"), 1)
+                plex.send("PUT", f"/library/sections/{m.get('librarySectionID')}/all?type={typ}&id={k}&collection.locked=0")
+                if locked(plex.get(f"/library/metadata/{k}")["Metadata"][0]):
+                    log(f"collection {title!r}: couldn't unlock the Collection field of {it.get('title')!r}")
+                else:
+                    unlocked += 1
+            except Exception as e:
+                log(f"collection {title!r}: checking item {k} failed ({type(e).__name__}: {e})")
+        log(f"deleted collection {title!r} (made by AURA, {len(kids)} item(s); Collection field unlocked on {unlocked})")
+        out.append((title, len(kids)))
+    return out
 
 
 # -------------------------------------------------------------------------------------------- leftovers
@@ -549,9 +693,11 @@ def check(s):
     line(os.access(d, os.W_OK), f"data folder (state, protected.txt, replaced/): {s.data}"
          + ("" if os.path.isdir(s.data) else " (made on the first run)"))
     print(f"  ..    layout: {s.layout} (Kometa asset_folders: {'true' if s.layout == 'folders' else 'false'})")
+    folders = None
     try:
         plex = Plex(s)
-        secs = Folders(plex).sections_by_title()
+        folders = Folders(plex)
+        secs = folders.sections_by_title()
         line(True, f"Plex answers at {plex.url}: libraries {', '.join(sorted(secs)) or '(none)'}")
     except SystemExit as e:
         line(False, str(e)); secs = {}
@@ -559,24 +705,19 @@ def check(s):
         line(False, f"Plex: {type(e).__name__}: {e}"); secs = {}
     staged = sorted(d for d in os.listdir(s.staging) if os.path.isdir(os.path.join(s.staging, d))) \
         if os.path.isdir(s.staging) else []
-    for lib in sorted(set(staged) | set(s.libraries)):
-        if lib == COLL or (lib not in s.libraries and lib not in secs and secs):
-            n = sum(len(f) for _, _, f in os.walk(os.path.join(s.staging, lib)))
-            print(f"  ..    '{lib}' in staging isn't a Plex library: read as a collection ({n} files)")
+    for top in staged:
+        n = sum(len(f) for _, _, f in os.walk(os.path.join(s.staging, top)))
+        lib = folders.library_of(top, s) if folders and secs else (top if s.library_dir(top) else None)
+        if top == COLL or not lib:
+            print(f"  ..    '{top}' in staging isn't a handled Plex library or one of its root folders: only collection "
+                  f"images in it are used ({n} files)")
             continue
         d = s.library_dir(lib)
-        n = sum(len(f) for _, _, f in os.walk(os.path.join(s.staging, lib)))
-        if d is None:
-            line(False, f"staging has '{lib}' ({n} files) but [libraries] doesn't list it: it's skipped")
-            continue
-        if secs and lib not in secs:
-            line(False, f"'{lib}' isn't a Plex library name (AURA's {{{{LibraryTitle}}}} is the Plex name)")
-            continue
-        line(os.path.isdir(d), f"'{lib}' -> {d}  ({n} files waiting in staging)")
+        line(os.path.isdir(d), f"'{top}' = library '{lib}' -> {d}  ({n} files waiting in staging)")
     cd = s.collections_dir()
     line(os.path.isdir(cd), f"collection assets folder: {cd} (must be in Kometa's asset_directory list)"
          if os.path.isdir(cd) else f"collection assets folder {cd} doesn't exist (only needed once AURA saves "
-         "collection images, which is still in development; make it and add it to Kometa's asset_directory)")
+         "collection images (AURA 1.1.0 or later); make it and add it to Kometa's asset_directory)")
     if s.aura_db:
         try:
             import sqlite3
@@ -587,6 +728,11 @@ def check(s):
             line(False, f"AURA database {s.aura_db}: {type(e).__name__}: {e}")
     else:
         print("  ..    leftovers: off (set [paths] aura_db to remove old images a new set doesn't cover)")
+    print(f"  ..    images it can't place: kept in staging {f'{s.hold_hours:g} h, then moved to replaced/' if s.hold_hours else 'until placed'}"
+          " (hold_hours); collection images waiting for their collection: no limit")
+    if s.aura_collections == "delete":
+        line(bool(s.aura_db), "aura_collections = delete: Plex collections AURA creates are deleted"
+             if s.aura_db else "aura_collections = delete needs [paths] aura_db")
     hook = s.discord()
     print(f"  ..    Discord: {'posts to ' + hook[:45] + '…' if hook else 'off (no webhook found or set)'}")
     print("all good: run it with --dry-run next" if ok else "fix the lines marked FIX, then run --check again")
@@ -615,48 +761,91 @@ def main():
     for k in ("done", "done_at", "protected"):
         state.setdefault(k, {})
     state.setdefault("reported", [])
+    state.setdefault("waiting", {})   # rel -> time: collection images waiting for their collection to exist
     prot = load_protected(s)
     folders = None
-    copied, replaced, unmatched, skipped, held = [], 0, [], [], []
+    copied, replaced, unmatched, skipped, held, coll_wait = [], 0, [], [], [], []
     now = time.time()
+    if not a.dry_run:                                     # waiting images gone from staging: forget them
+        for rel in list(state["waiting"]):
+            if not os.path.isfile(os.path.join(s.staging, rel)):
+                state["waiting"].pop(rel)
+    aura_removed = []
+    if s.aura_collections == "delete" and s.aura_db:
+        try:
+            folders = Folders(Plex(s))
+            aura_removed = remove_aura_collections(s, folders.plex, prot, a.dry_run)
+        except Exception as e:
+            log(f"removing AURA's collections failed ({type(e).__name__}: {e})")
 
-    def has_coll_files(d):
-        return any(COLL_FILE.match(os.path.splitext(f)[0]) or COLL_SKIP.match(os.path.splitext(f)[0])
-                   for f in os.listdir(d))
+    def is_coll_file(f):
+        b = os.path.splitext(f)[0]
+        return bool(COLL_FILE.match(b) or COLL_SKIP.match(b))
 
-    work, seen = [], set()   # (library, staging dir, key, rel dir, collection folder?)
+    # (library, staging dir, key, rel dir, collection folder?, library the collection belongs to)
+    work, seen = [], set()
     for top in sorted(os.listdir(s.staging)) if os.path.isdir(s.staging) else []:
         td = os.path.join(s.staging, top)
         if top.startswith(".") or not os.path.isdir(td):
             continue
         if top == COLL:                                   # <staging>/Collections/<key>/
             for k in sorted(os.listdir(td)):
-                work.append((COLL, os.path.join(td, k), k, f"{COLL}/{k}", True)); seen.add(os.path.join(td, k))
+                work.append((COLL, os.path.join(td, k), k, f"{COLL}/{k}", True, None)); seen.add(os.path.join(td, k))
             continue
-        if has_coll_files(td) or s.library_dir(top) is None:
-            continue                                      # a collection folder, or not a library: found by the walk below
-        for tmdb in sorted(os.listdir(td)):
-            sd = os.path.join(td, tmdb)
-            if tmdb == COLL and os.path.isdir(sd):
+        if any(is_coll_file(f) for f in os.listdir(td)):
+            continue                                      # <staging>/<Collection name>/: found by the walk below
+        try:
+            folders = folders or Folders(Plex(s))
+            lib = folders.library_of(top, s)
+        except SystemExit:
+            raise
+        except Exception as e:
+            log(f"couldn't read Plex's libraries ({type(e).__name__}: {e})"); lib = None
+        if not lib:
+            continue                                      # not a library: only its collection folders are used
+        for sub in sorted(os.listdir(td)):
+            sd = os.path.join(td, sub)
+            if not os.path.isdir(sd):
+                continue
+            if sub == COLL:                               # <library folder>/Collections/<key>/
                 for k in sorted(os.listdir(sd)):
-                    work.append((COLL, os.path.join(sd, k), k, f"{top}/{COLL}/{k}", True)); seen.add(os.path.join(sd, k))
-            elif os.path.isdir(sd) and not (has_coll_files(sd) and not tmdb.isdigit()):
-                work.append((top, sd, tmdb, f"{top}/{tmdb}", False)); seen.add(sd)   # <Library>/<TMDb ID>/
-    for root, dirs, files in os.walk(s.staging):         # any other folder with collection-* images
-        dirs[:] = sorted(d for d in dirs if not d.startswith("."))   # (AURA 1.1.0: <LibraryFolderName>/<Title>/)
-        if root == s.staging or root in seen:
+                    work.append((COLL, os.path.join(sd, k), k, f"{top}/{COLL}/{k}", True, lib)); seen.add(os.path.join(sd, k))
+            elif any(is_coll_file(f) for f in os.listdir(sd)) and not sub.isdigit():
+                work.append((COLL, sd, sub, f"{top}/{sub}", True, lib)); seen.add(sd)   # <library folder>/<Collection>/
+            else:
+                work.append((lib, sd, sub, f"{top}/{sub}", False, lib)); seen.add(sd)   # <library folder>/<TMDb ID>/
+    strays = []                                           # images in no library item or collection folder
+    for root, dirs, files in os.walk(s.staging) if os.path.isdir(s.staging) else []:
+        dirs[:] = sorted(d for d in dirs if not d.startswith("."))
+        if root in seen:
             continue
-        if any(COLL_FILE.match(os.path.splitext(f)[0]) or COLL_SKIP.match(os.path.splitext(f)[0]) for f in files):
-            work.append((COLL, root, os.path.basename(root), os.path.relpath(root, s.staging), True)); seen.add(root)
+        if root != s.staging and any(is_coll_file(f) for f in files):   # any other folder with collection-* images
+            work.append((COLL, root, os.path.basename(root), os.path.relpath(root, s.staging), True, None)); seen.add(root)
+            continue
+        for f in sorted(files):
+            rel = os.path.relpath(os.path.join(root, f), s.staging)
+            if os.path.splitext(f)[1].lower() not in IMG_EXT or rel in state["reported"]:
+                continue
+            try:
+                if now - os.path.getmtime(os.path.join(root, f)) < 60:
+                    continue                              # AURA may still be writing it
+            except OSError:
+                continue
+            strays.append(rel)
 
+    items = []          # every staged file, NEWEST first: when two go to the same asset in one run (AURA saved the
+    for lib, d, tmdb, reld, is_coll, clib in work:        # same collection under two library folders), the newest wins
+        for fn in os.listdir(d) if os.path.isdir(d) else []:
+            try:
+                items.append((-os.path.getmtime(os.path.join(d, fn)), reld, fn, lib, d, tmdb, is_coll, clib))
+            except OSError:
+                continue
+    taken = {}          # (asset dir, stem) -> staged file that set it this run
     colls = None
     why = {}       # unmatched collection image -> reason
     touched = {}   # (library, TMDb ID) -> (folder names, staging dir, rel dir): items handed off this run
     handled = set()
-    for lib, d, tmdb, reld, is_coll in work:
-            if not os.path.isdir(d):
-                continue
-            for fn in sorted(os.listdir(d)):
+    for _, reld, fn, lib, d, tmdb, is_coll, clib in sorted(items):
                 src = os.path.join(d, fn)
                 name, ext = os.path.splitext(fn)
                 rel = f"{reld}/{fn}"
@@ -681,7 +870,15 @@ def main():
                         continue
                     folders = folders or Folders(Plex(s))
                     colls = colls or Collections(s, folders)
-                    cname, how = colls.get(tmdb)
+                    cname, how = colls.get(tmdb, clib)
+                    if not cname and how.startswith(NO_COLL):     # collection doesn't exist yet: wait, no time limit
+                        if rel in state["reported"] and not a.dry_run:   # reported by an older version: switch over
+                            state["reported"].remove(rel)
+                            state.setdefault("reported_at", {}).pop(rel, None)
+                            state["waiting"][rel] = time.time()
+                        if rel not in state["waiting"]:
+                            coll_wait.append(rel); why[rel] = how
+                        continue
                     if not cname:
                         if rel not in state["reported"]:
                             unmatched.append(rel); why[rel] = how
@@ -708,6 +905,9 @@ def main():
                     dst = os.path.join(tdir, stem + ext)
                     show = os.path.relpath(dst, s.assets)
                     olds = old_versions(tdir, stem)
+                    if (tdir, stem) in taken:             # a newer staged image already set it this run
+                        log(f"{'would skip' if a.dry_run else 'skipped'} {rel}: {show} comes from the newer {taken[(tdir, stem)]}")
+                        continue
                     p = protected_by(prot, plib, key)
                     if p and olds:                        # protected and something is there: leave it
                         if not (os.path.exists(dst) and same_file(src, dst)):
@@ -715,6 +915,7 @@ def main():
                             if state["protected"].get(rel) != sig:
                                 held.append((rel, show, p))
                         continue
+                    taken[(tdir, stem)] = rel
                     if os.path.exists(dst) and same_file(src, dst):
                         olds = [o for o in olds if o != dst]     # already there: only clear other formats
                         if not olds:
@@ -750,7 +951,11 @@ def main():
                     state["protected"].pop(rel, None)
                     if rel in state["reported"]:
                         state["reported"].remove(rel)
+                    state.setdefault("reported_at", {}).pop(rel, None)
+                    if state["waiting"].pop(rel, None):
+                        log(f"{rel}: its collection exists now, handed off")
 
+    expired = expire_reported(s, state, a.dry_run)   # after the loop: images placed this run are spared
     cleaned = remove_leftovers(s, state, prot, touched, handled, a.dry_run) if s.aura_db and touched else 0
     if a.dry_run:
         for r, t, p in held:
@@ -759,8 +964,15 @@ def main():
             log(f"not matched: {r} ({why.get(r, 'TMDb ID not in Plex')})")
         for r in skipped:
             log(f"unexpected name: {r}")
+        for r in strays:
+            log(f"in no library or collection folder, would report: {r}")
+        for r in coll_wait:
+            log(f"would wait for its collection: {r} ({why[r]})")
+        for r in state["waiting"]:
+            log(f"still waiting for its collection: {r}")
         log("dry run: nothing changed")
         return
+    hold_text = f"{s.hold_hours:g} h" if s.hold_hours else "until placed"
     if copied or cleaned:
         log(f"{len(copied)} copied, {replaced} replaced" + (f", {cleaned} leftover(s) removed" if s.aura_db else ""))
     if held:
@@ -779,17 +991,57 @@ def main():
         lines += [f"- unexpected file name (check AURA's name templates): `{r}`" for r in skipped[:15]]
         if len(unmatched) > 15 or len(skipped) > 15:
             lines.append("- … more in the hand-off's log")
-        lines.append("They stay in AURA's staging folder and are retried every run; this is posted once per file.")
+        lines.append(f"They stay in AURA's staging folder and are retried every run ({hold_text}); posted once per file.")
         for r in unmatched + skipped:
             log(f"couldn't hand off: {r}" + (f" ({why[r]})" if r in why else ""))
         if post(s, "\n".join(lines)):
             state["reported"] += unmatched + skipped
+            for r in unmatched + skipped:
+                state.setdefault("reported_at", {})[r] = time.time()
+    if strays:
+        lines = [f"⚠️ **AURA hand-off:** {len(strays)} image(s) are in no library or collection folder in AURA's staging"]
+        lines += [f"- `{r}`" for r in strays[:15]]
+        if len(strays) > 15:
+            lines.append(f"- … {len(strays) - 15} more in the hand-off's log")
+        lines.append("A top folder must be a Plex library or one of its root folders; collections need collection-* "
+                     f"images. Kept in staging ({hold_text}); posted once per file.")
+        for r in strays:
+            log(f"in no library or collection folder: {r}")
+        if post(s, "\n".join(lines)):
+            state["reported"] += strays
+            for r in strays:
+                state.setdefault("reported_at", {})[r] = time.time()
+    if coll_wait:
+        lines = [f"⏳ **AURA hand-off:** {len(coll_wait)} collection image(s) are waiting for their collection to exist"]
+        lines += [f"- `{r}`" for r in coll_wait[:15]]
+        if len(coll_wait) > 15:
+            lines.append(f"- … {len(coll_wait) - 15} more in the hand-off's log")
+        lines.append("No Kometa collection asset or Plex collection has that name yet. They stay in staging (no time "
+                     "limit) and go in on the first run after the collection exists. Posted once.")
+        for r in coll_wait:
+            log(f"waiting for its collection: {r} ({why[r]})")
+        if post(s, "\n".join(lines)):
+            for r in coll_wait:
+                state["waiting"][r] = time.time()
+    if aura_removed:
+        lines = [f"🧹 **AURA hand-off:** deleted {len(aura_removed)} Plex collection(s) AURA created (aura_collections = delete)"]
+        lines += [f"- `{t}` ({n} item(s))" for t, n in aura_removed[:15]]
+        if len(aura_removed) > 15:
+            lines.append(f"- … {len(aura_removed) - 15} more in the hand-off's log")
+        lines.append("Their images go to Kometa's collection of the same name, or wait until it exists. "
+                     "The items' Collection field was left unlocked.")
+        post(s, "\n".join(lines))
+    if expired:
+        lines = [f"🗑️ **AURA hand-off:** {len(expired)} reported image(s) weren't placed within {hold_text} and were moved out of staging"]
+        lines += [f"- `{r}`" for r in expired[:15]]
+        if len(expired) > 15:
+            lines.append(f"- … {len(expired) - 15} more in the hand-off's log")
+        lines.append(f"Kept {s.keep_days} days in replaced/<date>/Unplaced.")
+        post(s, "\n".join(lines))
     prune_replaced(s)
     def is_library(name):
-        if s.libraries:
-            return name in s.libraries
         try:
-            return name in (folders or Folders(Plex(s))).sections_by_title()
+            return (folders or Folders(Plex(s))).library_of(name, s) is not None
         except Exception:
             return True                                   # can't tell: keep the folder
     clean_staging(s, state, is_library)

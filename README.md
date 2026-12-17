@@ -163,7 +163,9 @@ title cards, but Kometa finds assets by the media's **folder name**, which AURA 
 TMDb ID, and [`aura-handoff/`](aura-handoff/) does the rest: every 15 minutes it looks each ID up in Plex and copies
 the image into Kometa's asset folder as `Alien (1979).jpg`, `Severance (2022)_Season01.jpg` and so on (or into
 per-item folders with `asset_folders: true`). Replaced assets are kept 14 days, your own artwork can be protected,
-and problems are posted to Discord once. It works with **any** Kometa setup that uses assets.
+and problems are posted to Discord once. Collection images (AURA 1.1.0+) go to Kometa's collection of the same name,
+or wait until it exists; optionally, the duplicate collections AURA creates in Plex are deleted.
+It works with **any** Kometa setup that uses assets.
 
 Quick start, inside your Kometa container once AURA's save folder is mounted there:
 ```
