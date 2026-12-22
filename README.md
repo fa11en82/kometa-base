@@ -170,6 +170,11 @@ on every release: **[fa11en82/aura-kometa-handoff](https://github.com/fa11en82/a
 - Kometa's own [defaults documentation](https://kometa.wiki/en/latest/defaults/guide/) explains every `- default:`
   entry and its `template_variables`.
 
+## Questions and feedback
+
+Found a bug or have an idea? [Open an issue](https://github.com/fa11en82/kometa-base/issues). For questions, or just to say
+hi, find me on Discord: [fa11en82](https://discord.com/users/495083764758872064).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
