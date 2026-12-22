@@ -27,7 +27,7 @@ official defaults, so you may already know them from Kometa's
 | `moviecollections/`, `tvcollections/`, `animecollections/` | My own collections (franchises, studios, universes and so on), loaded as a whole folder by each library |
 | `mytemplates.yml` | Shared templates that the collection files and playlists use (separators, IMDb/TMDb/MDBList list builders, smart filters, the optional Radarr/Sonarr settings) |
 | `playlist-posters/` | [Playlist posters for your users](#playlist-posters-for-your-users): puts your playlist posters on your Plex users' copies, which Kometa shares without artwork |
-| `playlistcollection.yml` | Timeline-order playlists across Movies and TV Shows (MCU, Star Wars, Star Trek, Arrowverse, DCAU, Pokémon and more), built from public IMDb and MDBList lists |
+| `playlistcollection.yml` | The two Battlestar Galactica (Reboot) playlists, pinned to my own episode order. The other timeline playlists (MCU, Star Wars, Star Trek, Arrowverse, DCAU, Pokémon and more) come from Kometa's [playlist](https://kometa.wiki/en/latest/defaults/playlist/) default, which grew out of this file |
 
 Each library also uses Kometa's built-in defaults:
 - **Movies and TV Shows:** basic, IMDb, TMDb and SIMKL charts, streaming services, universes, seasonal, "based on", awards (Oscars, BAFTA, Emmys, Golden Globes and more) and franchises, plus resolution overlays.
@@ -98,9 +98,17 @@ assets/
 └── TV Shows/      shows and their seasons/episodes
 ```
 
-All 4 are listed under `asset_directory` in the config. Kometa searches **all of them for every item**, so the split
-is only for keeping things tidy: an image works in whichever folder it is in. Each folder is flat (no subfolders)
-because the config has `asset_folders: false`. The files are named like this:
+Each library searches **only its own folder plus `Collections/`**. That is set per library, under the library's
+`settings:`, and the global setting only covers the playlists:
+
+| Where | `asset_directory` |
+|---|---|
+| Movies library | `assets/Collections`, `assets/Movies` |
+| TV Shows library | `assets/Collections`, `assets/TV Shows` |
+| Anime library | `assets/Anime`, `assets/Collections` |
+| global `settings:` | `assets/Collections` (playlists, which belong to no library) |
+
+Each folder is flat (no subfolders) because the config has `asset_folders: false`. The files are named like this:
 
 | Image | File name |
 |---|---|
@@ -108,22 +116,34 @@ because the config has `asset_folders: false`. The files are named like this:
 | Background | `Movie Name (Year)_background.jpg` |
 | Season poster | `Show Name (Year)_Season01.jpg` |
 | Episode title card | `Show Name (Year)_S01E01.jpg` |
-| Collection poster | `Collection Name.jpg` (exactly the collection's name in Plex) |
-| Collection background | `Collection Name_background.jpg` |
+| Collection or playlist poster | `Collection Name.jpg` (exactly the collection's name in Plex) |
+| Collection or playlist background | `Collection Name_background.jpg` |
 
 - The name has to match the item's **folder name in your media library**, not just its title. For example, the folder
   `/movies/Dune (2021)/` needs `Dune (2021).jpg`.
 - `.jpg`, `.png` and `.webp` all work.
+- Put an item's images in the folder of the library that holds it: a movie's poster in `Movies/`, an anime's in
+  `Anime/`. An image in another library's folder is not found.
 
-**Why it's set up this way:** many collections exist in more than one library (a franchise with both movies and
-shows, for example). Because every library searches every asset folder, each collection's poster is kept once in
-`Collections/` and used everywhere, instead of being duplicated in each library's folder.
+**Why it's set up this way:** Kometa matches an asset by file name only. When every library searched every folder, a
+movie and a show (or an anime) with the same name and year, such as `Title (2020)` in both Movies and TV Shows,
+both matched the same file, so one of them got the other's artwork. Giving each library its own
+folder ends that: the Movies library never sees `TV Shows/` or `Anime/`, so same-named items in different libraries
+each keep their own images, and there is no need to rename folders in your media library to tell them apart.
 
-**Same name and year:** the flip side is that a movie and a show (or an anime) with the same name and year, such as
-`Title (2020)` in both Movies and TV Shows, both match the same file, so one of them gets the other's artwork. To fix
-it, make their folder names in your media library different, then name their assets to match. A common way is to add
-the ID to the folder name, for example `Title (2020) {tmdb-12345}`, which Plex also understands. Then rename that
-item's poster, background, season and episode images to the new folder name, so the right artwork is applied to each.
+Collections are the exception. Many of them exist in more than one library (a franchise with both movies and shows,
+for example), so every library also searches `Collections/`, and each collection's poster is kept there once and
+used everywhere instead of being copied into each library's folder. The global `asset_directory` is only
+`Collections/` because playlists span libraries and are matched with the global setting.
+
+A few details:
+- The lists are plain lists of folders. Kometa also accepts a form that splits item folders from collection folders,
+  but this setup doesn't use it, because a collection that exists in only one library can keep its poster in that
+  library's own folder too.
+- When the same file name is in both folders of a library, the folder listed first wins. Collections come first for
+  Movies and TV Shows, the library folder first for Anime.
+- A collection and a movie can have the same name (`Wreck-It Ralph.jpg` in `Collections/` for the collection and
+  `Wreck-It Ralph (2012).jpg` in `Movies/` for the film). They don't clash because the movie's name includes the year.
 
 How these settings use the asset library:
 - `prioritize_assets: true`: your image wins over any poster set by a collection file or a default.
@@ -135,8 +155,8 @@ How these settings use the asset library:
 
 To change a poster: drop a correctly named image into the right folder, then run the posters-only command above.
 
-If you don't want assets at all, delete the `asset_directory` lines. Kometa then uses the posters from the collection
-files and defaults.
+If you don't want assets at all, delete the `asset_directory` lines (the global one and the one in each library).
+Kometa then uses the posters from the collection files and defaults.
 
 ## Playlist posters for your users
 
@@ -167,6 +187,16 @@ on every release: **[fa11en82/aura-kometa-handoff](https://github.com/fa11en82/a
 - `playlist_sync_to_users: all` shares the playlists with every user on your Plex server. Set it to your own username
   to keep them to yourself.
 - `minimum_items: 2`: a collection with fewer than 2 matching items in your library isn't created.
+- **Playlist file order matters.** Kometa keeps the first playlist it reads with a given name and skips later ones as
+  duplicates. `playlistcollection.yml` is listed before `default: playlist`, so its two Battlestar playlists win and
+  the default's copies are skipped (`use_bsg: false` and `use_bsgto: false` alone don't free the names). Listed the
+  other way round, every playlist in the file is skipped and Kometa reports "playlists or music_playlists attribute
+  is required".
+- **Your own collection instead of a franchise one.** The `franchise` default builds one collection per TMDb
+  collection. To build one of them from your own list instead (in `moviecollections/` here), add its TMDb collection
+  ID to `exclude` under the franchise's `template_variables`, or Kometa skips your version as a duplicate. TMDb
+  sometimes replaces a collection with a new ID, so when the "Skipping duplicate collection" warning comes back, look
+  up the new ID and add it.
 - Kometa's own [defaults documentation](https://kometa.wiki/en/latest/defaults/guide/) explains every `- default:`
   entry and its `template_variables`.
 
