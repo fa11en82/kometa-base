@@ -147,9 +147,15 @@ libraries:                       # This is called out once within the config.yml
         - 1769700   # Unbreakable Collection
         - 1786729   # Final Fantasy Triple Collection
         - 1539140   # Godzilla x Kong Collection
+        - 23026     # Ghost in the Shell Collection (12-22: own mdblist list in moviecollections.yml)
+        - 1676240   # The Miranda Green Mysteries Collection (12-22: TMDb's new ID; old 1584888 above)
     - folder: config/moviecollections
       # see the wiki for how to use local files, folders, URLs, or files from git
     remove_overlays: false            ## <<< ADD THIS LINE
+    settings:
+      asset_directory:              # 12-22: own library folder + Collections only
+      - /config/assets/Collections
+      - /config/assets/Movies
     overlay_files:                         ## <<< ADD THIS LINE
     - default: resolution
       template_variables:
@@ -249,6 +255,10 @@ libraries:                       # This is called out once within the config.yml
     - folder: config/tvcollections
       # see the wiki for how to use local files, folders, URLs, or files from git
     remove_overlays: false            ## <<< ADD THIS LINE
+    settings:
+      asset_directory:              # 12-22: own library folder + Collections only
+      - /config/assets/Collections
+      - /config/assets/TV Shows
     overlay_files:
     - default: resolution
       template_variables:
@@ -366,6 +376,10 @@ libraries:                       # This is called out once within the config.yml
     - folder: config/animecollections
       # see the wiki for how to use local files, folders, URLs, or files from git
     remove_overlays: false            ## <<< ADD THIS LINE
+    settings:
+      asset_directory:              # 12-22: own library folder + Collections only
+      - /config/assets/Anime
+      - /config/assets/Collections
     overlay_files:
     - default: language_count
       template_variables:
@@ -373,11 +387,11 @@ libraries:                       # This is called out once within the config.yml
     operations:
       assets_for_all: true
 playlist_files:
-- default: playlist                # 12-22: the 16 standard playlists from Kometa's default file
+- file: config/playlistcollection.yml     # loaded FIRST so its pinned Battlestar playlists win the names (12-22)
+- default: playlist                # the 16 standard playlists from Kometa's default file
   template_variables:
     use_bsg: false                 # Battlestar playlists are pinned in playlistcollection.yml
     use_bsgto: false
-- file: config/playlistcollection.yml     # see the wiki for how to use local files, folders, URLs, or files from git
 settings:
   run_order:
   - operations
@@ -386,11 +400,8 @@ settings:
   - overlays
   cache: true
   cache_expiration: 15
-  asset_directory:
-  - /config/assets/Anime
+  asset_directory:                 # 12-22: global = playlists only; each library sets its own folders
   - /config/assets/Collections
-  - /config/assets/Movies
-  - /config/assets/TV Shows
   asset_folders: false
   asset_depth: 0
   create_asset_folders: false
