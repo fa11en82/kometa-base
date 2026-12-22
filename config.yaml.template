@@ -14,11 +14,8 @@ libraries:                       # This is called out once within the config.yml
     - default: simkl                 # This is a file within the defaults folder in the Repository
     - default: streaming
       template_variables:
+        limit: 2000                 # 12-22: show everything you have per service (default 500)
         collection_order: release
-        exclude:
-        - amazon
-        - paramount
-        - youtube
     - default: universe
       template_variables:
         collection_order: release
@@ -207,11 +204,8 @@ libraries:                       # This is called out once within the config.yml
     - default: simkl                   # This is a file within the defaults folder in the Repository
     - default: streaming
       template_variables:
+        limit: 2000                 # 12-22: show everything you have per service (default 500)
         collection_order: release
-        exclude:
-        - amazon
-        - paramount
-        - youtube
     - default: universe
       template_variables:
         collection_order: release
@@ -364,9 +358,11 @@ libraries:                       # This is called out once within the config.yml
         use_stevenlu: false
         use_pirated: false
     - default: streaming
-      exclude: showtime
       template_variables:
+        limit: 2000                 # 12-22: show everything you have per service (default 500)
         collection_order: release
+        exclude:                    # 12-22: moved inside template_variables (it was ignored one level up)
+        - showtime
     - folder: config/animecollections
       # see the wiki for how to use local files, folders, URLs, or files from git
     remove_overlays: false            ## <<< ADD THIS LINE
@@ -377,6 +373,10 @@ libraries:                       # This is called out once within the config.yml
     operations:
       assets_for_all: true
 playlist_files:
+- default: playlist                # 12-22: the 16 standard playlists from Kometa's default file
+  template_variables:
+    use_bsg: false                 # Battlestar playlists are pinned in playlistcollection.yml
+    use_bsgto: false
 - file: config/playlistcollection.yml     # see the wiki for how to use local files, folders, URLs, or files from git
 settings:
   run_order:
@@ -400,7 +400,7 @@ settings:
   show_missing_season_assets: false
   show_missing_episode_assets: false
   show_asset_not_needed: true
-  sync_mode: append
+  sync_mode: sync                 # 12-22: was append; collections now drop titles that left their list
   minimum_items: 2
   default_collection_order:
   delete_below_minimum: false

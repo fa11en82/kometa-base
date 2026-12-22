@@ -61,16 +61,6 @@ collections:
     mdblist_list: https://mdblist.com/lists/kaoxt/naruto-shows
     collection_order: release
     summary: Naruto tells the story of Naruto Uzumaki, a young ninja who seeks recognition from his peers and dreams of becoming the Hokage, the leader of his village. The story is told in three parts, the first is set in Naruto's pre-teen years, the second is during his teens, and finally the third occurs during his adulthood.
-  Paramount+ Shows:
-    mdblist_list: https://mdblist.com/lists/alaxkouad/paramount-shows-rx0b1rhgn2
-    sort_title: "!030_Paramount+ Shows"
-    collection_order: release
-    summary: Shows streaming on Paramount+.
-  Prime Video Shows:
-    mdblist_list: https://mdblist.com/lists/notamongo5/amazon-prime-video-series
-    sort_title: "!030_Prime Video Shows"
-    collection_order: release
-    summary: Shows streaming on Amazon Prime Video.
   RWBY:
     tmdb_list: 8653507
     collection_order: release

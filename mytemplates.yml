@@ -1,3 +1,6 @@
+# Copy of Kometa defaults/templates.yml, refreshed 2026-12-22 from the running Kometa image (nightly).
+# No local changes: the previous copy (2026-10-01) had none either. Used by moviecollections/studiocollection.yml.
+
 templates:
 
   separator:
@@ -14,6 +17,7 @@ templates:
       - placeholder_tmdb_movie
       - placeholder_tvdb_show
       - placeholder_imdb_id
+      - minimum_items
       - summary_<<key>>
       - name_<<key>>
       - key_name
@@ -28,12 +32,21 @@ templates:
             value: false
           - placeholder_imdb_id.exists: true
             value: false
+      minimum_items:
+        conditions:
+          - placeholder_tmdb_movie.exists: true
+            value: 1
+          - placeholder_tvdb_show.exists: true
+            value: 1
+          - placeholder_imdb_id.exists: true
+            value: 1
     run_definition: <<use_separator>>
     collection_mode: <<collection_mode>>
     sort_title: <<sort_title>>
     tmdb_movie: <<placeholder_tmdb_movie>>
     tvdb_show: <<placeholder_tvdb_show>>
     imdb_id: <<placeholder_imdb_id>>
+    minimum_items: <<minimum_items>>
     blank_collection: <<use_blank>>
     url_poster: <<url_poster_<<key>>>>
     translation_key: <<translation_key>>
@@ -86,10 +99,16 @@ templates:
       file_poster_<<key>>: <<file_poster>>
       url_background_<<key>>: <<url_background>>
       file_background_<<key>>: <<file_background>>
+      file_logo_<<key>>: <<file_logo>>
+      url_logo_<<key>>: <<url_logo>>
+      file_square_art_<<key>>: <<file_square_art>>
+      url_square_art_<<key>>: <<url_square_art>>
       visible_library_<<key>>: <<visible_library>>
       visible_home_<<key>>: <<visible_home>>
       visible_shared_<<key>>: <<visible_shared>>
       minimum_items_<<key>>: <<minimum_items>>
+      hub_priority_<<key>>: <<hub_priority>>
+      limit_<<key>>: <<limit>>
     optional:
       - use_<<key>>
       - allowed_libraries
@@ -110,10 +129,15 @@ templates:
       - file_poster
       - url_background
       - file_background
+      - url_logo
+      - file_logo
+      - url_square_art
+      - file_square_art
       - limit
       - name_mapping
       - delete_collections_named
       - schedule
+      - hub_priority
     run_definition:
       - <<final_use>>
       - <<use_<<key>>>>
@@ -123,7 +147,7 @@ templates:
     key_name: <<key_name>>
     summary: <<summary_<<key>>>>
     name: <<name_<<key>>>>
-    limit: <<limit>>
+    limit: <<limit_<<key>>>>
     ignore_ids: <<ignore_ids>>
     ignore_imdb_ids: <<ignore_imdb_ids>>
     ignore_blank_results: true
@@ -138,7 +162,12 @@ templates:
     file_poster: <<file_poster_<<key>>>>
     url_background: <<url_background_<<key>>>>
     file_background: <<file_background_<<key>>>>
+    url_logo: <<url_logo_<<key>>>>
+    file_logo: <<file_logo_<<key>>>>
+    url_square_art: <<url_square_art_<<key>>>>
+    file_square_art: <<file_square_art_<<key>>>>
     minimum_items: <<minimum_items_<<key>>>>
+    hub_priority: <<hub_priority_<<key>>>>
     delete_collections_named: <<delete_collections_named>>
     schedule: <<schedule_<<key>>>>
 
@@ -159,20 +188,47 @@ templates:
       category_filter: <<category_filter>>
       winning: <<winning>>
 
+  based:
+    default:
+      limit: 200
+      limit_<<key>>: <<limit>>
+      sort_by: release.desc
+      sort_by_<<key>>: <<sort_by>>
+    imdb_search:
+      keyword.any: <<keywords>>
+      limit: <<limit_<<key>>>>
+      type: <<type>>
+      sort_by: popularity.asc
+    conditionals:
+      type:
+        default: bob
+        conditions:
+          - library_type: movie
+            value: movie, tv_movie
+          - library_type: show
+            value: tv_series, tv_mini_series
+    smart_label: <<sort_by_<<key>>>>
+
   tmdb_person:
     default:
-      url_poster: https://raw.githubusercontent.com/Kometa-Team/People-Images-<<style>>/master/<<key_name_first_letter>>/Images/<<key_encoded>><<extra>>.jpg
       url_poster_<<key>>: <<url_poster>>
+      people_poster_<<key>>: <<key>><<extra>>
       tmdb_person_offset_<<key>>: <<tmdb_person_offset>>
     optional:
       - tmdb_person
       - tmdb_person_offset
       - tmdb_birthday
+      - tmdb_deathday
+      - url_poster
     tmdb_person: <<tmdb_person>>
     tmdb_birthday: <<tmdb_birthday>>
+    tmdb_deathday: <<tmdb_deathday>>
     tmdb_person_offset: <<tmdb_person_offset_<<key>>>>
     delete_not_scheduled: true
     url_poster: <<url_poster_<<key>>>>
+    people_poster:
+      name: <<people_poster_<<key>>>>
+      style: <<style>>
     conditionals:
       extra:
         default: ""
@@ -207,8 +263,10 @@ templates:
       sort_by: release.desc
       sort_by_<<key>>: <<sort_by>>
       limit_<<key>>: <<limit>>
+      filter_value: <<value>>
     optional:
       - limit
+      - filter_term2
     smart_label:
       sort_by: <<sort_by_<<key>>>>
       limit: <<limit_<<key>>>>
@@ -217,7 +275,8 @@ templates:
     sync_mode: <<sync_mode_<<key>>>>
     plex_all: true
     filters:
-      <<filter_term>>: <<value>>
+      <<filter_term>>: <<filter_value>>
+      <<filter_term2>>: <<filter_value2>>
 
   mdb_smart:
     default:
@@ -285,9 +344,10 @@ templates:
       collection_order: custom
       collection_order_<<key>>: <<collection_order>>
       cache_builders: 1
+      cache_builders_<<key>>: <<cache_builders>>
     collection_order: <<collection_order_<<key>>>>
     sync_mode: <<sync_mode_<<key>>>>
-    cache_builders: <<cache_builders>>
+    cache_builders: <<cache_builders_<<key>>>>
 
   other_collection:
     default:

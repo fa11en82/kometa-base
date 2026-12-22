@@ -1,3 +1,8 @@
+external_templates:
+ - file: "config/mytemplates.yml"
+   template_variables:
+      collection_section: "070"
+
 collections:
   A24:
     tmdb_company: 41077
@@ -85,11 +90,6 @@ collections:
     mdblist_list: https://mdblist.com/lists/mrsonarrandradarr/david-attenborough-all-movies
     collection_order: release
     summary: A collection of famed naturalist David Attenborough's groundbreaking wildlife documentary series, exploring the rich variety of plant and animal life on the planet. Using a variety of pioneering camera techniques, these documentaries reveal aspects of the natural world that have never been seen on camera before, and that established Attenborough's reputation as the greatest wildlife broadcaster in the world.
-  DC Extended Universe:
-    mdblist_list: https://mdblist.com/lists/fa11en82/dc-extended-universe
-    collection_order: release
-    sort_title: "!040_DC Extended Universe"
-    summary: The DC Extended Universe (DCEU) or the Snyderverse and designated as the reality Earth-1 within the Multiverse system was a collection of interconnected films and other media based on characters that appear in publications by DC Comics, produced by Warner Bros. and DC Studios. The universe largely spans films, though many tie-in media have been produced, such as comics, novels, guidebooks, short films, and video games. The DCEU is a loose adaptation of the DC Universe (DCU) and features a shared universe, much like the original DC Universe in comic books.
   DC Showcase:
     tmdb_list: 8690289
     collection_order: release
@@ -266,11 +266,6 @@ collections:
     tmdb_list: 8643334
     collection_order: release
     summary: A series of films and shows set in the magical Land of Oz.
-  Paramount+ Movies:
-    mdblist_list: https://mdblist.com/lists/alaxkouad/paramount-movies-8rsp5w0f7l
-    sort_title: "!030_Paramount+ Movies"
-    collection_order: release
-    summary: Movies streaming on Paramount+.
   PBS:
     mdblist_list: https://mdblist.com/lists/jpdooley01/pbs-movies
     sort_title: "!030_PBS"
@@ -295,11 +290,6 @@ collections:
     tmdb_list: 8674153
     collection_order: release.desc
     summary: Pixar SparkShorts, a new initiative giving filmmakers an opportunity to realize their projects in an "independent" and low-budget manner. The final results are, therefore, by style and narration, different from the traditional projects realized by the studio, allowing them to explore new territories in the animation sector.
-  Prime Video Movies:
-    mdblist_list: https://mdblist.com/lists/notamongo5/amazon-prime-video-series
-    sort_title: "!030_Prime Video Movies"
-    collection_order: release
-    summary: Movies streaming on Amazon Prime Video.
   Robin Williams:
     tmdb_list: 8632836
     collection_order: release
@@ -364,8 +354,40 @@ collections:
     tmdb_list: 8634511
     collection_order: release
     summary: The Witcher universe, based on Andrzej Sapkowski’s books, is a sprawling fantasy franchise focused on monster hunter Geralt of Rivia, sorceress Yennefer of Vengerberg, and Princess Ciri of Cintra on "the Continent". It includes the main series, animated films, a prequel miniseries, and spin-offs exploring the world's lore.
-  YouTube Movies:
-    mdblist_list: https://mdblist.com/lists/aattinello/youtube-movies
-    sort_title: "!030_YouTube Movies"
-    collection_order: release
-    summary: Movies streaming on YouTube.
+  Studio Collections:
+    template:
+      - name: separator
+        separator: studio
+        key_name: Studio
+        translation_key: separator
+
+dynamic_collections:
+  Studio:
+    type: studio
+    title_format: <<key_name>>
+    template:
+      - smart_filter
+      - shared
+    template_variables:
+      search_term:
+        default: studio.is
+      search_term2:
+        20th Century Studios: studio
+      search_value2:
+        20th Century Studios: 20th Century
+      image:
+        default: studio/<<key_encoded>>
+      translation_key:
+        default: studio
+      dynamic:
+        default: true
+    include:
+      #### MOVIES & TV SHOWS ###############################################################################################
+      - Blumhouse Productions
+      - HBO
+      - Legendary Pictures
+      - Miramax
+      - Walt Disney Pictures
+    addons:
+      Legendary Pictures:
+        - Legendary Television

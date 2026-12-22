@@ -1,3 +1,8 @@
+external_templates:
+ - file: "config/mytemplates.yml"
+   template_variables:
+      collection_section: "070"
+
 collections:
   A24:
     tmdb_company: 41077
@@ -73,11 +78,6 @@ collections:
     mdblist_list: https://mdblist.com/lists/mrsonarrandradarr/david-attenborough-all-tv-shows
     collection_order: release
     summary: A collection of famed naturalist David Attenborough's groundbreaking wildlife documentary series, exploring the rich variety of plant and animal life on the planet. Using a variety of pioneering camera techniques, these documentaries reveal aspects of the natural world that have never been seen on camera before, and that established Attenborough's reputation as the greatest wildlife broadcaster in the world.
-  DC Extended Universe:
-    mdblist_list: https://mdblist.com/lists/fa11en82/dc-extended-universe
-    collection_order: release
-    sort_title: "!040_DC Extended Universe"
-    summary: The DC Extended Universe (DCEU) or the Snyderverse and designated as the reality Earth-1 within the Multiverse system was a collection of interconnected films and other media based on characters that appear in publications by DC Comics, produced by Warner Bros. and DC Studios. The universe largely spans films, though many tie-in media have been produced, such as comics, novels, guidebooks, short films, and video games. The DCEU is a loose adaptation of the DC Universe (DCU) and features a shared universe, much like the original DC Universe in comic books.
   DC Studios:
     tmdb_list: 8642250
     collection_order: release
@@ -154,11 +154,6 @@ collections:
     tmdb_list: 8643334
     collection_order: release
     summary: A series of films and shows set in the magical Land of Oz.
-  Paramount+ Shows:
-    mdblist_list: https://mdblist.com/lists/alaxkouad/paramount-shows-rx0b1rhgn2
-    sort_title: "!030_Paramount+ Shows"
-    collection_order: release
-    summary: Shows streaming on Paramount+.
   PBS:
     mdblist_list: https://mdblist.com/lists/jpdooley01/pbs-shows
     sort_title: "!030_PBS"
@@ -174,11 +169,6 @@ collections:
     sort_title: "!070_Pixar"
     collection_order: release.desc
     summary: TV Shows produced by Pixar Animation.
-  Prime Video Shows:
-    mdblist_list: https://mdblist.com/lists/notamongo5/amazon-prime-video-series
-    sort_title: "!030_Prime Video Shows"
-    collection_order: release
-    summary: Shows streaming on Amazon Prime Video.
   Star Wars Universe:
     tmdb_list: 8642239
     collection_order: release
@@ -231,8 +221,40 @@ collections:
     mdblist_list: https://mdblist.com/lists/sigmund93/yellowstone-universe
     collection_order: release
     summary: Yellowstone is an American neo-Western drama television series that follows the Dutton family, owners of the largest ranch in Montana, the Yellowstone Dutton Ranch, commonly called "the Yellowstone". The plot revolves around family drama at the ranch and the bordering Broken Rock Indian Reservation, national park, and developers. A prequel series, titled 1883, follows an earlier generation of the Dutton family as they travel from Texas to found the ranch. 1923 focuses on a new generation of the Dutton Family during the time of Western Expansion, Prohibition and the Great Depression, which in Montana started a decade earlier.
-  YouTube Shows:
-    mdblist_list: https://mdblist.com/lists/aattinello/youtube-movies
-    sort_title: "!030_YouTube Shows"
-    collection_order: release
-    summary: Shows streaming on YouTube.
+  Studio Collections:
+    template:
+      - name: separator
+        separator: studio
+        key_name: Studio
+        translation_key: separator
+
+dynamic_collections:
+  Studio:
+    type: studio
+    title_format: <<key_name>>
+    template:
+      - smart_filter
+      - shared
+    template_variables:
+      search_term:
+        default: studio.is
+      search_term2:
+        20th Century Studios: studio
+      search_value2:
+        20th Century Studios: 20th Century
+      image:
+        default: studio/<<key_encoded>>
+      translation_key:
+        default: studio
+      dynamic:
+        default: true
+    include:
+      #### MOVIES & TV SHOWS ###############################################################################################
+      - Blumhouse Productions
+      - HBO
+      - Legendary Pictures
+      - Miramax
+      - Walt Disney Pictures
+    addons:
+      Legendary Pictures:
+        - Legendary Television
