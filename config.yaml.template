@@ -439,6 +439,7 @@ settings:
   overlay_artwork_quality:
   show_unfiltered: false
   auto_sort_hubs:
+  allow_smart_fallback: true
 plex:                              # REQUIRED
   url: http://192.168.1.12:32400   # Enter Plex URL (REQUIRED); this needs to point to your server, not app.plex.tv
   token:                           # Enter Plex Token (REQUIRED)
