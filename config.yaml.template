@@ -193,12 +193,12 @@ libraries:                       # This is called out once within the config.yml
         use_480p_dv: false
         use_480p_hdr: false
         use_480p: false
-        use_dvhdrplus: false
-        use_dvhdr: false
-        use_plus: false
-        use_dv: false
-        use_hlg: false
-        use_hdr: false
+        use__dvhdrplus: false          # 12-23: no-resolution DV/HDR badges off; 4K DV/HDR/HDR10+ variants stay on
+        use__dvhdr: false              # (use_dv/use_hdr... turned the type off at every resolution, 4K included)
+        use__plus: false
+        use__dv: false
+        use__hlg: false
+        use__hdr: false
         use_edition: false
     operations:
       assets_for_all: true
@@ -296,12 +296,12 @@ libraries:                       # This is called out once within the config.yml
         use_480p_dv: false
         use_480p_hdr: false
         use_480p: false
-        use_dvhdrplus: false
-        use_dvhdr: false
-        use_plus: false
-        use_dv: false
-        use_hlg: false
-        use_hdr: false
+        use__dvhdrplus: false          # 12-23: no-resolution DV/HDR badges off; 4K DV/HDR/HDR10+ variants stay on
+        use__dvhdr: false              # (use_dv/use_hdr... turned the type off at every resolution, 4K included)
+        use__plus: false
+        use__dv: false
+        use__hlg: false
+        use__hdr: false
         use_edition: false
     - default: resolution
       template_variables:
@@ -340,12 +340,12 @@ libraries:                       # This is called out once within the config.yml
         use_480p_dv: false
         use_480p_hdr: false
         use_480p: false
-        use_dvhdrplus: false
-        use_dvhdr: false
-        use_plus: false
-        use_dv: false
-        use_hlg: false
-        use_hdr: false
+        use__dvhdrplus: false          # 12-23: no-resolution DV/HDR badges off; 4K DV/HDR/HDR10+ variants stay on
+        use__dvhdr: false              # (use_dv/use_hdr... turned the type off at every resolution, 4K included)
+        use__plus: false
+        use__dv: false
+        use__hlg: false
+        use__hdr: false
         use_edition: false
       # see the wiki for how to use local files, folders, URLs, or files from git
     operations:
