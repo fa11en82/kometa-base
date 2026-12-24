@@ -1,5 +1,5 @@
 # Copy of Kometa defaults/templates.yml, refreshed 2026-12-22 from the running Kometa image (nightly).
-# No local changes: the previous copy (2026-10-01) had none either. Used by moviecollections/studiocollection.yml.
+# No local changes: the previous copy (2026-10-01) had none either. Used by moviecollections.yml, tvcollections.yml and animestreamingcollections.yml.
 
 templates:
 
