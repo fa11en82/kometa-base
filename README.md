@@ -2,6 +2,12 @@
 
 Welcome to my shared Kometa config.
 
+[Kometa](https://kometa.wiki) is a program that dresses up a Plex server: it makes collections (such as all films of a series),
+adds playlists, and sets posters. A **config** is the set of text files that tells it what to do. These are mine, for you to copy.
+
+**New to this?** Read [Words used here](#words-used-here), then follow [How to use it](#how-to-use-it) step by step. Never used
+Docker or typed commands on a server? Start with [these basics](https://github.com/fa11en82/helpful-scripts/blob/main/BASICS.md). Every grey box has a **copy button** in its top right corner.
+
 This is the config I use for my daily [Kometa](https://kometa.wiki) runs, with my own logins and server details
 removed. It is updated automatically from my live setup, so what's here is what I'm actually running. You can use it
 as a starting point for your own.
@@ -11,12 +17,28 @@ official defaults, so you may already know them from Kometa's
 [universe](https://kometa.wiki/en/latest/defaults/both/universe/) and
 [playlist](https://kometa.wiki/en/latest/defaults/playlist/) collections.
 
+- [Words used here](#words-used-here)
 - [What's in here](#whats-in-here)
 - [Services you need](#services-you-need)
 - [How to use it](#how-to-use-it)
 - [The asset library](#the-asset-library)
 - [Playlist posters for your users](#playlist-posters-for-your-users)
 - [Tips](#tips)
+
+## Words used here
+
+| Word | Meaning |
+|---|---|
+| **Plex library** | A group in Plex, such as Movies or TV Shows |
+| **Collection** | A group of movies or shows inside a library, such as "James Bond" |
+| **Overlay** | A small label drawn on a poster, such as "4K" or a rating |
+| **Asset** | An image file of your own that Kometa uses as a poster or background |
+| **Default** | A ready-made list of collections or overlays that comes with Kometa. A line `- default: name` turns one on |
+| **Template variables** | Settings under a default that change how it works |
+| **Token, API key** | A long password for programs. You make one on each service's website and paste it into the config. Keep it secret |
+| **TMDb, IMDb, MDBList** | Websites with information about movies and shows, or lists of them |
+| **YAML** (`.yml`) | The kind of text file Kometa reads. **The spaces at the start of a line matter**, so keep lines lined up like the example |
+| **`/config`** | Kometa's config folder as seen from inside its Docker container |
 
 ## What's in here
 
@@ -53,11 +75,14 @@ The free tiers of TMDb, MDBList and MyAnimeList are enough.
 
 ## How to use it
 
+You need Plex working first, with at least one library of movies or shows.
+
 1. **Install Kometa.** Docker with the official image (`kometateam/kometa`) is easiest; see the
    [Kometa install guide](https://kometa.wiki/en/latest/kometa/install/overview/). Its config folder is `/config` inside the container.
    I run the [linuxserver.io image](https://docs.linuxserver.io/images/docker-kometa/) myself, but that isn't required:
    everything here, including the playlist posters tool, works with the official image, and the commands below are written for it.
-2. **Copy these files into your Kometa config folder:**
+2. **Copy these files into your Kometa config folder.** On this page on GitHub, click the green **Code** button, then
+   **Download ZIP**, and unzip it. Then copy these files and folders over, so it looks like this:
    ```
    config/
    ├── config.yml                  ← config.yaml.template, renamed
@@ -69,17 +94,33 @@ The free tiers of TMDb, MDBList and MyAnimeList are enough.
    └── assets/                     ← see "The asset library" below
    ```
 3. **Fill in the bottom of `config.yml`.** At least the Plex URL and token and your TMDb API key, then the keys for
-   the other services you want (see the table above). Replace the example `192.168.1.12` addresses with your own servers.
+   the other services you want (see the table above). The Kometa wiki shows where to find each one, for example
+   [the Plex token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/) and
+   [the TMDb key](https://kometa.wiki/en/latest/config/tmdb/). Never share this file once it's filled in. Replace the example `192.168.1.12` addresses with your own servers.
 4. **Match your library names.** The libraries are called `Movies`, `TV Shows` and `Anime`. Rename them in the config
    to match your Plex library names exactly, or delete one you don't have.
 5. **Trim to taste.** Remove any `- default:` line or collection file you don't want, and change the
    `template_variables` (for example the resolution overlays, which only mark 4K here).
 6. **Run it once by hand** to see the result, then let Kometa's own schedule take over (mine runs daily):
+
+   Full run:
    ```
-   docker exec kometa python3 /kometa.py -r -c /config/config.yml        # full run
-   docker exec kometa python3 /kometa.py -co -r -c /config/config.yml    # collections only
-   docker exec kometa python3 /kometa.py -ov -r -c /config/config.yml    # overlays only
-   docker exec kometa python3 /kometa.py -op -r -c /config/config.yml    # posters (operations) only
+   docker exec kometa python3 /kometa.py -r -c /config/config.yml
+   ```
+
+   Collections only:
+   ```
+   docker exec kometa python3 /kometa.py -co -r -c /config/config.yml
+   ```
+
+   Overlays only:
+   ```
+   docker exec kometa python3 /kometa.py -ov -r -c /config/config.yml
+   ```
+
+   Posters (operations) only:
+   ```
+   docker exec kometa python3 /kometa.py -op -r -c /config/config.yml
    ```
    Use your container's name if it isn't `kometa`. Without Docker, run `python kometa.py` with the same options from
    your Kometa folder.
@@ -145,7 +186,7 @@ A few details:
 - A collection and a movie can have the same name (`Wreck-It Ralph.jpg` in `Collections/` for the collection and
   `Wreck-It Ralph (2012).jpg` in `Movies/` for the film). They don't clash because the movie's name includes the year.
 
-How these settings use the asset library:
+How these settings in `config.yml` use the asset library:
 - `prioritize_assets: true`: your image wins over any poster set by a collection file or a default.
 - `assets_for_all: true` (in each library's `operations`): assets are applied to every item in the library, not only
   to items inside a collection.
@@ -165,10 +206,15 @@ and the summary to each user, but **not the poster**, so your users see Plex's c
 [`playlist-posters/`](playlist-posters/) fixes that: after each Kometa run, it puts the poster of each of your
 playlists on every user's copy. It works with **any** Kometa setup that shares playlists, and can be downloaded on its own.
 
-Quick start, inside your Kometa container (it has everything already):
+Quick start, inside your Kometa container (it has everything already).
+
+Download the script into your Kometa config folder (put your own folder after `cd`):
 ```
 cd /path/to/kometa/config
 curl -fsSLO https://raw.githubusercontent.com/fa11en82/kometa-base/main/playlist-posters/kometa-playlist-posters.py
+```
+See what it would do. This changes nothing (`--dry-run`):
+```
 docker exec kometa python3 /config/kometa-playlist-posters.py --config /config/config.yml --dry-run
 ```
 It can also be downloaded on its own as a ZIP:

@@ -3,6 +3,13 @@
 `kometa-playlist-posters.py` gives everyone you share your Plex server with the same playlist posters you see.
 It works with any Kometa setup that shares playlists. You don't need the rest of kometa-base.
 
+**Is this for you?** Yes, if you use [Kometa](https://kometa.wiki) (a program that makes collections and playlists in Plex) and
+share its playlists with friends or family. Without this tool they see a plain collage instead of your posters.
+
+**New to this?** Pick way A under [Install](#install) if Kometa runs in Docker. Never typed commands on a server? Start with
+[these basics](https://github.com/fa11en82/helpful-scripts/blob/main/BASICS.md). Every grey box has a **copy button** in its top right corner. Replace
+`/path/to/kometa/config` with the folder that holds your Kometa `config.yml`.
+
 - [Download](#download): the tool on its own, no need for the rest of kometa-base
 - [Why I made it](#why-i-made-it)
 - [Why you need it](#why-you-need-it)
@@ -25,8 +32,9 @@ The tool doesn't need anything else from kometa-base. Get it on its own, whichev
 From a terminal:
 ```
 curl -fsSL -o kometa-playlist-posters.zip https://github.com/fa11en82/kometa-base/raw/main/playlist-posters/kometa-playlist-posters.zip
-unzip kometa-playlist-posters.zip            # makes a kometa-playlist-posters/ folder
+unzip kometa-playlist-posters.zip
 ```
+That makes a folder called `kometa-playlist-posters`.
 The ZIP is rebuilt automatically whenever the tool changes, so it always matches the files here. To update, download it
 again. [Install](#install) explains where to put the script.
 
@@ -74,11 +82,18 @@ You only need this one file. Pick one way:
 ### A. Inside your Kometa container (nothing to install)
 
 The official Kometa image (`kometateam/kometa`) already has Python, plexapi and a YAML reader. Put the script in your Kometa **config folder** (the one
-mounted as `/config`):
+mounted as `/config`). Download it there:
 ```
 cd /path/to/kometa/config
 curl -fsSLO https://raw.githubusercontent.com/fa11en82/kometa-base/main/playlist-posters/kometa-playlist-posters.py
+```
+See what it would do. This changes nothing (`--dry-run`):
+```
 docker exec kometa python3 /config/kometa-playlist-posters.py --config /config/config.yml --dry-run
+```
+Looks good? Do it for real:
+```
+docker exec kometa python3 /config/kometa-playlist-posters.py --config /config/config.yml
 ```
 - If your container isn't named `kometa`, use its name.
 - I run the linuxserver.io Kometa image myself; it isn't required. The tool works the same with the official image.
@@ -87,10 +102,21 @@ docker exec kometa python3 /config/kometa-playlist-posters.py --config /config/c
 
 ### B. On its own (any machine with Python 3.8+ that can reach Plex)
 
+Make a folder and download the script into it:
 ```
 mkdir -p ~/kometa-playlist-posters && cd ~/kometa-playlist-posters
 curl -fsSLO https://raw.githubusercontent.com/fa11en82/kometa-base/main/playlist-posters/kometa-playlist-posters.py
+```
+Install the two add-ons it needs:
+```
 pip install plexapi pyyaml
+```
+If that says `externally-managed-environment` (newer Ubuntu and Debian), use this instead:
+```
+sudo apt install python3-plexapi python3-yaml
+```
+See what it would do, without changing anything:
+```
 python3 kometa-playlist-posters.py --config /path/to/kometa/config/config.yml --dry-run
 ```
 - Without a Kometa config, give the server directly: `--url http://PLEX-ADDRESS:32400 --token YOUR-ADMIN-TOKEN`.
@@ -107,10 +133,14 @@ cd kometa-playlist-posters && git sparse-checkout set playlist-posters
 
 ## Use
 
+These commands are for way B. **In Docker (way A)**, start each one with
+`docker exec kometa python3 /config/kometa-playlist-posters.py --config /config/config.yml` and add the same options at the end.
+
 Start with a dry run. It changes nothing:
 ```
 python3 kometa-playlist-posters.py --config /path/to/config.yml --dry-run
 ```
+You should see something like this:
 ```
 your playlists with an uploaded poster: 17
 users: 12
@@ -126,14 +156,22 @@ After that, run it for everyone. Roughly 500 uploads take about 2 minutes.
 
 **Changing a poster:** change it on your playlist (in Kometa, as usual). Kometa's next run makes new copies for your
 users, and the next run of this script puts the new poster on them. To push it right away without waiting for Kometa,
-run this script with `--force --playlist "<title>"`.
+run this script with `--force` and the playlist's title:
+```
+python3 kometa-playlist-posters.py --config /path/to/config.yml --force --playlist "Star Wars"
+```
 
 ## Run it every day after Kometa
 
 Start it shortly after Kometa's scheduled time and let it wait for Kometa to finish. `--wait-for-kometa` watches
 Kometa's `logs/meta.log` next to your config:
 
-Linux cron (Kometa runs at 03:00 here, Docker install):
+On Linux, use cron, the built-in scheduler. Open your schedule:
+```
+crontab -e
+```
+Paste this line at the end of the file that opens, then save and close it. It starts every day at 03:10, for a Kometa in Docker
+that runs at 03:00:
 ```
 10 3 * * * docker exec kometa python3 /config/kometa-playlist-posters.py --config /config/config.yml --wait-for-kometa --quiet >> /path/to/kometa-playlist-posters.log 2>&1
 ```
