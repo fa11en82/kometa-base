@@ -78,7 +78,7 @@ The free tiers of TMDb, MDBList and MyAnimeList are enough.
 You need Plex working first, with at least one library of movies or shows.
 
 1. **Install Kometa.** Docker with the official image (`kometateam/kometa`) is easiest; see the
-   [Kometa install guide](https://kometa.wiki/en/latest/kometa/install/overview/). Its config folder is `/config` inside the container.
+   [Kometa install guide](https://kometa.wiki/en/latest/kometa/install/). Its config folder is `/config` inside the container.
    I run the [linuxserver.io image](https://docs.linuxserver.io/images/docker-kometa/) myself, but that isn't required:
    everything here, including the playlist posters tool, works with the official image, and the commands below are written for it.
 2. **Copy these files into your Kometa config folder.** On this page on GitHub, click the green **Code** button, then
