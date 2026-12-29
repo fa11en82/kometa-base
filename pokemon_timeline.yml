@@ -1,0 +1,1384 @@
+# Pokemon (Timeline Order): the whole Pokemon anime in STORY order, for Kometa (https://kometa.wiki)
+#
+# WHAT IT DOES
+#   Makes one Plex playlist with every Pokemon episode, movie and short in the order the story happens.
+#   New episodes of Pokemon Horizons are added by themselves the next time Kometa runs.
+#   Stories with their own timeline (Origins, I Choose You!, Detective Pikachu and so on) are at the end.
+#
+# HOW TO USE IT
+#   1. Save this file in your Kometa config folder (the folder that holds config.yml).
+#   2. In config.yml, find the line "playlist_files:" and add this line right below it:
+#          - file: config/pokemon_timeline.yml
+#      If you have no "playlist_files:" line, add it first, at the very left of the page.
+#   3. If you also have "- default: playlist" there, turn off its own Pokemon playlist. Otherwise
+#      two playlists want the same name:
+#          - default: playlist
+#            template_variables:
+#              use_pokemon: false
+#   4. Below, change "libraries:" to the names of YOUR Plex libraries that hold Pokemon.
+#   5. Run Kometa.
+#
+# GOOD TO KNOW
+#   - Your Pokemon library must use Plex's own "Plex Series" agent (the normal one for a new TV library).
+#     How your seasons are numbered does not matter: every line is Plex's own ID for that episode.
+#     Libraries on another agent (HAMA, TVDB, old "TheTVDB") only get the movies.
+#   - "Playlist Warning: Plex ID ... not found" in the log only means that you do not have that one.
+#   - Anything you do not own is skipped. Kometa only writes a note about it in its log.
+#   - To share the playlist with your Plex users, remove the # in front of "sync_to_users" below.
+#
+# WHERE THE ORDER COMES FROM
+#   Pokemon Chronology by mal:  https://mal.github.io/pokemon
+#   Anime ordering by SnorlaxMonster on Bulbapedia:
+#   https://bulbapedia.bulbagarden.net/wiki/User:SnorlaxMonster/Anime_ordering
+#   A few shorts cannot be placed exactly. Those are next to the movie they came out with.
+
+playlists:
+  Pokémon (Timeline Order):
+    libraries: Movies, TV Shows, Anime
+    sync_mode: sync
+    # sync_to_users: all
+    url_poster: https://raw.githubusercontent.com/Kometa-Team/Default-Images/master/playlist/Pok%C3%A9mon%20(Timeline%20Order).jpg
+    summary: "The Pokémon story in the order it happens. Follow Ash and Pikachu from their first day together to their last adventure, then meet Liko and Roy in Horizons. Movies, shorts and Chronicles episodes play where they fit in the story. Stories with their own timeline, like Origins, I Choose You! and Detective Pikachu, are at the end."
+    text:
+      - plex://episode/5d9c0f2affd9ef001e9d8562   # Pokémon S01E01 Pokémon - I Choose You!
+      - plex://episode/5d9c0f2affd9ef001e9d855f   # Pokémon S01E02 Pokémon Emergency!
+      - plex://episode/5d9c0f2affd9ef001e9d8571   # Pokémon S01E03 Ash Catches a Pokémon
+      - plex://episode/5d9c0f2affd9ef001e9d856b   # Pokémon S01E04 Challenge of the Samurai
+      - plex://episode/5d9c0f2affd9ef001e9d856e   # Pokémon S01E05 Showdown in Pewter City
+      - plex://episode/5d9c0f2affd9ef001e9d8577   # Pokémon S01E06 Clefairy and the Moon Stone
+      - plex://episode/5d9c0f2affd9ef001e9d8565   # Pokémon S01E07 The Water Flowers of Cerulean City
+      - plex://episode/5d9c0f2a170e24001f2c344a   # Pokémon S01E08 The Path to the Pokémon League
+      - plex://episode/5d9c0f2ad4f2a9001f819fcc   # Pokémon S01E09 The School of Hard Knocks
+      - plex://episode/5d9c0f2acb3ffa001f1cd123   # Pokémon S01E10 Bulbasaur and the Hidden Village
+      - plex://episode/5d9c0f2acb3ffa001f1cd114   # Pokémon S01E11 Charmander - The Stray Pokémon
+      - plex://episode/5d9c0f2acb3ffa001f1cd11d   # Pokémon S01E12 Here Comes the Squirtle Squad
+      - plex://episode/5d9c0f2acb3ffa001f1cd117   # Pokémon S01E13 Mystery at the Lighthouse
+      - plex://episode/5d9c0f2acb3ffa001f1cd10e   # Pokémon S01E14 Electric Shock Showdown
+      - plex://episode/5d9c0f2acb3ffa001f1cd120   # Pokémon S01E15 Battle Aboard the St. Anne
+      - plex://episode/5d9c0f2acb3ffa001f1cd111   # Pokémon S01E16 Pokémon Shipwreck
+      - plex://episode/5d9c0f2acb3ffa001f1cd11a   # Pokémon S01E17 Island of the Giant Pokémon
+      - plex://episode/5d9c0f2acb3ffa001f1cd126   # Pokémon S01E18 Beauty and the Beach
+      - plex://episode/5d9c0f2ae9d5a1001f4f33b3   # Pokémon S01E19 Tentacool & Tentacruel
+      - plex://episode/5d9c0f2ae9d5a1001f4f33c5   # Pokémon S01E20 The Ghost of Maiden's Peak
+      - plex://episode/5d9c0f2ae9d5a1001f4f33c8   # Pokémon S01E21 Bye Bye Butterfree
+      - plex://episode/5d9c0f2ae9d5a1001f4f33bf   # Pokémon S01E22 Abra and the Psychic Showdown
+      - plex://episode/5d9c0f2ae9d5a1001f4f33bc   # Pokémon S01E23 The Tower of Terror
+      - plex://episode/5d9c0f2ae9d5a1001f4f33cb   # Pokémon S01E24 Haunter Versus Kadabra
+      - plex://episode/5d9c0f2ae9d5a1001f4f33c2   # Pokémon S01E25 Primeape Goes Bananas
+      - plex://episode/5d9c0f2ae9d5a1001f4f33b6   # Pokémon S01E26 Pokémon Scent-sation!
+      - plex://episode/5d9c0f2ae9d5a1001f4f33b9   # Pokémon S01E27 Hypno's Naptime
+      - plex://episode/5d9c0f2aef619b00204983ce   # Pokémon S01E28 Pokémon Fashion Flash
+      - plex://episode/5d9c0f2aef619b00204983b9   # Pokémon S01E29 The Punchy Pokémon
+      - plex://episode/5d9c0f2aef619b00204983cb   # Pokémon S01E30 Sparks Fly for Magnemite
+      - plex://episode/5d9c0f2aef619b00204983c5   # Pokémon S01E31 Dig Those Diglett!
+      - plex://episode/5d9c0f2aef619b00204983c2   # Pokémon S01E32 The Ninja-Poké Showdown
+      - plex://episode/5d9c0f2aef619b00204983bc   # Pokémon S01E33 The Flame Pokémon-athon!
+      - plex://episode/5d9c0f2aef619b00204983d1   # Pokémon S01E34 The Kangaskhan Kid
+      - plex://episode/5d9c0f2aef619b00204983bf   # Pokémon S01E35 The Legend of Miniryu
+      - plex://episode/5d9c0f2aef619b00204983c8   # Pokémon S01E36 The Bridge Bike Gang
+      - plex://episode/5d9c0f2a2df347001e3f5709   # Pokémon S01E37 Ditto's Mysterious Mansion
+      - plex://episode/5d9c0f2a2df347001e3f56f4   # Pokémon S01E38 Cyber Soldier Porygon
+      - plex://episode/5d9c0f2a705e7a001e733077   # Pokémon S01E65 Holiday Hi-Jynx
+      - plex://episode/5d9c0f2a705e7a001e73305f   # Pokémon S01E66 Snow Way Out!
+      - plex://episode/5d9c0f2a2df347001e3f56f1   # Pokémon S01E39 Pikachu's Goodbye
+      - plex://episode/5d9c0f2a2df347001e3f5703   # Pokémon S01E40 The Battling Eevee Brothers
+      - plex://episode/5d9c0f2a2df347001e3f5706   # Pokémon S01E41 Wake Up, Snorlax!
+      - plex://episode/5d9c0f2a2df347001e3f56fa   # Pokémon S01E42 Showdown at Dark City
+      - plex://episode/5d9c0f2a2df347001e3f56fd   # Pokémon S01E43 The March of the Exeggutor Squad
+      - plex://episode/5d9c0f2a2df347001e3f5700   # Pokémon S01E44 The Problem with Paras
+      - plex://episode/5d9c0f2a2df347001e3f56f7   # Pokémon S01E45 The Song of Jigglypuff
+      - plex://episode/5d9c0f2a4eefaa001f61d98e   # Pokémon S01E47 A Chansey Operation
+      - plex://episode/5d9c0f2a4eefaa001f61d99a   # Pokémon S01E52 Princess vs. Princess
+      - plex://episode/5d9c0f2a2df347001e3f570c   # Pokémon S01E46 Attack of the Prehistoric Pokémon
+      - plex://episode/5d9c0f2a4eefaa001f61d9a0   # Pokémon S01E48 Holy Matrimony!
+      - plex://episode/5d9c0f2a4eefaa001f61d99d   # Pokémon S01E49 So Near, Yet So Farfetch'd
+      - plex://episode/5d9c0f2a4eefaa001f61d991   # Pokémon S01E50 Who Gets to Keep Togepi?
+      - plex://episode/5d9c0f2a4eefaa001f61d997   # Pokémon S01E51 Bulbasaur's Mysterious Garden
+      - plex://episode/5d9c0f2a4eefaa001f61d9a6   # Pokémon S01E54 The Case of the K-9 Caper!
+      - plex://episode/5d9c0f2a4eefaa001f61d9a9   # Pokémon S01E55 Pokémon Paparazzi
+      - plex://episode/5d9c0f2a4eefaa001f61d9a3   # Pokémon S01E56 The Ultimate Test
+      - plex://episode/5d9c0f2a705e7a001e73305c   # Pokémon S01E57 The Breeding Center Secret
+      - plex://episode/5d9c0f2a4eefaa001f61d994   # Pokémon S01E53 The Purr-fect Hero
+      - plex://episode/5d9c0f2a2192ba001f358d67   # Pokémon S01E58 Riddle Me This (1)
+      - plex://episode/5d9c0f2a705e7a001e733062   # Pokémon S01E59 Volcanic Panic (2)
+      - plex://episode/5d9c0f2a705e7a001e733074   # Pokémon S01E60 Beach Blank-Out Blastoise
+      - plex://episode/5d9c0f2a705e7a001e73306e   # Pokémon S01E61 The Misty Mermaid
+      - plex://episode/5d9c0f2a705e7a001e733068   # Pokémon S01E62 Clefairy Tales
+      - plex://episode/5d9c0f2a705e7a001e733065   # Pokémon S01E63 The Battle of the Badge
+      - plex://episode/5d9c0f2a705e7a001e73306b   # Pokémon S01E64 It's Mr. Mime Time!
+      - plex://episode/5d9c0f2a705e7a001e733071   # Pokémon S01E67 Showdown at the Po-ké Corral
+      - plex://movie/5d77686261141d001fb19b8e   # Pikachu's Vacation
+      - plex://movie/5d776fd2ad5437001f816b98   # The Uncut Story of Mewtwo's Origin
+      - plex://movie/5d7768347e9a3c0020c6c9b9   # Pokémon: The First Movie
+      - plex://episode/5d9c0f2a2192ba001f358d73   # Pokémon S01E68 The Evolution Solution
+      - plex://episode/5d9c0f2a2192ba001f358d6a   # Pokémon S01E69 The Pi-Kahuna
+      - plex://episode/5d9c0f2a2192ba001f358d79   # Pokémon S01E70 Make Room for Gloom
+      - plex://episode/5d9c0f2a2192ba001f358d7f   # Pokémon S01E71 Lights, Camera, Quack-tion
+      - plex://episode/5d9c0f2a2192ba001f358d70   # Pokémon S01E72 Go West Young Meowth
+      - plex://episode/5d9c0f2a2192ba001f358d64   # Pokémon S01E73 To Master the Onixpected!
+      - plex://episode/5d9c0f2a705e7a001e73304a   # Pokémon S00E03 Pikachu's Winter Vacation
+      - plex://episode/5d9c0f2a2192ba001f358d6d   # Pokémon S01E74 The Ancient Puzzle of Pokémopolis
+      - plex://episode/5d9c0f2a2192ba001f358d76   # Pokémon S01E75 Bad to the Bone
+      - plex://episode/5d9c0f2a2192ba001f358d7c   # Pokémon S01E76 All Fired Up!
+      - plex://episode/5d9c0f2a6c3e37001ecf1ee6   # Pokémon S01E77 Round One - Begin!
+      - plex://episode/5d9c0f2a6c3e37001ecf1efb   # Pokémon S01E78 Fire and Ice
+      - plex://episode/5d9c0f2a6c3e37001ecf1ee9   # Pokémon S01E79 The Fourth Round Rumble
+      - plex://episode/5d9c0f2a6c3e37001ecf1ef2   # Pokémon S01E80 A Friend in Deed
+      - plex://episode/5d9c0f2a6c3e37001ecf1eec   # Pokémon S01E81 Friend and Foe Alike
+      - plex://episode/5d9c0f2a6c3e37001ecf1ef8   # Pokémon S01E82 Friends to the End
+      - plex://episode/5d9c0f2a6c3e37001ecf1ef5   # Pokémon S02E01 Pallet Party Panic
+      - plex://episode/5d9c0f2a6c3e37001ecf1eef   # Pokémon S02E02 A Scare in the Air
+      - plex://episode/5d9c0f2a170e24001f2c345f   # Pokémon S02E03 Pokéball Peril
+      - plex://episode/5d9c0f2a170e24001f2c344d   # Pokémon S02E04 The Lost Lapras
+      - plex://episode/5d9c0f2a170e24001f2c3462   # Pokémon S02E05 Fit To Be Tide
+      - plex://episode/5d9c0f2a170e24001f2c345c   # Pokémon S02E06 Pikachu Re-Volts
+      - plex://episode/5d9c0f2a170e24001f2c3459   # Pokémon S02E07 The Crystal Onix
+      - plex://episode/5d9c0f2a170e24001f2c3456   # Pokémon S02E08 In the Pink
+      - plex://episode/5d9c0f2a170e24001f2c3450   # Pokémon S02E09 Shell Shock!
+      - plex://episode/5d9c0f2a170e24001f2c3465   # Pokémon S02E10 Stage Fight!
+      - plex://episode/5d9c0f2a170e24001f2c3453   # Pokémon S02E11 Bye Bye Psyduck
+      - plex://episode/5d9c0f2ad4f2a9001f819fd2   # Pokémon S02E12 The Joy of Pokémon
+      - plex://episode/5d9c0f2ad4f2a9001f819fde   # Pokémon S02E13 Navel Maneuvers
+      - plex://episode/5d9c0f2ad4f2a9001f819fe4   # Pokémon S02E14 Snack Attack
+      - plex://episode/5d9c0f2ad4f2a9001f819fcf   # Pokémon S02E15 A Shipful of Shivers
+      - plex://episode/5d9c0f2ad4f2a9001f819fd8   # Pokémon S02E16 Meowth Rules!
+      - plex://episode/5d9c0f2ad4f2a9001f819fd5   # Pokémon S02E17 Tracey Gets Bugged
+      - plex://episode/5d9c0f2ad4f2a9001f819fdb   # Pokémon S02E18 A Way Off Day Off
+      - plex://episode/5d9c0f2ad4f2a9001f819fe1   # Pokémon S02E19 The Mandarin Island Miss Match
+      - plex://episode/5d9c0f2ad4f2a9001f819fe7   # Pokémon S02E20 Wherefore Art Thou, Pokémon
+      - plex://episode/5d9c0f2a46115600200c3f07   # Pokémon S02E21 Get Along, Little Pokémon
+      - plex://episode/5d9c0f2a3c3f87001f397186   # Pokémon S02E22 The Mystery Menace
+      - plex://episode/5d9c0f2a7b5c2e001e69f41b   # Pokémon S02E23 Misty Meets Her Match
+      - plex://episode/5d9c0f2a7b5c2e001e69f41e   # Pokémon S02E24 Bound for Trouble
+      - plex://episode/5d9c0f2a7b5c2e001e69f42a   # Pokémon S02E25 Charizard Chills
+      - plex://movie/5d7768692e80df001ebe3423   # Pokémon: Pikachu's Rescue Adventure
+      - plex://movie/5d9f3501d5fd3f001ee151bb   # Pokémon the Movie 2000
+      - plex://episode/5d9c0f2a7b5c2e001e69f421   # Pokémon S02E26 The Pokémon Water War
+      - plex://episode/5d9c0f2a7b5c2e001e69f436   # Pokémon S02E27 Pokémon Food Fight!
+      - plex://episode/5d9c0f2a7b5c2e001e69f427   # Pokémon S02E28 Pokémon Double Trouble
+      - plex://episode/5d9c0f2a7b5c2e001e69f430   # Pokémon S02E29 The Wacky Watcher!
+      - plex://episode/5d9c0f2a7b5c2e001e69f42d   # Pokémon S02E30 The Stun Spore Detour
+      - plex://episode/5d9c0f2a7b5c2e001e69f424   # Pokémon S02E31 Hello, Pummelo!
+      - plex://episode/5d9c0f2a7b5c2e001e69f433   # Pokémon S02E32 Enter the Dragonite
+      - plex://episode/5d9c0f2ae264b7001fc842cd   # Pokémon S02E33 Viva Las Lapras
+      - plex://episode/5d9c0f2aba6eb9001fbeac02   # Pokémon S02E34 The Underground Round-Up
+      - plex://episode/5d9c0f2a3c3f87001f397192   # Pokémon S02E35 A Tent Situation
+      - plex://episode/5d9c0f2a3c3f87001f397198   # Pokémon S02E36 The Rivalry Revival
+      - plex://episode/5d9c0f2a3c3f87001f397189   # Pokémon S03E01 Don't Touch That 'dile
+      - plex://episode/5d9c0f2a3c3f87001f39719b   # Pokémon S03E02 The Double Trouble Header
+      - plex://episode/5d9c0f2a3c3f87001f397195   # Pokémon S03E03 A Sappy Ending
+      - plex://episode/5d9c0f2a3c3f87001f39718c   # Pokémon S03E04 Roll On, Pokémon!
+      - plex://episode/5d9c0f2a3c3f87001f39719e   # Pokémon S03E05 Illusion Confusion!
+      - plex://episode/5d9c0f2a3c3f87001f39718f   # Pokémon S03E06 Flower Power
+      - plex://episode/5d9c0f2a3c3f87001f3971a1   # Pokémon S03E07 Spinarak Attack
+      - plex://episode/5d9c0f2aba6eb9001fbeac0b   # Pokémon S03E08 Snubbull Snobbery
+      - plex://episode/5d9c0f2aba6eb9001fbeac05   # Pokémon S03E09 The Little Big Horn
+      - plex://episode/5d9c0f2aba6eb9001fbeac08   # Pokémon S03E10 The Chikorita Rescue
+      - plex://movie/5d776ad547dd6e001f6d7d12   # Pokémon Pikachu's Winter Vacation 2
+      - plex://episode/5d9c0f2aba6eb9001fbeac14   # Pokémon S03E11 Once in a Blue Moon
+      - plex://episode/5d9c0f2aba6eb9001fbeac17   # Pokémon S03E12 The Whistle Stop
+      - plex://episode/5d9c0f2aba6eb9001fbeabff   # Pokémon S03E13 Ignorance Is Blissey
+      - plex://episode/5d9c0f2aba6eb9001fbeac1a   # Pokémon S03E14 A Bout With Sprout
+      - plex://episode/5d9c0f2aba6eb9001fbeac0e   # Pokémon S03E15 Fighting Flyer With Fire
+      - plex://episode/5d9c0f2aba6eb9001fbeac11   # Pokémon S03E16 For Crying Out Loud
+      - plex://episode/5d9c0f2ae264b7001fc842df   # Pokémon S03E17 Tanks a Lot!
+      - plex://episode/5d9c0f2ae264b7001fc842e5   # Pokémon S03E18 Charizard's Burning Ambitions
+      - plex://episode/5d9c0f2ae264b7001fc842d6   # Pokémon S03E19 Grin to Win!
+      - plex://episode/5d9c0f2ae264b7001fc842e8   # Pokémon S03E20 Chikorita's Big Upset
+      - plex://episode/5d9c0f2ae264b7001fc842d3   # Pokémon S03E21 Foul Weather Friends
+      - plex://episode/5d9c0f2ae264b7001fc842d9   # Pokémon S03E22 The Superhero Secret
+      - plex://episode/5d9c0f2ae264b7001fc842e2   # Pokémon S03E23 Mild 'n Wooly
+      - plex://episode/5d9c0f2ae264b7001fc842dc   # Pokémon S03E24 Wired for Battle!
+      - plex://episode/5d9c0f2ae264b7001fc842d0   # Pokémon S03E25 Good 'Quil Hunting
+      - plex://episode/5d9c0f2ae98e47001eb587a6   # Pokémon S03E26 A Shadow of a Drought
+      - plex://episode/5d9c0f2a08fddd001f2ee17a   # Pokémon S03E27 Going Apricorn!
+      - plex://episode/5d9c0f2a08fddd001f2ee183   # Pokémon S03E28 Gettin' the Bugs Out
+      - plex://episode/5d9c0f2a08fddd001f2ee18c   # Pokémon S03E29 A Farfetch'd Tale
+      - plex://episode/5d9c0f2a08fddd001f2ee180   # Pokémon S03E30 Tricks of the Trade
+      - plex://episode/5d9c0f2a08fddd001f2ee186   # Pokémon S03E31 The Fire-ing Squad!
+      - plex://episode/5d9c0f2a08fddd001f2ee17d   # Pokémon S03E32 No Big Woop!
+      - plex://episode/5d9c0f2a08fddd001f2ee189   # Pokémon S03E33 Tunnel Vision
+      - plex://episode/5d9c0f2a08fddd001f2ee192   # Pokémon S03E34 Hour of the Houndour
+      - plex://episode/5d9c0f2a08fddd001f2ee18f   # Pokémon S03E35 The Totodile Duel
+      - plex://episode/5d9c0f2a08fddd001f2ee177   # Pokémon S03E36 Hot Matches!
+      - plex://episode/5d9c0f2ae98e47001eb587b2   # Pokémon S03E37 Love, Totodile Style
+      - plex://episode/5d9c0f2ae98e47001eb587a9   # Pokémon S03E38 Fowl Play!
+      - plex://episode/5d9c0f2ae98e47001eb587bb   # Pokémon S03E39 Forest Grumps
+      - plex://movie/5d7768692e80df001ebe3437   # Pikachu & Pichu
+      - plex://movie/5d9f34fc9dd5f4001e842ff0   # Pokémon 3: The Movie
+      - plex://episode/5d9c0f2ae98e47001eb587af   # Pokémon S03E40 The Psychic Sidekicks!
+      - plex://episode/5d9c0f2ae98e47001eb587b8   # Pokémon S03E41 The Fortune Hunters
+      - plex://episode/5d9c0f2ae98e47001eb587be   # Pokémon S04E01 A Goldenrod Opportunity
+      - plex://episode/5d9c0f2ae98e47001eb587ac   # Pokémon S04E02 A Dairy Tale Ending
+      - plex://episode/5d9c0f2ae98e47001eb587c1   # Pokémon S04E03 Air Time!
+      - plex://episode/5d9c0f2ae98e47001eb587b5   # Pokémon S04E04 The Bug Stops Here
+      - plex://episode/5d9c0f2a1cae62001f766477   # Pokémon S04E05 Type Casting
+      - plex://episode/5d9c0f2a7d06d9001ffec351   # Pokémon S04E06 Fossil Fools
+      - plex://episode/5d9c0f2a02391c001f5ce7c9   # Pokémon S04E07 Carrying On!
+      - plex://episode/5d9c0f2affd9ef001e9d857a   # Pokémon S04E08 Hassle in the Castle
+      - plex://episode/5d9c0f2a02391c001f5ce7ba   # Pokémon S04E09 Two Hits and a Miss
+      - plex://episode/5d9c0f2a02391c001f5ce7ae   # Pokémon S04E10 A Hot Water Battle
+      - plex://episode/5d9c0f2a02391c001f5ce7c6   # Pokémon S04E11 Hook, Line, and Stinker
+      - plex://episode/5d9c0f2a02391c001f5ce7c0   # Pokémon S04E12 Beauty and the Breeder
+      - plex://episode/5d9c0f2a02391c001f5ce7b4   # Pokémon S04E13 A Better Pill to Swallow
+      - plex://episode/5d9c0f2a02391c001f5ce7b1   # Pokémon S04E14 Power Play!
+      - plex://episode/5d9c0f2a02391c001f5ce7bd   # Pokémon S04E15 Mountain Time
+      - plex://episode/5d9c0f2a02391c001f5ce7c3   # Pokémon S04E16 Wobbu-Palooza!
+      - plex://episode/5d9c0f2a02391c001f5ce7b7   # Pokémon S04E17 Imitation Confrontation
+      - plex://episode/5d9c0f2affd9ef001e9d858f   # Pokémon S04E18 The Trouble with Snubbull
+      - plex://episode/5d9c0f2affd9ef001e9d8580   # Pokémon S04E19 Ariados, Amigos
+      - plex://episode/5d9c0f2affd9ef001e9d8595   # Pokémon S04E20 Wings 'N' Things
+      - plex://episode/5d9c0f2affd9ef001e9d8586   # Pokémon S04E21 The Grass Route
+      - plex://episode/5d9c0f2ae9d5a1001f4f33b0   # Pokémon S00E12 Pichu & Pikachu's Winter Vacation 2001
+      - plex://movie/5d776869374a5b001fec4ce1   # Pokémon: Mewtwo Returns
+      - plex://episode/5d9c0f2affd9ef001e9d8589   # Pokémon S04E22 The Apple Corp!
+      - plex://episode/5d9c0f2affd9ef001e9d858c   # Pokémon S04E23 Houndoom's Special Delivery
+      - plex://episode/5d9c0f2affd9ef001e9d8583   # Pokémon S04E24 A Ghost of a Chance
+      - plex://episode/5d9c0f2affd9ef001e9d857d   # Pokémon S04E25 From Ghost to Ghost
+      - plex://episode/5d9c0f2affd9ef001e9d8592   # Pokémon S04E26 Trouble's Brewing
+      - plex://episode/5d9c0f2a46115600200c3f10   # Pokémon S04E27 All That Glitters!
+      - plex://episode/5d9c0f2a46115600200c3f1c   # Pokémon S04E28 The Light Fantastic
+      - plex://episode/5d9c0f2a46115600200c3f16   # Pokémon S04E29 UnBEARable
+      - plex://episode/5d9c0f2a46115600200c3f0a   # Pokémon S04E30 Moving Pictures
+      - plex://episode/5d9c0f2a46115600200c3f0d   # Pokémon S04E31 Spring Fever
+      - plex://episode/5d9c0f2a46115600200c3f22   # Pokémon S04E32 Freeze Frame
+      - plex://episode/5d9c0f2a46115600200c3f13   # Pokémon S04E33 The Stolen Stones!
+      - plex://episode/5d9c0f2a46115600200c3f19   # Pokémon S04E34 The Dunsparce Deception
+      - plex://episode/5d9c0f2a46115600200c3f1f   # Pokémon S04E35 The Wayward Wobbuffet
+      - plex://episode/5d9c0f2a4eefaa001f61d9c7   # Pokémon S04E36 Sick Daze
+      - plex://episode/5d9c0f2bba2e21001f1a7ce8   # Pokémon S04E37 Ring Masters
+      - plex://episode/5d9c0f2a4eefaa001f61d9ac   # Pokémon S04E38 The Poké Spokesman
+      - plex://episode/5d9c0f2a4eefaa001f61d9b5   # Pokémon S04E39 Control Freak!
+      - plex://episode/5d9c0f2a4eefaa001f61d9b8   # Pokémon S04E40 The Art of Pokémon
+      - plex://episode/5d9c0f2a4eefaa001f61d9be   # Pokémon S04E41 The Heartbreak of Brock
+      - plex://episode/5d9c0f2a4eefaa001f61d9c4   # Pokémon S04E42 Current Events
+      - plex://episode/5d9c0f2a4eefaa001f61d9bb   # Pokémon S04E43 Turning Over a New Bayleef
+      - plex://episode/5d9c0f2a4eefaa001f61d9af   # Pokémon S04E44 Doin' What Comes Natu-rally
+      - plex://episode/5d9c0f2a4eefaa001f61d9c1   # Pokémon S04E45 The Big Balloon Blow-Up
+      - plex://episode/5d9c0f2a4eefaa001f61d9b2   # Pokémon S04E46 The Screen Actor's Guilt
+      - plex://episode/5d9c0f2a2df347001e3f570f   # Pokémon S04E47 Right On, Rhydon!
+      - plex://episode/5d9c0f2a2df347001e3f5712   # Pokémon S04E48 The Kecleon Caper
+      - plex://movie/5d776b2451dd69001fe2cad2   # Pikachu's PikaBoo
+      - plex://movie/5d77683861141d001fb15fba   # Pokémon 4Ever
+      - plex://episode/5d9c0f2a2df347001e3f571b   # Pokémon S04E49 The Joy of Water Pokémon
+      - plex://episode/5d9c0f2a2df347001e3f5727   # Pokémon S04E50 Got Miltank?
+      - plex://episode/5d9c0f2a2df347001e3f5721   # Pokémon S04E51 Fight for the Light!
+      - plex://episode/5d9c0f2a2df347001e3f571e   # Pokémon S04E52 Machoke, Machoke Man!
+      - plex://episode/5d9c0f2a2df347001e3f5718   # Pokémon S05E01 Around the Whirlpool
+      - plex://episode/5d9c0f2a2df347001e3f5715   # Pokémon S05E02 Fly Me to the Moon
+      - plex://episode/5d9c0f2a2df347001e3f572a   # Pokémon S05E03 Takin' It on the Chinchou
+      - plex://episode/5d9c0f2a2df347001e3f5724   # Pokémon S05E04 A Corsola Caper!
+      - plex://episode/5d9c0f2a2192ba001f358d85   # Pokémon S05E05 Mantine Overboard!
+      - plex://episode/5d9c0f2a1cae62001f76647d   # Pokémon S05E06 Octillery the Outcast
+      - plex://episode/5d9c0f2a1cae62001f76648f   # Pokémon S05E07 Dueling Heroes
+      - plex://episode/5d9c0f2a1cae62001f76647a   # Pokémon S05E08 The Perfect Match!
+      - plex://episode/5d9c0f2a1cae62001f766486   # Pokémon S05E09 Plant It Now... Diglett Later
+      - plex://episode/5d9c0f2a1cae62001f766483   # Pokémon S05E10 Hi Ho Silver... Away!
+      - plex://episode/5d9c0f2a1cae62001f76648c   # Pokémon S05E11 The Mystery Is History
+      - plex://episode/5d9c0f2a1cae62001f766489   # Pokémon S05E12 A Parent Trapped!
+      - plex://episode/5d9c0f2a1cae62001f766480   # Pokémon S05E13 A Promise Is a Promise
+      - plex://episode/5d9c0f2a1cae62001f766492   # Pokémon S05E14 Throwing in the Noctowl
+      - plex://episode/5d9c0f2a2192ba001f358d9d   # Pokémon S05E15 Nerves of Steelix!
+      - plex://episode/5d9c0f2a2192ba001f358d88   # Pokémon S05E16 Bulbasaur... the Ambassador!
+      - plex://episode/5d9c0f2a2192ba001f358d91   # Pokémon S05E17 Espeon, Not Included
+      - plex://episode/5d9c0f2a2192ba001f358d8b   # Pokémon S05E18 For Ho-Oh the Bells Toll!
+      - plex://episode/5d9c0f2a2192ba001f358d94   # Pokémon S05E19 Extreme Pokémon!
+      - plex://episode/5d9c0f2a2192ba001f358d8e   # Pokémon S05E20 An EGG-sighting Adventure!
+      - plex://episode/5d9c0f2a2192ba001f358d9a   # Pokémon S05E21 Hatching a Plan
+      - plex://episode/5d9c0f2ae98e47001eb5878e   # Pokémon S00E14 The Legend of Thunder!
+      - plex://episode/5d9c0f2a2192ba001f358d82   # Pokémon S05E22 Dues and Don'ts
+      - plex://episode/5d9c0f2a2192ba001f358d97   # Pokémon S05E23 Just Waiting On a Friend
+      - plex://episode/5d9c0f2a705e7a001e73307d   # Pokémon S05E24 A Tyrogue Full of Trouble
+      - plex://episode/5d9c0f2a7d06d9001ffec366   # Pokémon S05E25 Xatu the Future
+      - plex://episode/5d9c0f2a7d06d9001ffec363   # Pokémon S05E26 Talkin' 'Bout an Evolution (1)
+      - plex://episode/5d9c0f2a7d06d9001ffec360   # Pokémon S05E27 Rage of Innocence (2)
+      - plex://episode/5d9c0f2a7d06d9001ffec357   # Pokémon S05E28 As Cold as Pryce
+      - plex://episode/5d9c0f2a7d06d9001ffec34e   # Pokémon S05E29 Nice Pryce, Baby!
+      - plex://episode/5d9c0f2a7d06d9001ffec35a   # Pokémon S05E30 Whichever Way the Wind Blows
+      - plex://episode/5d9c0f2b7d06d9001ffec369   # Pokémon S05E31 Some Like It Hot
+      - plex://episode/5d9c0f2a7d06d9001ffec354   # Pokémon S05E32 Hocus Pokémon
+      - plex://episode/5d9c0f2a7d06d9001ffec35d   # Pokémon S05E33 As Clear as Crystal
+      - plex://episode/5d9c0f2a705e7a001e733080   # Pokémon S05E34 Same Old Song and Dance
+      - plex://episode/5d9c0f2a705e7a001e733095   # Pokémon S05E35 Enlighten Up!
+      - plex://episode/5d9c0f2a705e7a001e733083   # Pokémon S05E36 Will the Real Oak Please Stand Up?
+      - plex://episode/5d9c0f2a705e7a001e73308c   # Pokémon S05E37 Wish Upon a Star Shape
+      - plex://episode/5d9c0f2a705e7a001e733092   # Pokémon S05E38 Outrageous Fortunes
+      - plex://episode/5d9c0f2a705e7a001e733086   # Pokémon S05E39 One Trick Phony!
+      - plex://episode/5d9c0f2a705e7a001e73307a   # Pokémon S05E40 I Politoed Ya So!
+      - plex://episode/5d9c0f2a705e7a001e733089   # Pokémon S05E41 The Ice Cave!
+      - plex://episode/5d9c0f2a705e7a001e73308f   # Pokémon S05E42 Beauty Is Skin Deep
+      - plex://episode/5d9c0f2a3c3f87001f3971a4   # Pokémon S05E43 Fangs for Nothin'
+      - plex://episode/5d9c0f2a7b5c2e001e69f439   # Pokémon S05E44 Great Bowls of Fire!
+      - plex://episode/5d9c0f2a3c3f87001f3971a7   # Pokémon S05E45 Better Eight Than Never
+      - plex://episode/5d9c0f2aba6eb9001fbeac23   # Pokémon S05E46 Why? Wynaut!
+      - plex://episode/5d9c0f2a3c3f87001f3971bf   # Pokémon S05E47 Just Add Water
+      - plex://movie/5d7770097a53e9001e79aa23   # Camp Pikachu
+      - plex://movie/5d7768636f4521001eaa4e55   # Pokémon Heroes
+      - plex://episode/5d9c0f2a3c3f87001f3971b6   # Pokémon S05E48 Lapras of Luxury
+      - plex://episode/5d9c0f2a3c3f87001f3971b9   # Pokémon S05E49 Hatch Me If You Can
+      - plex://episode/5d9c0f2a3c3f87001f3971b0   # Pokémon S05E50 Entei at Your Own Risk
+      - plex://episode/5d9c0f2a3c3f87001f3971bc   # Pokémon S05E51 A Crowning Achievement
+      - plex://episode/5d9c0f2a3c3f87001f3971aa   # Pokémon S05E52 Here's Lookin' at You, Elekid
+      - plex://episode/5d9c0f2a3c3f87001f3971b3   # Pokémon S05E53 You're a Star, Larvitar!
+      - plex://episode/5d9c0f2a3c3f87001f3971ad   # Pokémon S05E54 Address Unown!
+      - plex://episode/5d9c0f2aba6eb9001fbeac20   # Pokémon S05E55 Mother of All Battles
+      - plex://episode/5d9c0f2aba6eb9001fbeac29   # Pokémon S05E56 Pop Goes the Sneasel
+      - plex://episode/5d9c0f2aba6eb9001fbeac38   # Pokémon S05E57 A Claim to Flame!
+      - plex://episode/5d9c0f2aba6eb9001fbeac2f   # Pokémon S05E58 Love, Pokémon Style
+      - plex://episode/5d9c0f2aba6eb9001fbeac1d   # Pokémon S05E59 Tie One On!
+      - plex://episode/5d9c0f2aba6eb9001fbeac35   # Pokémon S05E60 The Ties That Bind
+      - plex://episode/5d9c0f2aba6eb9001fbeac26   # Pokémon S05E61 Can't Beat the Heat!
+      - plex://episode/5d9c0f2aba6eb9001fbeac32   # Pokémon S05E62 Playing with Fire!
+      - plex://episode/5d9c0f2aba6eb9001fbeac2c   # Pokémon S05E63 Johto Photo Finish
+      - plex://episode/5d9c0f2a7b5c2e001e69f448   # Pokémon S05E64 Gotta Catch Ya Later!
+      - plex://episode/5d9c0f2a7b5c2e001e69f44b   # Pokémon S05E65 Hoenn Alone!
+      - plex://episode/5d9c0f2a7b5c2e001e69f43c   # Pokémon S06E01 Get the Show on the Road!
+      - plex://episode/5d9c0f2a7b5c2e001e69f451   # Pokémon S06E02 A Ruin with a View
+      - plex://episode/61b157db99f01226115a7c91   # Chronicles S01E01 A Family that Battles Together Stays Together!
+      - plex://episode/5d9c0f2a7b5c2e001e69f445   # Pokémon S06E03 There's No Place Like Hoenn
+      - plex://episode/61b157da99f01226115a7c89   # Chronicles S01E02 Cerulean Blues
+      - plex://episode/5d9c0f2a7b5c2e001e69f43f   # Pokémon S06E04 You Never Can Taillow!
+      - plex://episode/61b157da99f01226115a7c85   # Chronicles S01E03 We’re No Angels!
+      - plex://episode/5d9c0f2a7b5c2e001e69f44e   # Pokémon S06E05 In the Knicker of Time!
+      - plex://episode/5d9c0f2a7b5c2e001e69f442   # Pokémon S06E06 A Poached Ego!
+      - plex://episode/5d9c0f2a7b5c2e001e69f454   # Pokémon S06E07 Tree's a Crowd
+      - plex://episode/61b157da99f01226115a7c82   # Chronicles S01E04 Showdown at the Oak Corral
+      - plex://episode/5d9c0f2ae264b7001fc842f7   # Pokémon S06E08 A Tail with a Twist
+      - plex://episode/5d9c0f2bba2e21001f1a7cee   # Pokémon S06E09 Taming of the Shroomish
+      - plex://episode/5d9c0f2bba2e21001f1a7d00   # Pokémon S06E10 You Said a Mouthful!
+      - plex://episode/5d9c0f2bba2e21001f1a7cfa   # Pokémon S06E11 A Bite to Remember
+      - plex://episode/5d9c0f2bba2e21001f1a7cf1   # Pokémon S06E12 The Lotad Lowdown
+      - plex://episode/5d9c0f2bba2e21001f1a7ceb   # Pokémon S06E13 All Things Bright and Beautifly!
+      - plex://episode/61b157da99f01226115a7c7d   # Chronicles S01E05 The Blue Badge of Courage
+      - plex://episode/5d9c0f2bba2e21001f1a7cf7   # Pokémon S06E14 All in a Day's Wurmple
+      - plex://episode/61b157d899f01226115a7c4d   # Chronicles S01E06 Of Meowth and Pokémon
+      - plex://episode/5d9c0f2bba2e21001f1a7cfd   # Pokémon S06E15 Gonna Rule the School!
+      - plex://episode/5d9c0f2bba2e21001f1a7d03   # Pokémon S06E16 The Winner by a Nosepass!
+      - plex://episode/5d9c0f2bba2e21001f1a7cf4   # Pokémon S06E17 Stairway to Devon
+      - plex://episode/5d9c0f2ae264b7001fc84300   # Pokémon S06E18 On a Wingull and a Prayer!
+      - plex://episode/5d9c0f2ae264b7001fc842fa   # Pokémon S06E19 Sharpedo Attack!
+      - plex://episode/61b157da99f01226115a7c78   # Chronicles S01E07 Oaknapped!
+      - plex://episode/5d9c0f2ae264b7001fc842eb   # Pokémon S06E20 Brave the Wave
+      - plex://episode/5d9c0f2ae264b7001fc84303   # Pokémon S06E21 Which Wurmple's Which?
+      - plex://episode/5d9c0f2ae264b7001fc842f1   # Pokémon S06E22 A Hole Lotta Trouble
+      - plex://episode/5d9c0f2ae264b7001fc842f4   # Pokémon S06E23 Gone Corphishin'
+      - plex://episode/5d9c0f2ae264b7001fc842fd   # Pokémon S06E24 A Corphish Out of Water
+      - plex://episode/5d9c0f2ae264b7001fc842ee   # Pokémon S06E25 A Mudkip Mission
+      - plex://episode/5d9c0f2ae264b7001fc84306   # Pokémon S06E26 Turning Over a Nuzleaf
+      - plex://episode/5d9c0f2ae98e47001eb587c4   # Pokémon S06E27 A Three Team Scheme!
+      - plex://episode/5d9c0f2ae98e47001eb587dc   # Pokémon S06E28 Seeing Is Believing!
+      - plex://episode/5d9c0f2ae98e47001eb587d9   # Pokémon S06E29 Ready, Willing, and Sableye
+      - plex://episode/61b157d899f01226115a7c48   # Chronicles S01E08 Big Meowth, Little Dreams
+      - plex://episode/5d9c0f2ae98e47001eb587df   # Pokémon S06E30 A Meditite Fight!
+      - plex://episode/5d9c0f2ae98e47001eb587d6   # Pokémon S06E31 Just One of the Geysers
+      - plex://episode/5d9c0f2ae98e47001eb587d3   # Pokémon S06E32 Abandon Ship!
+      - plex://episode/5d9c0f2ae98e47001eb587ca   # Pokémon S06E33 Now That's Flower Power!
+      - plex://episode/5d9c0f2ae98e47001eb587d0   # Pokémon S06E34 Having a Wailord of a Time
+      - plex://episode/5d9c0f2ae98e47001eb587cd   # Pokémon S06E35 Win, Lose or Drew!
+      - plex://episode/5d9c0f2ae98e47001eb587c7   # Pokémon S06E36 The Spheal of Approval
+      - plex://episode/5d9c0f2a08fddd001f2ee195   # Pokémon S06E37 Jump for Joy!
+      - plex://episode/5d9c0f2a08fddd001f2ee19e   # Pokémon S06E38 A Different Kind of Misty!
+      - plex://episode/5d9c0f2a08fddd001f2ee19b   # Pokémon S06E39 A Poké-BLOCK Party
+      - plex://episode/5d9c0f2a08fddd001f2ee1a1   # Pokémon S06E40 Watt's with Wattson
+      - plex://episode/61b157d999f01226115a7c6b   # Chronicles S01E09 A Date with Delcatty
+      - plex://episode/5d9c0f2a08fddd001f2ee1ad   # Pokémon S07E01 What You Seed Is What You Get
+      - plex://episode/5d9c0f2a08fddd001f2ee1a4   # Pokémon S07E02 Love at First Flight
+      - plex://episode/5d9c0f2a08fddd001f2ee1b0   # Pokémon S07E03 Let Bagons Be Bagons
+      - plex://episode/61b157d999f01226115a7c67   # Chronicles S01E10 Training Daze
+      - plex://episode/5d9c0f2a08fddd001f2ee1aa   # Pokémon S07E04 The Princess and the Togepi (1)
+      - plex://episode/5d9c0f2a08fddd001f2ee1a7   # Pokémon S07E05 A Togepi Mirage! (2)
+      - plex://episode/61b157d999f01226115a7c72   # Chronicles S01E11 Celebi and Joy!
+      - plex://episode/5d9c0f2a08fddd001f2ee198   # Pokémon S07E06 Candid Camerupt!
+      - plex://movie/5d776bc4594b2b001e6e2e28   # Pokémon: Gotta Dance!
+      - plex://movie/5d776867fb0d55001f50f911   # Pokémon: Jirachi Wish Maker
+      - plex://episode/61b157d999f01226115a7c63   # Chronicles S01E12 Journey to the Starting Line!
+      - plex://episode/5d9c0f2a02391c001f5ce7cc   # Pokémon S07E07 I Feel Skitty!
+      - plex://episode/5d9c0f2affd9ef001e9d859b   # Pokémon S07E08 ZigZag Zangoose!
+      - plex://episode/5d9c0f2bec357c001f9c4448   # Pokémon S07E09 Maxxed Out!
+      - plex://episode/5d9c0f2affd9ef001e9d859e   # Pokémon S07E10 Pros and Con Artists (1)
+      - plex://episode/5d9c0f2affd9ef001e9d85b0   # Pokémon S07E11 Come What May! (2)
+      - plex://episode/5d9c0f2affd9ef001e9d85aa   # Pokémon S07E12 Cheer Pressure
+      - plex://episode/5d9c0f2affd9ef001e9d85a7   # Pokémon S07E13 Game Winning Assist
+      - plex://episode/5d9c0f2affd9ef001e9d85a4   # Pokémon S07E14 Fight for the Meteorite
+      - plex://episode/5d9c0f2affd9ef001e9d8598   # Pokémon S07E15 Poetry Commotion!
+      - plex://episode/5d9c0f2affd9ef001e9d85b3   # Pokémon S07E16 Going, Going, Yawn
+      - plex://episode/5d9c0f2affd9ef001e9d85ad   # Pokémon S07E17 Going for a Spinda
+      - plex://episode/5d9c0f2affd9ef001e9d85a1   # Pokémon S07E18 All Torkoal, No Play
+      - plex://episode/5d9c0f2a02391c001f5ce7de   # Pokémon S07E19 Manectric Charge
+      - plex://episode/5d9c0f2a02391c001f5ce7e7   # Pokémon S07E20 Delcatty Got Your Tongue
+      - plex://episode/5d9c0f2a02391c001f5ce7d5   # Pokémon S07E21 Disaster of Disguise
+      - plex://episode/5d9c0f2a02391c001f5ce7db   # Pokémon S07E22 Disguise Da Limit
+      - plex://episode/5d9c0f2a02391c001f5ce7d2   # Pokémon S07E23 Take the Lombre Home
+      - plex://episode/5d9c0f2a02391c001f5ce7d8   # Pokémon S07E24 True Blue Swablu
+      - plex://episode/5d9c0f2a02391c001f5ce7e1   # Pokémon S07E25 Gulpin It Down!
+      - plex://episode/5d9c0f2a02391c001f5ce7e4   # Pokémon S07E26 Exploud and Clear
+      - plex://episode/5d9c0f2a02391c001f5ce7cf   # Pokémon S07E27 Go Go Ludicolo!
+      - plex://episode/61b157d999f01226115a7c5e   # Chronicles S01E13 Putting the Air Back in Aerodactyl!
+      - plex://episode/5d9c0f2a2192ba001f358da0   # Pokémon S07E28 A Double Dilemma
+      - plex://episode/5d9c0f2a2192ba001f358daf   # Pokémon S07E29 Love, Petalburg Style!
+      - plex://episode/5d9c0f2a2192ba001f358da3   # Pokémon S07E30 Balance of Power
+      - plex://episode/5d9c0f2a2192ba001f358db5   # Pokémon S07E31 A Six Pack Attack!
+      - plex://episode/5d9c0f2a2192ba001f358db2   # Pokémon S07E32 The Bicker the Better
+      - plex://episode/5d9c0f2a2192ba001f358dac   # Pokémon S07E33 Grass Hysteria!
+      - plex://episode/5d9c0f2a2192ba001f358dbb   # Pokémon S07E34 Hokey Pokéballs
+      - plex://episode/5d9c0f2a2192ba001f358da6   # Pokémon S07E35 Whiscash and Ash
+      - plex://episode/5d9c0f2a2192ba001f358da9   # Pokémon S07E36 Me, Myself and Time
+      - plex://episode/5d9c0f2a2192ba001f358db8   # Pokémon S07E37 A Fan with a Plan
+      - plex://episode/5d9c0f2a2df347001e3f572d   # Pokémon S07E38 Cruisin' for a Losin?
+      - plex://episode/5d9c0f2a4eefaa001f61d9ca   # Pokémon S07E39 Pearls Are a Spoink's Best Friend
+      - plex://episode/5d9c0f2a4eefaa001f61d9e2   # Pokémon S07E40 That's Just Swellow
+      - plex://episode/5d9c0f2a4eefaa001f61d9e5   # Pokémon S07E41 Take This House and Shuppet
+      - plex://episode/5d9c0f2a4eefaa001f61d9d9   # Pokémon S07E42 A Shroomish Skirmish
+      - plex://episode/5d9c0f2a4eefaa001f61d9d3   # Pokémon S07E43 Unfair-Weather Friends
+      - plex://episode/5d9c0f2a4eefaa001f61d9d6   # Pokémon S07E44 Who's Flying Now?
+      - plex://episode/5d9c0f2a4eefaa001f61d9cd   # Pokémon S07E45 Sky High Gym Battle!
+      - plex://episode/5d9c0f2a4eefaa001f61d9d0   # Pokémon S07E46 Lights, Camerupt, Action!
+      - plex://episode/5d9c0f2a4eefaa001f61d9dc   # Pokémon S07E47 Crazy As a Lunatone
+      - plex://movie/5d7768638718ba001e31a91e   # Pokémon: Destiny Deoxys
+      - plex://episode/5d9c0f2a4eefaa001f61d9df   # Pokémon S07E48 The Garden of Eatin'
+      - plex://episode/5d9c0f2a2df347001e3f5733   # Pokémon S07E49 A Scare to Remember
+      - plex://episode/5d9c0f2a2df347001e3f5730   # Pokémon S07E50 Pokéblock, Stock, and Berry (1)
+      - plex://episode/5d9c0f2a2df347001e3f5742   # Pokémon S07E51 Lessons in Lilycove (2)
+      - plex://episode/5d9c0f2a2df347001e3f5739   # Pokémon S07E52 Judgment Day!
+      - plex://episode/5d9c0f2b4eefaa001f61daab   # Pokémon S08E01 Clamperl of Wisdom
+      - plex://episode/61b157d999f01226115a7c5a   # Chronicles S01E14 Luvdisc Is a Many Splendored Thing!
+      - plex://episode/5d9c0f2b2df347001e3f580e   # Pokémon S08E02 The Relicanth Really Can
+      - plex://episode/61b157d899f01226115a7c53   # Chronicles S01E15 Those Darn Electabuzz!
+      - plex://episode/5d9c0f2c705e7a001e73317f   # Pokémon S08E03 The Evolutionary War
+      - plex://episode/61b157d899f01226115a7c4f   # Chronicles S01E16 The Search for the Legend
+      - plex://episode/5d9c0f2bffd9ef001e9d8674   # Pokémon S08E04 Training Wrecks
+      - plex://episode/5d9c0f2b2df347001e3f5808   # Pokémon S08E05 Gaining Groudon (1)
+      - plex://episode/5d9c0f2c705e7a001e733182   # Pokémon S08E06 The Scuffle of Legends (2)
+      - plex://episode/5d9c0f2b4eefaa001f61daa8   # Pokémon S08E07 It's Still Rocket Roll to Me
+      - plex://episode/5d9c0f2c2df347001e3f5814   # Pokémon S08E08 Solid As a Solrock
+      - plex://episode/5d9c0f2bffd9ef001e9d867d   # Pokémon S08E09 Vanity Affair
+      - plex://episode/5d9c0f2cba2e21001f1a7d27   # Pokémon S08E10 Where's Armaldo?
+      - plex://episode/5d9c0f2c3c3f87001f39728b   # Pokémon S08E11 A Cacturne for the Worse
+      - plex://episode/5d9c0f2b4eefaa001f61daa2   # Pokémon S08E12 Claydol Big and Tall
+      - plex://episode/5d9c0f2c705e7a001e73317c   # Pokémon S08E13 Once in a Mawile
+      - plex://episode/5d9c0f2c3c3f87001f397282   # Pokémon S08E14 Beg, Burrow and Steal
+      - plex://episode/5d9c0f2b4eefaa001f61daa5   # Pokémon S08E15 Absol-ute Disaster
+      - plex://episode/5d9c0f2b705e7a001e733173   # Pokémon S08E16 Let It Snow, Let It Snow, Let It Snorunt
+      - plex://episode/5d9c0f2bffd9ef001e9d866e   # Pokémon S08E17 Do I Hear a Ralts?
+      - plex://episode/5d9c0f2bffd9ef001e9d8671   # Pokémon S08E18 The Great Eight Fate! (1)
+      - plex://episode/5d9c0f2b3c3f87001f397279   # Pokémon S08E19 Eight Ain't Enough (2)
+      - plex://episode/5d9c0f2b2df347001e3f57ff   # Pokémon S08E20 Showdown at Linoone!
+      - plex://episode/5d9c0f2c3c3f87001f397291   # Pokémon S08E21 Who, What, When, Where, Wynaut?
+      - plex://episode/5d9c0f2c3c3f87001f39727f   # Pokémon S08E22 Date Expectations
+      - plex://episode/5d9c0f2c705e7a001e733185   # Pokémon S08E23 Mean with Envy (1)
+      - plex://episode/5d9c0f2b4eefaa001f61da9f   # Pokémon S08E24 Pacifidlog Jam (2)
+      - plex://episode/5d9c0f2b3c3f87001f397276   # Pokémon S08E25 Berry, Berry Interesting
+      - plex://episode/5d9c0f2c3c3f87001f397288   # Pokémon S08E26 Less Is Morrison
+      - plex://episode/5d9c0f2bffd9ef001e9d866b   # Pokémon S08E27 The Ribbon Cup Caper!
+      - plex://episode/5d9c0f2c7b5c2e001e69f523   # Pokémon S08E29 Hi Ho Silver Wind! (1)
+      - plex://episode/5d9c0f2b705e7a001e733176   # Pokémon S08E30 Deceit and Assist (2)
+      - plex://episode/5d9c0f2c2df347001e3f5811   # Pokémon S08E31 Rhapsody in Drew (3)
+      - plex://episode/5d9c0f2c4eefaa001f61dab4   # Pokémon S08E32 Island Time
+      - plex://episode/5d9c0f2c2df347001e3f581a   # Pokémon S08E33 Like a Meowth to a Flame
+      - plex://episode/5d9c0f2c2df347001e3f5817   # Pokémon S08E34 Saved by the Beldum
+      - plex://episode/5d9c0f2bffd9ef001e9d8677   # Pokémon S08E35 From Brags to Riches
+      - plex://episode/5d9c0f2b705e7a001e73316a   # Pokémon S08E36 Shocks and Bonds (1)
+      - plex://episode/5d9c0f2cffd9ef001e9d8683   # Pokémon S08E37 A Judgment Brawl (2)
+      - plex://episode/5d9c0f2b2df347001e3f5802   # Pokémon S08E38 Choose It or Lose It! (3)
+      - plex://episode/5d9c0f2c7b5c2e001e69f520   # Pokémon S08E39 At the End of the Fray (4)
+      - plex://episode/5d9c0f2b4eefaa001f61daae   # Pokémon S08E40 The Scheme Team
+      - plex://episode/5d9c0f2b7b5c2e001e69f50b   # Pokémon S08E41 The Right Place and the Right Mime
+      - plex://episode/5d9c0f2c7b5c2e001e69f514   # Pokémon S08E42 A Real Cleffa-Hanger
+      - plex://movie/5d9f356eadeb7a0021ce1cf8   # Pokémon: Lucario and the Mystery of Mew
+      - plex://episode/5d9c0f2b2df347001e3f580b   # Pokémon S08E43 Numero Uno Articuno
+      - plex://episode/5d9c0f2cffd9ef001e9d8680   # Pokémon S08E44 The Symbol Life
+      - plex://episode/5d9c0f2c3c3f87001f39728e   # Pokémon S08E45 Hooked on Onix
+      - plex://episode/5d9c0f2b4eefaa001f61da9c   # Pokémon S08E46 Rough, Tough Jigglypuff
+      - plex://episode/5d9c0f2bffd9ef001e9d867a   # Pokémon S08E47 On Cloud Arcanine
+      - plex://episode/5d9c0f2b705e7a001e73316d   # Pokémon S08E48 Sitting Psyduck
+      - plex://episode/5d9c0f2b2df347001e3f5805   # Pokémon S08E49 Hail to the Chef!
+      - plex://episode/5d9c0f2c3c3f87001f39727c   # Pokémon S08E50 Caterpie's Big Dilemma
+      - plex://episode/5d9c0f2c3c3f87001f397285   # Pokémon S08E51 The Saffron Con
+      - plex://episode/5d9c0f2c7b5c2e001e69f526   # Pokémon S08E52 A Hurdle for Squirtle
+      - plex://episode/5d9c0f2c705e7a001e733179   # Pokémon S08E53 Pasta La Vista!
+      - plex://episode/5d9c0f2b3c3f87001f3971d7   # Pokémon S09E01 Fear Factor Phony
+      - plex://episode/5d9c0f2b705e7a001e733143   # Pokémon S09E02 Sweet Baby James
+      - plex://episode/5d9c0f2ae98e47001eb587e2   # Pokémon S09E03 A Chip Off the Old Brock
+      - plex://episode/5d9c0f2b705e7a001e733131   # Pokémon S09E04 Wheel of Frontier
+      - plex://episode/5d9c0f2b705e7a001e733134   # Pokémon S09E05 May's Egg-Cellent Adventure!
+      - plex://movie/5d7769a396b655001fdd4ea2   # The Mastermind of Mirage Pokémon
+      - plex://episode/5d9c0f2bba6eb9001fbeacdd   # Pokémon S09E06 Weekend Warrior
+      - plex://episode/5d9c0f2bba6eb9001fbeace3   # Pokémon S09E07 On Olden Pond
+      - plex://episode/5d9c0f2b705e7a001e733140   # Pokémon S09E08 Tactics Theatrics!!
+      - plex://episode/5d9c0f2b705e7a001e733137   # Pokémon S09E09 Reversing the Charges
+      - plex://episode/5d9c0f2b2df347001e3f57d2   # Pokémon S09E10 The Green Guardian
+      - plex://episode/5d9c0f2b08fddd001f2ee249   # Pokémon S09E11 From Cradle to Save
+      - plex://episode/5d9c0f2bba6eb9001fbeacda   # Pokémon S09E12 Time Warp Heals All Wounds
+      - plex://episode/5d9c0f2b08fddd001f2ee24c   # Pokémon S09E13 Queen of the Serpentine!
+      - plex://episode/5d9c0f2ae98e47001eb587e8   # Pokémon S09E14 Off the Unbeaten Path
+      - plex://episode/5d9c0f2ae98e47001eb587eb   # Pokémon S09E15 Harley Rides Again
+      - plex://episode/5d9c0f2b4eefaa001f61da69   # Pokémon S09E16 Odd Pokémon Out!
+      - plex://episode/5d9c0f2ae98e47001eb587ee   # Pokémon S09E17 Spontaneous Combusken!
+      - plex://episode/5d9c0f2b2df347001e3f57d8   # Pokémon S09E18 Cutting the Ties that Bind!
+      - plex://episode/5d9c0f2ae98e47001eb587e5   # Pokémon S09E19 Ka Boom with a View!
+      - plex://episode/5d9c0f2b2df347001e3f57cc   # Pokémon S09E20 King and Queen for a Day!
+      - plex://episode/5d9c0f2b705e7a001e733149   # Pokémon S09E21 Curbing the Crimson Tide!
+      - plex://episode/5d9c0f2b02391c001f5ce7ea   # Pokémon S09E22 What I Did for Love!
+      - plex://episode/5d9c0f2b02391c001f5ce7f6   # Pokémon S09E23 Three Jynx and a Baby!
+      - plex://episode/5d9c0f2b02391c001f5ce7f9   # Pokémon S09E24 Talking a Good Game!
+      - plex://episode/5d9c0f2b02391c001f5ce7f3   # Pokémon S09E25 Second Time's the Charm!
+      - plex://episode/5de7e48549415a001d5cd6b5   # Pokémon S09E26 Pokémon Ranger! Deoxys' Crisis!
+      - plex://episode/6201883383c1dbb809953daf   # Pokémon S09E27 All That Glitters Is Not Golden!
+      - plex://episode/5d9c0f2b02391c001f5ce7f0   # Pokémon S09E28 New Plot, Odd Lot!
+      - plex://episode/5d9c0f2b02391c001f5ce7fc   # Pokémon S09E29 Going for Choke!
+      - plex://episode/5d9c0f2b02391c001f5ce7ff   # Pokémon S09E30 The Ole' Berate and Switch!
+      - plex://episode/5d9c0f2b08fddd001f2ee1b6   # Pokémon S09E31 Grating Spaces!
+      - plex://episode/5d9c0f2b08fddd001f2ee1bc   # Pokémon S09E32 Battling the Enemy Within!
+      - plex://episode/5d9c0f2b08fddd001f2ee1b3   # Pokémon S09E33 Slaking Kong!
+      - plex://episode/5d9c0f2b08fddd001f2ee1cb   # Pokémon S09E34 May, We Harley Drew'd Ya!
+      - plex://episode/5d9c0f2b08fddd001f2ee1b9   # Pokémon S09E35 Thinning the Hoard!
+      - plex://episode/5d9c0f2b08fddd001f2ee1ce   # Pokémon S09E36 Channeling the Battle Zone!
+      - plex://episode/5d9c0f2b08fddd001f2ee1c2   # Pokémon S09E37 Aipom and Circumstance!
+      - plex://movie/5d9f3525dfd12800208a03f6   # Pokémon Ranger and the Temple of the Sea
+      - plex://episode/5d9c0f2b08fddd001f2ee1c5   # Pokémon S09E38 Strategy Tomorrow - Comedy Tonight!
+      - plex://episode/5d9c0f2b08fddd001f2ee1bf   # Pokémon S09E39 Duels of the Jungle!
+      - plex://movie/5d77700896b655001fe8dccb   # Pikachu's Island Adventure
+      - plex://episode/5d9c0f2b08fddd001f2ee1c8   # Pokémon S09E40 Overjoyed!
+      - plex://episode/5d9c0f2b08fddd001f2ee264   # Pokémon S09E41 The Unbeatable Lightness of Seeing!
+      - plex://episode/5d9c0f2b0aaccd001f908318   # Pokémon S09E42 Pinch Healing!
+      - plex://episode/5d9c0f2b0aaccd001f908327   # Pokémon S09E43 Gathering the Gang of Four!
+      - plex://episode/5d9c0f2b08fddd001f2ee255   # Pokémon S09E44 Pace - The Final Frontier!
+      - plex://episode/5d9c0f2b0aaccd001f908315   # Pokémon S09E45 Once More with Reeling! (1)
+      - plex://episode/5d9c0f2b0aaccd001f90831e   # Pokémon S09E46 Home Is Where the Start Is! (2)
+      - plex://episode/5d9c0f2b0aaccd001f908324   # Pokémon S10E01 Following a Maiden's Voyage!
+      - plex://episode/5d9c0f2b0aaccd001f908321   # Pokémon S10E02 Two Degrees of Separation!
+      - plex://episode/5d9c0f2b0aaccd001f90832a   # Pokémon S10E03 When Pokémon Worlds Collide!
+      - plex://episode/5d9c0f2b2192ba001f358dbe   # Pokémon S10E04 Dawn of a New Era!
+      - plex://episode/5d9c0f2b2192ba001f358dd0   # Pokémon S10E05 Gettin' Twiggy with It!
+      - plex://episode/5d9c0f2b2192ba001f358dcd   # Pokémon S10E06 Different Strokes for Different Blokes!
+      - plex://episode/5d9c0f2bffd9ef001e9d85b6   # Pokémon S10E07 Like It or Lup It!
+      - plex://episode/5d9c0f2b2192ba001f358dca   # Pokémon S10E08 Gymbaliar!
+      - plex://episode/5d9c0f2b2192ba001f358dd3   # Pokémon S10E09 Setting the World on Its Buneary!
+      - plex://episode/5d9c0f2b2192ba001f358dc1   # Pokémon S10E10 Not on MY Watch Ya Don't!
+      - plex://episode/5d9c0f2b2192ba001f358dd6   # Pokémon S10E11 Mounting a Coordinator Assault!
+      - plex://episode/5d9c0f2b2192ba001f358dc4   # Pokémon S10E12 Arrival of a Rival!
+      - plex://episode/5d9c0f2b2192ba001f358dd9   # Pokémon S10E13 A Staravia Is Born!
+      - plex://episode/5d9c0f2bffd9ef001e9d85c5   # Pokémon S10E14 Leave It to Brocko!
+      - plex://episode/5d9c0f2bffd9ef001e9d85c8   # Pokémon S10E15 Shapes of Things to Come!
+      - plex://episode/5d9c0f2bffd9ef001e9d85ce   # Pokémon S10E16 A Gruff Act to Follow!
+      - plex://episode/5d9c0f2bffd9ef001e9d85cb   # Pokémon S10E17 Wild in the Streets!
+      - plex://episode/5d9c0f2bffd9ef001e9d85d1   # Pokémon S10E18 O'er the Rampardos We Watched!
+      - plex://episode/5d9c0f2bffd9ef001e9d85bc   # Pokémon S10E19 Twice Smitten, Once Shy!
+      - plex://episode/5d9c0f2bffd9ef001e9d85bf   # Pokémon S10E20 Mutiny in the Bounty!
+      - plex://episode/5d9c0f2bffd9ef001e9d85c2   # Pokémon S10E21 Ya See We Want an Evolution!
+      - plex://episode/5d9c0f2b2192ba001f358dc7   # Pokémon S10E22 Borrowing on Bad Faith!
+      - plex://episode/5d9c0f2bffd9ef001e9d85b9   # Pokémon S10E23 Faced with Steelix Determination!
+      - plex://episode/5d9c0f2b4eefaa001f61d9e8   # Pokémon S10E24 Cooking Up a Sweet Story!
+      - plex://episode/5d9c0f2bef619b00204983d4   # Pokémon S10E25 Oh Do You Know the Poffin Plan!
+      - plex://episode/5d9c0f2b4eefaa001f61da03   # Pokémon S10E26 Getting the Pre-Contest Titters!
+      - plex://episode/5d9c0f2b4eefaa001f61d9fa   # Pokémon S10E27 Settling a Not-So-Old Score!
+      - plex://episode/5d9c0f2b4eefaa001f61d9f4   # Pokémon S10E28 Drifloon on the Wind!
+      - plex://episode/5d9c0f2b4eefaa001f61d9f7   # Pokémon S10E29 The Champ Twins!
+      - plex://episode/5d9c0f2b4eefaa001f61da00   # Pokémon S10E30 Some Enchanted Sweetening!
+      - plex://episode/5d9c0f2b4eefaa001f61d9fd   # Pokémon S10E31 The Grass-Type Is Always Greener!
+      - plex://episode/5d9c0f2b4eefaa001f61d9eb   # Pokémon S10E32 An Angry Combeenation!
+      - plex://episode/5d9c0f2b4eefaa001f61d9f1   # Pokémon S10E33 All Dressed Up with Somewhere to Go!
+      - plex://episode/5d9c0f2b4eefaa001f61d9ee   # Pokémon S10E34 Buizel Your Way Out of This!
+      - plex://episode/5d9c0f2b2df347001e3f574e   # Pokémon S10E35 An Elite Meet and Greet!
+      - plex://episode/5d9c0f2b2df347001e3f575d   # Pokémon S10E36 A Secret Sphere of Influence!
+      - plex://episode/5d9c0f2b2df347001e3f5751   # Pokémon S10E37 The Grass Menagerie!
+      - plex://episode/5d9c0f2b2df347001e3f5763   # Pokémon S10E38 One Big Happiny Family!
+      - plex://episode/5d9c0f2b2df347001e3f5766   # Pokémon S10E39 Steamboat Willies!
+      - plex://movie/5d9f3561e4fc29001eb66675   # Pokémon: The Rise of Darkrai
+      - plex://episode/5d9c0f2b2df347001e3f5757   # Pokémon S10E40 Top-Down Training!
+      - plex://episode/5d9c0f2b2df347001e3f574b   # Pokémon S10E41 A Stand-Up Sit-Down!
+      - plex://episode/5d9c0f2b2df347001e3f575a   # Pokémon S10E42 The Electrike Company!
+      - plex://episode/5d9c0f2b2df347001e3f5754   # Pokémon S10E43 Malice in Wonderland!
+      - plex://episode/5d9c0f2b2df347001e3f5760   # Pokémon S10E44 Mass Hip-Po-Sis!
+      - plex://episode/5d9c0f2b705e7a001e7330b6   # Pokémon S10E45 Ill-Will Hunting!
+      - plex://episode/5d9c0f2b705e7a001e7330ce   # Pokémon S10E46 A Maze-Ing Race!
+      - plex://episode/5d9c0f2b705e7a001e7330bc   # Pokémon S10E47 Sandshrew's Locker!
+      - plex://episode/5d9c0f2b705e7a001e7330cb   # Pokémon S10E49 Dawn's Early Night!
+      - plex://episode/5d9c0f2b705e7a001e7330bf   # Pokémon S10E50 Tag! We're It...! (1)
+      - plex://episode/5d9c0f2b705e7a001e7330d1   # Pokémon S10E51 Glory Blaze! (2)
+      - plex://episode/5d9c0f2b705e7a001e7330c2   # Pokémon S10E52 Smells Like Team Spirit! (3)
+      - plex://episode/5d9c0f2b705e7a001e7330b9   # Pokémon S11E01 Tears for Fears!
+      - plex://episode/5d9c0f2b705e7a001e7330c8   # Pokémon S11E02 Once There Were Greenfields
+      - plex://episode/5d9c0f2b0aaccd001f908336   # Pokémon S11E03 Throwing the Track Switch
+      - plex://episode/5d9c0f2b7b5c2e001e69f475   # Pokémon S11E04 The Keystone Pops!
+      - plex://episode/5d9c0f2b7b5c2e001e69f487   # Pokémon S11E05 Bibarel Gnaws Best!
+      - plex://episode/5d9c0f2b0aaccd001f90833f   # Pokémon S11E06 Nosing 'Round the Mountain!
+      - plex://episode/5d9c0f2b7b5c2e001e69f47e   # Pokémon S11E07 Luxray Vision!
+      - plex://episode/5d9c0f2b7b5c2e001e69f490   # Pokémon S11E08 Journey to the Unown!
+      - plex://episode/5d9c0f2b08fddd001f2ee22b   # Pokémon S11E09 Team Shocker!
+      - plex://episode/5d9c0f2b0aaccd001f908330   # Pokémon S11E10 Tanks for the Memories!
+      - plex://episode/5d9c0f2b7b5c2e001e69f484   # Pokémon S11E11 Hot Springing a Leak!
+      - plex://episode/5d9c0f2b7b5c2e001e69f48d   # Pokémon S11E12 Riding the Winds of Change!
+      - plex://episode/5d9c0f2b0aaccd001f908339   # Pokémon S11E13 Sleight of Sand!
+      - plex://episode/5d9c0f2b7b5c2e001e69f478   # Pokémon S11E14 Lost Leader Strategy! (1)
+      - plex://episode/5d9c0f2be264b7001fc84366   # Pokémon S11E15 Crossing the Battle Line! (2)
+      - plex://episode/5d9c0f2b08fddd001f2ee246   # Pokémon S11E16 A Triple Fighting Chance! (3)
+      - plex://episode/5d9c0f2b7b5c2e001e69f4ea   # Pokémon S11E17 Enter Galactic!
+      - plex://episode/5d9c0f2bba6eb9001fbeac65   # Pokémon S11E18 The Bells Are Singing!
+      - plex://episode/5d9c0f2b0aaccd001f908342   # Pokémon S11E19 Pokémon Ranger and the Kidnapped Riolu! (1)
+      - plex://episode/5d9c0f2bba6eb9001fbeac5f   # Pokémon S11E20 Pokémon Ranger and the Kidnapped Riolu! (2)
+      - plex://episode/5d9c0f2b0aaccd001f908333   # Pokémon S11E21 Crossing Paths
+      - plex://episode/5d9c0f2b0aaccd001f908348   # Pokémon S11E22 Pika and Goliath!
+      - plex://episode/5d9c0f2bba6eb9001fbeac6b   # Pokémon S11E23 Our Cup Runneth Over!
+      - plex://episode/5d9c0f2bba6eb9001fbeac71   # Pokémon S11E24 A Full Course Tag Battle! (1)
+      - plex://episode/5d9c0f2b170e24001f2c3468   # Pokémon S11E25 Staging a Heroes' Welcome! (2)
+      - plex://episode/5d9c0f2bcb3ffa001f1cd129   # Pokémon S11E26 Pruning a Passel of Pals! (3)
+      - plex://episode/5d9c0f2be264b7001fc8436c   # Pokémon S11E27 Strategy with a Smile! (4)
+      - plex://episode/5d9c0f2be264b7001fc84372   # Pokémon S11E28 The Thief That Keeps on Thieving!
+      - plex://episode/5d9c0f2b7b5c2e001e69f4db   # Pokémon S11E29 Chim-Charred!
+      - plex://episode/5d9c0f2bba6eb9001fbeacce   # Pokémon S11E30 Cream of the Croagunk Crop!
+      - plex://episode/5d9c0f2b0aaccd001f90833c   # Pokémon S11E31 A Crasher Course in Power!
+      - plex://episode/5d9c0f2be264b7001fc8437b   # Pokémon S11E32 Hungry for the Good Life!
+      - plex://episode/5d9c0f2bba6eb9001fbeacbf   # Pokémon S11E33 Fighting Fear with Fear!
+      - plex://episode/5d9c0f2b08fddd001f2ee234   # Pokémon S11E34 Arriving in Style!
+      - plex://movie/5d7768847a53e9001e6d15fe   # Pokémon: Giratina and the Sky Warrior
+      - plex://episode/5d9c0f2bba6eb9001fbeacc2   # Pokémon S11E35 The Psyduck Stops Here!
+      - plex://episode/5d9c0f2b7b5c2e001e69f4e7   # Pokémon S11E36 Camping It Up!
+      - plex://episode/5d9c0f2b08fddd001f2ee22e   # Pokémon S11E37 Up Close and Personable!
+      - plex://episode/5d9c0f2be264b7001fc8437e   # Pokémon S11E38 Ghoul Daze!
+      - plex://episode/5d9c0f2bcb3ffa001f1cd162   # Pokémon S11E39 One Team, Two Team, Red Team, Blue Team!
+      - plex://episode/5d9c0f2be98e47001eb5886c   # Pokémon S11E40 A Lean Mean Team Rocket Machine!
+      - plex://episode/5d9c0f2b7b5c2e001e69f4de   # Pokémon S11E41 Playing the Leveling Field!
+      - plex://episode/5d9c0f2b7b5c2e001e69f4cf   # Pokémon S11E42 Doc Brock!
+      - plex://episode/5d9c0f2b08fddd001f2ee23d   # Pokémon S11E43 Battling the Generation Gap!
+      - plex://episode/5d9c0f2b0aaccd001f908345   # Pokémon S11E44 Losing Its Lustrous! (1)
+      - plex://episode/5d9c0f2be98e47001eb5885d   # Pokémon S11E45 Double Team Turnover! (2)
+      - plex://episode/5d9c0f2b08fddd001f2ee237   # Pokémon S11E46 If the Scarf Fits, Wear It!
+      - plex://episode/5d9c0f2be98e47001eb58863   # Pokémon S11E47 A Trainer and Child Reunion!
+      - plex://episode/5d9c0f2b08fddd001f2ee1d1   # Pokémon S11E48 Aiding the Enemy!
+      - plex://episode/5d9c0f2b08fddd001f2ee23a   # Pokémon S11E49 Barry's Busting Out All Over!
+      - plex://episode/5d9c0f2b3c3f87001f3971e9   # Pokémon S11E50 Shield with a Twist!
+      - plex://episode/5d9c0f2b3c3f87001f3971f2   # Pokémon S11E51 Jumping Rocket Ship!
+      - plex://episode/5d9c0f2b3c3f87001f3971ef   # Pokémon S11E52 Sleepless in Pre-Battle!
+      - plex://episode/5d9c0f2b3c3f87001f3971f8   # Pokémon S12E01 Get Your Rotom Running!
+      - plex://episode/5d9c0f2b3c3f87001f3971f5   # Pokémon S12E02 A Breed Stampede!
+      - plex://episode/5d9c0f2b3c3f87001f3971e6   # Pokémon S12E03 Ancient Family Matters!
+      - plex://episode/5d9c0f2b3c3f87001f3971fb   # Pokémon S12E04 Dealing with Defensive Types!
+      - plex://episode/5d9c0f2b3c3f87001f3971ec   # Pokémon S12E05 Leading a Stray!
+      - plex://episode/5d9c0f2b08fddd001f2ee1d4   # Pokémon S12E06 Steeling Peace of Mind! (1)
+      - plex://episode/5d9c0f2b08fddd001f2ee1e9   # Pokémon S12E07 Saving the World from Ruins! (2)
+      - plex://episode/5d9c0f2b08fddd001f2ee1ec   # Pokémon S12E08 Cheers on Castaways Isle!
+      - plex://episode/5d9c0f2b08fddd001f2ee1d7   # Pokémon S12E09 Hold the Phione!
+      - plex://episode/5d9c0f2b08fddd001f2ee1da   # Pokémon S12E10 Another One Gabites the Dust!
+      - plex://episode/5d9c0f2b08fddd001f2ee1e0   # Pokémon S12E11 Stealing the Conversation!
+      - plex://episode/5d9c0f2b08fddd001f2ee1dd   # Pokémon S12E12 The Drifting Snorunt!
+      - plex://episode/5d9c0f2b08fddd001f2ee1e3   # Pokémon S12E13 Noodles! Roamin' Off!
+      - plex://episode/5d9c0f2b08fddd001f2ee1e6   # Pokémon S12E14 Pursuing a Lofty Goal!
+      - plex://episode/5d9c0f2b6c3e37001ecf1f0d   # Pokémon S12E15 Trials and Adulations!
+      - plex://episode/5d9c0f2b6c3e37001ecf1f04   # Pokémon S12E17 The Lonely Snover!
+      - plex://episode/5d9c0f2b08fddd001f2ee279   # Pokémon S12E18 Stopped in the Name of Love!
+      - plex://episode/5d9c0f2b08fddd001f2ee276   # Pokémon S12E19 Old Rivals, New Tricks!
+      - plex://episode/5d9c0f2b6c3e37001ecf1f07   # Pokémon S12E20 To Thine Own Pokémon Be True!
+      - plex://episode/5d9c0f2b08fddd001f2ee27c   # Pokémon S12E21 Battling a Cute Drama!
+      - plex://episode/5d9c0f2b6c3e37001ecf1f16   # Pokémon S12E22 Classroom Training!
+      - plex://episode/5d9c0f2b08fddd001f2ee26a   # Pokémon S12E23 Sliding into Seventh!
+      - plex://episode/5d9c0f2b02391c001f5ce808   # Pokémon S12E24 A Pyramiding Rage!
+      - plex://episode/5d9c0f2b02391c001f5ce824   # Pokémon S12E25 Pillars of Friendship!
+      - plex://episode/5d9c0f2b02391c001f5ce80e   # Pokémon S12E26 Frozen on Their Tracks!
+      - plex://episode/5d9c0f2b02391c001f5ce821   # Pokémon S12E27 Pedal to the Mettle!
+      - plex://episode/5d9c0f2b02391c001f5ce80b   # Pokémon S12E28 Evolving Strategies!
+      - plex://episode/5d9c0f2b02391c001f5ce81d   # Pokémon S12E29 Uncrushing Defeat!
+      - plex://episode/5d9c0f2b02391c001f5ce817   # Pokémon S12E30 Promoting Healthy Tangrowth!
+      - plex://episode/5d9c0f2b02391c001f5ce81a   # Pokémon S12E31 Beating the Bustle and Hustle!
+      - plex://movie/5d9f3574b0262f001f6eb4b1   # Pokémon: Arceus and the Jewel of Life
+      - plex://episode/5d9c0f2b02391c001f5ce811   # Pokémon S12E32 Gateway to Ruin!
+      - plex://episode/5d9c0f2b4eefaa001f61da09   # Pokémon S12E33 Three Sides to Every Story!
+      - plex://episode/5d9c0f2b02391c001f5ce814   # Pokémon S12E34 Strategy Begins at Home!
+      - plex://episode/5d9c0f2b2192ba001f358deb   # Pokémon S12E35 A Faux Oak Finish!
+      - plex://episode/5d9c0f2b08fddd001f2ee273   # Pokémon S12E36 Historical Mystery Tour!
+      - plex://episode/5d9c0f2b2192ba001f358ddc   # Pokémon S12E37 Challenging a Towering Figure!
+      - plex://episode/5d9c0f2b2192ba001f358df7   # Pokémon S12E38 Where No Togepi Has Gone Before!
+      - plex://episode/5d9c0f2b08fddd001f2ee270   # Pokémon S12E39 An Egg Scramble!
+      - plex://episode/5d9c0f2b2192ba001f358de8   # Pokémon S12E40 Gone with the Windworks!
+      - plex://episode/5d9c0f2b2192ba001f358df4   # Pokémon S12E41 A Rivalry to Gible On!
+      - plex://episode/5d9c0f2b08fddd001f2ee282   # Pokémon S12E42 Dressed for Jess Success!
+      - plex://episode/5d9c0f2b2192ba001f358df1   # Pokémon S12E43 Bagged Then Tagged!
+      - plex://episode/5d9c0f2bcb3ffa001f1cd141   # Pokémon S12E44 Try for the Family Stone!
+      - plex://episode/5d9c0f2b2192ba001f358de5   # Pokémon S12E45 Sticking with Who You Know!
+      - plex://episode/5d9c0f2b2192ba001f358e77   # Pokémon S12E46 Unlocking the Red Chain of Events!
+      - plex://episode/5d9c0f2bba6eb9001fbead01   # Pokémon S12E47 The Needs of the Three!
+      - plex://episode/5d9c0f2bba6eb9001fbeacf8   # Pokémon S12E48 The Battle Finale of Legend!
+      - plex://episode/5d9c0f2bba6eb9001fbead0a   # Pokémon S12E49 The Treasure Is All Mine!
+      - plex://episode/5d9c0f2bcb3ffa001f1cd132   # Pokémon S12E50 Mastering Current Events!
+      - plex://episode/5d9c0f2bcb3ffa001f1cd135   # Pokémon S12E51 Double-Time Battle Training!
+      - plex://episode/5d9c0f2b2192ba001f358e80   # Pokémon S12E52 A Meteoric Rise to Excellence!
+      - plex://episode/5d9c0f2b08fddd001f2ee27f   # Pokémon S12E53 Gotta Get a Gible!
+      - plex://episode/5d9c0f2b08fddd001f2ee261   # Pokémon S13E01 Regaining the Home Advantage!
+      - plex://episode/5d9c0f2b2192ba001f358e5f   # Pokémon S13E02 Short and to the Punch!
+      - plex://episode/5d9c0f2b4eefaa001f61da18   # Pokémon S13E03 A Marathon Rivalry!
+      - plex://episode/5d9c0f2b3c3f87001f39726a   # Pokémon S13E04 Yes, in Dee Dee It's Dawn!
+      - plex://episode/5d9c0f2b2192ba001f358e5c   # Pokémon S13E05 Playing the Performance Encore!
+      - plex://episode/5d9c0f2b4eefaa001f61da0c   # Pokémon S13E06 Fighting Ire with Fire!
+      - plex://episode/5d9c0f2b3c3f87001f39726d   # Pokémon S13E07 Piplup, Up and Away!
+      - plex://episode/5d9c0f2b2192ba001f358e59   # Pokémon S13E08 Flint Sparks the Fire!
+      - plex://episode/5d9c0f2b08fddd001f2ee258   # Pokémon S13E09 The Fleeing Tower of Sunyshore!
+      - plex://episode/5d9c0f2b170e24001f2c347d   # Pokémon S13E10 Teaching the Student Teacher!
+      - plex://episode/5d9c0f2b170e24001f2c3477   # Pokémon S13E11 Keeping in Top Forme!
+      - plex://episode/5d9c0f2b170e24001f2c3480   # Pokémon S13E12 Pokémon Ranger: Heatran Rescue!
+      - plex://episode/5d9c0f2b08fddd001f2ee252   # Pokémon S13E13 An Elite Coverup!
+      - plex://episode/5d9c0f2b170e24001f2c3471   # Pokémon S13E14 Dawn of a Royal Day!
+      - plex://episode/5d9c0f2b170e24001f2c346b   # Pokémon S13E15 With the Easiest of Grace!
+      - plex://episode/5d9c0f2b170e24001f2c3483   # Pokémon S13E16 Dealing With a Fierce Double Ditto Drama!
+      - plex://episode/5d9c0f2b170e24001f2c347a   # Pokémon S13E17 Last Call-First Round!
+      - plex://episode/5d9c0f2b170e24001f2c3474   # Pokémon S13E18 Opposites Interact!
+      - plex://episode/5d9c0f2b2192ba001f358e65   # Pokémon S13E19 Coming Full - Festival Circle!
+      - plex://episode/5d9c0f2b3c3f87001f397264   # Pokémon S13E20 A Grand Fight for Winning!
+      - plex://episode/5d9c0f2b2192ba001f358e71   # Pokémon S13E21 For the Love of Meowth!
+      - plex://movie/5d9f358468e4c8001fb600e1   # Pokémon: Zoroark - Master of Illusions
+      - plex://episode/5d9c0f2b3c3f87001f397258   # Pokémon S13E22 The Eighth Wonder of the Sinnoh World!
+      - plex://episode/5d9c0f2bd4f2a9001f819ff3   # Pokémon S13E23 Four Roads Diverged in a Pokémon Port!
+      - plex://episode/5d9c0f2b2192ba001f358e68   # Pokémon S13E24 Bucking the Treasure Trend!
+      - plex://episode/5d9c0f2bd4f2a9001f819fff   # Pokémon S13E25 An Old Family Blend!
+      - plex://episode/5d9c0f2b2192ba001f358e6b   # Pokémon S13E26 League Unleashed!
+      - plex://episode/5d9c0f2bd4f2a9001f819ff9   # Pokémon S13E27 Casting a Paul on Barry!
+      - plex://episode/5d9c0f2b2df347001e3f5784   # Pokémon S13E28 Working on a Right Move!
+      - plex://episode/5d9c0f2b2df347001e3f5769   # Pokémon S13E29 Familiarity Breeds Strategy!
+      - plex://episode/5d9c0f2b3c3f87001f397270   # Pokémon S13E30 A Real Rival Rouser!
+      - plex://episode/5d9c0f2b2192ba001f358e56   # Pokémon S13E31 Battling a Thaw in Relations!
+      - plex://episode/5d9c0f2b2df347001e3f577e   # Pokémon S13E32 The Semi-Final Frontier!
+      - plex://episode/5d9c0f2b2192ba001f358e6e   # Pokémon S13E33 The Brockster Is In!
+      - plex://episode/5d9c0f2b2df347001e3f5775   # Pokémon S13E34 Memories are Made of Bliss!
+      - plex://episode/5d9c0f2b2df347001e3f5772   # Pokémon S14E01 In the Shadow of Zekrom!
+      - plex://episode/5d9c0f2b2df347001e3f5778   # Pokémon S14E02 Enter Iris and Axew!
+      - plex://episode/5d9c0f2b2df347001e3f576c   # Pokémon S14E03 A Sandile Gusher of Change!
+      - plex://episode/5d9c0f2b2df347001e3f576f   # Pokémon S14E04 The Battle Club and Tepig's Choice!
+      - plex://episode/5d9c0f2bffd9ef001e9d85d4   # Pokémon S14E05 Triple Leaders, Team Threats!
+      - plex://episode/5d9c0f2bffd9ef001e9d85ec   # Pokémon S14E06 Dreams by the Yard Full!
+      - plex://episode/5d9c0f2bffd9ef001e9d85e0   # Pokémon S14E07 Snivy Plays Hard to Catch!
+      - plex://episode/5d9c0f2bffd9ef001e9d85dd   # Pokémon S14E08 Saving Darmanitan from the Bell!
+      - plex://episode/5d9c0f2bffd9ef001e9d85e3   # Pokémon S14E09 The Bloom Is on Axew!
+      - plex://episode/5d9c0f2bffd9ef001e9d85da   # Pokémon S14E10 A Rival Battle for Club Champ!
+      - plex://episode/5d9c0f2bffd9ef001e9d85ef   # Pokémon S14E11 A Home for Dwebble!
+      - plex://episode/5d9c0f2bffd9ef001e9d85e9   # Pokémon S14E12 Here Comes the Trubbish Squad!
+      - plex://episode/5d9c0f2bffd9ef001e9d85e6   # Pokémon S14E13 Minccino-Neat and Tidy!
+      - plex://episode/5d9c0f2b1cae62001f766495   # Pokémon S14E14 A Night in the Nacrene City Museum!
+      - plex://episode/5d9c0f2b46115600200c3f28   # Pokémon S14E15 The Battle According to Lenora!
+      - plex://episode/5d9c0f2be9d5a1001f4f33e6   # Pokémon S14E16 Rematch at the Nacrene Gym!
+      - plex://episode/5d9c0f2be9d5a1001f4f33e3   # Pokémon S14E17 Scraggy-Hatched to Be Wild!
+      - plex://episode/5d9c0f2be9d5a1001f4f33e9   # Pokémon S14E18 Sewaddle and Burgh in Pinwheel Forest!
+      - plex://episode/5d9c0f2be9d5a1001f4f33e0   # Pokémon S14E19 A Connoisseur's Revenge!
+      - plex://episode/5d9c0f2be9d5a1001f4f33d4   # Pokémon S14E20 Dancing with the Ducklett Trio!
+      - plex://episode/5d9c0f2be9d5a1001f4f33dd   # Pokémon S14E21 The Lost World of Gothitelle!
+      - plex://episode/5d9c0f2be9d5a1001f4f33da   # Pokémon S14E22 A Venipede Stampede!
+      - plex://episode/5d9c0f2be9d5a1001f4f33d1   # Pokémon S14E23 Battling for the Love of Bug-Types!
+      - plex://episode/5d9c0f2be9d5a1001f4f33d7   # Pokémon S14E24 Emolga the Irresistible!
+      - plex://episode/5d9c0f2be264b7001fc84327   # Pokémon S14E25 Emolga and the New Volt Switch!
+      - plex://episode/5d9c0f2b705e7a001e7330d7   # Pokémon S14E26 Scare at the Litwick Mansion!
+      - plex://episode/5d9c0f2b705e7a001e7330d4   # Pokémon S14E27 The Dragon Master's Path!
+      - plex://episode/5d9c0f2b705e7a001e7330e6   # Pokémon S14E28 Oshawott's Lost Scalchop!
+      - plex://episode/5d9c0f2b705e7a001e7330e3   # Pokémon S14E29 Cottonee in Love!
+      - plex://episode/5d9c0f2b705e7a001e7330da   # Pokémon S14E30 A UFO for Elgyem!
+      - plex://episode/5d9c0f2b705e7a001e7330dd   # Pokémon S14E31 Ash and Trip's Third Battle!
+      - plex://episode/5d9c0f2b705e7a001e7330e0   # Pokémon S14E32 Facing Fear with Eyes Wide Open!
+      - plex://episode/5d9c0f2b705e7a001e7330e9   # Pokémon S14E33 Iris and Excadrill Against the Dragon Buster!
+      - plex://episode/5d9c0f2b705e7a001e7330ec   # Pokémon S14E34 Gotta Catch a Roggenrola!
+      - plex://episode/5d9c0f2b705e7a001e7330ef   # Pokémon S14E35 Where Did You Go, Audino?
+      - plex://episode/5d9c0f2be264b7001fc8433f   # Pokémon S14E36 Archeops in the Modern World!
+      - plex://episode/5d9c0f2be264b7001fc84336   # Pokémon S14E37 A Fishing Connoisseur in a Fishy Competition!
+      - plex://movie/5d9f35d99dd5f4001e845dc0   # Pokémon the Movie: White - Victini and Zekrom
+      - plex://movie/5d776964fb0d55001f524e4b   # Pokémon the Movie: Black - Victini and Reshiram
+      - plex://episode/5d9c0f2be264b7001fc84339   # Pokémon S14E38 Movie Time! Zorua in 'The Legend of the Pokémon Knight'!
+      - plex://episode/5d9c0f2be264b7001fc8433c   # Pokémon S14E39 Reunion Battles In Nimbasa!
+      - plex://episode/5d9c0f2be264b7001fc84333   # Pokémon S14E40 Cilan Versus Trip, Ash Versus Georgia! (1)
+      - plex://episode/5d9c0f2be264b7001fc84330   # Pokémon S14E41 The Club Battle Hearts of Fury: Emolga Versus Sawk! (2)
+      - plex://episode/5d9c0f2be264b7001fc8432a   # Pokémon S14E42 The Club Battle Finale: A Heroes Outcome! (3)
+      - plex://episode/5d9c0f2be264b7001fc84342   # Pokémon S14E43 Meowth's Scrafty Tactics!
+      - plex://episode/5d9c0f2be264b7001fc8432d   # Pokémon S14E44 Purrloin, Sweet or Sneaky?
+      - plex://episode/5d9c0f2bba6eb9001fbeac77   # Pokémon S14E45 Beheeyem, Duosion, and the Dream Thief!
+      - plex://episode/5d9c0f2b7b5c2e001e69f496   # Pokémon S14E46 The Beartic Mountain Feud!
+      - plex://episode/5d9c0f2bba6eb9001fbeac8f   # Pokémon S14E47 Crisis from the Underground Up! (1)
+      - plex://episode/5d9c0f2bba6eb9001fbeac83   # Pokémon S14E48 Battle for the Underground! (2)
+      - plex://episode/5d9c0f2bba6eb9001fbeac8c   # Pokémon S15E01 Enter Elesa, Electrifying Gym Leader!
+      - plex://episode/5d9c0f2bba6eb9001fbeac7a   # Pokémon S15E02 Dazzling the Nimbasa Gym!
+      - plex://episode/5d9c0f2bba6eb9001fbeac80   # Pokémon S15E03 Lost at the Stamp Rally!
+      - plex://episode/5d9c0f2b2192ba001f358e86   # Pokémon S15E04 Ash Versus the Champion!
+      - plex://episode/5d9c0f2bba6eb9001fbeac7d   # Pokémon S15E05 A Maractus Musical!
+      - plex://episode/5d9c0f2bba6eb9001fbeac86   # Pokémon S15E06 The Four Seasons of Sawsbuck!
+      - plex://episode/5d9c0f2bba6eb9001fbeac89   # Pokémon S15E07 Scraggy and the Demanding Gothita!
+      - plex://episode/5d9c0f2b7b5c2e001e69f493   # Pokémon S15E08 The Lonely Deino!
+      - plex://episode/5d9c0f2b7b5c2e001e69f4ab   # Pokémon S15E09 The Mighty Accelguard to the Rescue!
+      - plex://episode/5d9c0f2b7b5c2e001e69f4a8   # Pokémon S15E10 A Call for Brotherly Love!
+      - plex://episode/5d9c0f2b7b5c2e001e69f4a2   # Pokémon S15E11 Stopping the Rage of Legends! (1)
+      - plex://episode/5d9c0f2b7b5c2e001e69f4ae   # Pokémon S15E12 Stopping the Rage of Legends! (2)
+      - plex://episode/5d9c0f2b7b5c2e001e69f49f   # Pokémon S15E13 Battling the King of the Mines!
+      - plex://episode/5d9c0f2b2192ba001f358e83   # Pokémon S15E14 Crisis at Chargestone Cave!
+      - plex://episode/5d9c0f2b7b5c2e001e69f499   # Pokémon S15E15 Evolution Exchange Excitement!
+      - plex://episode/5d9c0f2b7b5c2e001e69f4a5   # Pokémon S15E16 Explorers of the Hero's Ruin!
+      - plex://episode/5d9c0f2b1cae62001f7664aa   # Pokémon S15E17 Battling the Bully!
+      - plex://episode/5d9c0f2b1cae62001f7664a4   # Pokémon S15E18 Baffling the Bouffalant!
+      - plex://episode/5d9c0f2b1cae62001f76649b   # Pokémon S15E19 Cilan Takes Flight!
+      - plex://episode/5d9c0f2b1cae62001f7664ad   # Pokémon S15E20 An Amazing Aerial Battle!
+      - plex://episode/5d9c0f2b1cae62001f766498   # Pokémon S15E21 Climbing the Tower of Success!
+      - plex://episode/5d9c0f2b1cae62001f76649e   # Pokémon S15E22 The Clubsplosion Begins! (1)
+      - plex://episode/5d9c0f2b1cae62001f7664a1   # Pokémon S15E23 Search for the Clubultimate! (2)
+      - plex://episode/5d9c0f2b1cae62001f7664a7   # Pokémon S15E24 A Clubsplosion of Excitement! (3)
+      - plex://episode/5d9c0f2b1cae62001f7664b0   # Pokémon S15E25 Commanding the Clubsplosion Crown! (4)
+      - plex://episode/5d9c0f2b2192ba001f358dfa   # Pokémon S15E26 Battling the Leaf Thieves!
+      - plex://episode/5d9c0f2b46115600200c3f37   # Pokémon S15E27 A Restoration Confrontation! (1)
+      - plex://episode/5d9c0f2b46115600200c3f3a   # Pokémon S15E28 A Restoration Confrontation! (2)
+      - plex://episode/5d9c0f2b46115600200c3f40   # Pokémon S15E29 Evolution by Fire!
+      - plex://episode/5d9c0f2b46115600200c3f34   # Pokémon S15E30 Guarding the Guardian of the Mountain!
+      - plex://episode/5d9c0f2b46115600200c3f3d   # Pokémon S15E31 Caution: Icy Battle Conditions!
+      - plex://episode/5d9c0f2b46115600200c3f31   # Pokémon S15E32 Clash of the Connoisseurs!
+      - plex://movie/5d9f390768e4c8001fb626c2   # Pokémon the Movie: Kyurem vs. the Sword of Justice
+      - plex://episode/5d9c0f2b46115600200c3f2b   # Pokémon S15E33 Crisis at Ferroseed Research!
+      - plex://episode/5d9c0f2b46115600200c3f25   # Pokémon S15E34 An Epic Defense Force!
+      - plex://episode/5d9c0f2b46115600200c3f2e   # Pokémon S15E35 Rocking the Virbank Gym! (1)
+      - plex://episode/5d9c0f2be98e47001eb5881e   # Pokémon S15E36 Rocking the Virbank Gym! (2)
+      - plex://episode/5d9c0f2b08fddd001f2ee1ef   # Pokémon S15E37 All for the Love of Meloetta!
+      - plex://episode/5d9c0f2b2192ba001f358e12   # Pokémon S15E38 Piplup, Pansage, and a Meeting of the Times!
+      - plex://episode/5d9c0f2be98e47001eb58824   # Pokémon S15E39 Expedition to Onix Island!
+      - plex://episode/5d9c0f2b08fddd001f2ee285   # Pokémon S15E40 The Mystery of the Missing Cubchoo!
+      - plex://episode/5d9c0f2be98e47001eb58821   # Pokémon S15E41 Iris and the Rogue Dragonite!
+      - plex://episode/5d9c0f2be98e47001eb58830   # Pokémon S15E42 Jostling for the Junior Cup! (1)
+      - plex://episode/5d9c0f2be98e47001eb58836   # Pokémon S15E43 Battling Authority Once Again! (2)
+      - plex://episode/5d9c0f2be98e47001eb58839   # Pokémon S15E44 Ash, Iris, and Trip: Then There Were Three! (3)
+      - plex://episode/5d9c0f2be98e47001eb5882a   # Pokémon S15E45 Goodbye, Junior Cup - Hello Adventure! (4)
+      - plex://episode/5d9c0f2be98e47001eb5882d   # Pokémon S15E46 The Road to Humilau!
+      - plex://episode/5d9c0f2be98e47001eb58833   # Pokémon S15E47 Unrest at the Nursery!
+      - plex://episode/5d9c0f2b3c3f87001f397219   # Pokémon S15E48 Meloetta and the Undersea Temple!
+      - plex://episode/5d9c0f2b2192ba001f358e09   # Pokémon S15E49 Unova's Survival Crisis!
+      - plex://episode/5d9c0f2b2192ba001f358e00   # Pokémon S16E01 Beauties Battling for Pride and Prestige!
+      - plex://episode/5d9c0f2b2192ba001f358e15   # Pokémon S16E02 A Surface to Air Tag Battle Team!
+      - plex://episode/5d9c0f2b2192ba001f358e03   # Pokémon S16E03 A Village Homecoming!
+      - plex://episode/5d9c0f2b2192ba001f358dfd   # Pokémon S16E04 Drayden Versus Iris: Past, Present, and Future!
+      - plex://episode/5d9c0f2b2192ba001f358e0f   # Pokémon S16E05 Team Eevee and the Pokémon Rescue Squad!
+      - plex://episode/5d9c0f2b2192ba001f358e06   # Pokémon S16E06 Curtain Up, Unova League!
+      - plex://episode/5d9c0f2b2192ba001f358e0c   # Pokémon S16E07 Mission: Defeat Your Rival!
+      - plex://episode/5d9c0f2b08fddd001f2ee20a   # Pokémon S16E08 Lost at the League!
+      - plex://episode/5d9c0f2b08fddd001f2ee207   # Pokémon S16E09 Strong Strategy Steals the Show!
+      - plex://episode/5d9c0f2b08fddd001f2ee204   # Pokémon S16E10 Cameron's Secret Weapon!
+      - plex://episode/5d9c0f2b08fddd001f2ee1f8   # Pokémon S16E11 A Unova League Evolution!
+      - plex://episode/5d9c0f2b08fddd001f2ee1fe   # Pokémon S16E12 New Places... Familiar Faces!
+      - plex://episode/5d9c0f2b08fddd001f2ee201   # Pokémon S16E13 The Name's N!
+      - plex://episode/5d9c0f2b08fddd001f2ee1f5   # Pokémon S16E14 There's a New Gym Leader in Town!
+      - plex://episode/5d9c0f2b08fddd001f2ee1f2   # Pokémon S16E15 Team Plasma's Pokémon Power Plot!
+      - plex://episode/6202862e7f92c0e851293796   # Pokémon S16E16 The Light of Floccesy Ranch!
+      - plex://episode/5d9c0f2b7d06d9001ffec36c   # Pokémon S16E17 Saving Braviary!
+      - plex://episode/5d9c0f2b02391c001f5ce82a   # Pokémon S16E18 The Pokémon Harbor Patrol!
+      - plex://episode/5d9c0f2b3c3f87001f3971fe   # Pokémon S16E19 The Fires of a Red-Hot Reunion!
+      - plex://episode/5d9c0f2b3c3f87001f397201   # Pokémon S16E20 Team Plasma's Pokémon Manipulation!
+      - plex://episode/5d9c0f2b3c3f87001f397216   # Pokémon S16E21 Secrets from Out of the Fog!
+      - plex://episode/5d9c0f2b3c3f87001f397213   # Pokémon S16E22 Meowth, Colress and Team Rivalry!
+      - plex://episode/5d9c0f2b3c3f87001f397207   # Pokémon S16E23 Ash and N: A Clash of Ideals!
+      - plex://episode/5d9c0f2b3c3f87001f39720a   # Pokémon S16E24 Team Plasma and the Awakening Ceremony!
+      - plex://episode/5d9c0f2b3c3f87001f397210   # Pokémon S16E25 What Lies Beyond Truth and Ideals!
+      - plex://movie/65e2b6bc0c34925255c9283c   # Pokémon: Mewtwo - Prologue to Awakening
+      - plex://movie/5d776c0d96b655001fe24859   # Pokémon: Eevee & Friends
+      - plex://movie/5d776a617a53e9001e703a3e   # Pokémon the Movie: Genesect and the Legend Awakened
+      - plex://episode/5d9c0f2b3c3f87001f39720d   # Pokémon S16E26 Farewell, Unova! Setting Sail for New Adventures!
+      - plex://episode/5d9c0f2b3c3f87001f397204   # Pokémon S16E27 Danger, Sweet as Honey!
+      - plex://episode/5d9c0f2b02391c001f5ce82d   # Pokémon S16E28 Cilan and the Case of the Purrloin Witness!
+      - plex://episode/5d9c0f2b02391c001f5ce842   # Pokémon S16E29 Crowning the Scalchop King!
+      - plex://episode/5d9c0f2b02391c001f5ce833   # Pokémon S16E30 The Island of Illusions!
+      - plex://episode/5d9c0f2b02391c001f5ce839   # Pokémon S16E31 To Catch a Rotom!
+      - plex://episode/5d9c0f2b02391c001f5ce830   # Pokémon S16E32 The Pirates of Decolore!
+      - plex://episode/5d9c0f2b02391c001f5ce83c   # Pokémon S16E33 Butterfree and Me!
+      - plex://episode/5d9c0f2b02391c001f5ce83f   # Pokémon S16E34 The Path That Leads to Goodbye!
+      - plex://episode/5d9c0f2b02391c001f5ce836   # Pokémon S16E35 Searching for a Wish!
+      - plex://episode/5d9c0f2b02391c001f5ce827   # Pokémon S16E36 Capacia Island UFO!
+      - plex://episode/5d9c0f2b4eefaa001f61da36   # Pokémon S16E37 The Journalist from Another Region!
+      - plex://episode/5d9c0f2b4eefaa001f61da24   # Pokémon S16E38 Mystery on a Deserted Island!
+      - plex://episode/5d9c0f2b4eefaa001f61da3f   # Pokémon S16E39 A Pokémon of a Different Color!
+      - plex://episode/5d9c0f2b4eefaa001f61da30   # Pokémon S16E40 Celebrating the Hero's Comet!
+      - plex://episode/5d9c0f2b4eefaa001f61da39   # Pokémon S16E41 Go, Go, Gogoat!
+      - plex://episode/5d9c0f2b4eefaa001f61da2d   # Pokémon S16E42 Team Rocket's Shocking Recruit!
+      - plex://episode/5d9c0f2b4eefaa001f61da33   # Pokémon S16E43 Survival of the Striaton Gym!
+      - plex://episode/5d9c0f2b4eefaa001f61da3c   # Pokémon S16E44 Best Wishes! Until We Meet Again!
+      - plex://episode/5d9c0f2b4eefaa001f61da2a   # Pokémon S16E45 The Dream Continues!
+      - plex://episode/5d9c0f2b4eefaa001f61da27   # Pokémon S17E01 Kalos, Where Dreams and Adventures Begin!
+      - plex://episode/5d9c0f2bffd9ef001e9d85f2   # Pokémon S17E02 Lumiose City Pursuit!
+      - plex://episode/5d9c0f2b705e7a001e73310d   # Pokémon S17E03 A Battle of Aerial Mobility!
+      - plex://episode/5d9c0f2b705e7a001e7330f8   # Pokémon S17E04 A Shockingly Cheeky Friendship!
+      - plex://episode/5d9c0f2b705e7a001e7330f5   # Pokémon S17E05 A Blustery Santalune Gym Battle!
+      - plex://episode/5d9c0f2b705e7a001e7330f2   # Pokémon S17E06 Battling on Thin Ice!
+      - plex://episode/5d9c0f2b705e7a001e733101   # Pokémon S17E07 Giving Chase at the Rhyhorn Race!
+      - plex://episode/5d9c0f2b705e7a001e733104   # Pokémon S17E08 Grooming Furfrou!
+      - plex://episode/5d9c0f2b705e7a001e733107   # Pokémon S17E09 Clemont's Got a Secret!
+      - plex://episode/5d9c0f2b705e7a001e7330fb   # Pokémon S17E10 Mega-Mega Meowth Madness!
+      - plex://episode/5d9c0f2b705e7a001e73310a   # Pokémon S17E11 The Bamboozling Forest!
+      - plex://episode/5d9c0f2b705e7a001e7330fe   # Pokémon S17E12 To Catch a Pokémon Smuggler!
+      - plex://episode/5d9c0f2bffd9ef001e9d8604   # Pokémon S17E13 Kindergarten Chaos!
+      - plex://episode/5d9c0f2bffd9ef001e9d85fe   # Pokémon S17E14 Seeking Shelter from the Storm!
+      - plex://episode/5d9c0f2bffd9ef001e9d860d   # Pokémon S17E15 An Appetite for Battle!
+      - plex://episode/5d9c0f2bffd9ef001e9d85f8   # Pokémon S17E16 A Jolting Switcheroo!
+      - plex://episode/5d9c0f2bffd9ef001e9d860a   # Pokémon S17E17 A Rush of Ninja Wisdom!
+      - plex://episode/5d9c0f2bffd9ef001e9d8607   # Pokémon S17E18 Awakening the Sleeping Giant!
+      - plex://episode/5d9c0f2bffd9ef001e9d85fb   # Pokémon S17E19 A Conspiracy to Conquer!
+      - plex://episode/5d9c0f2bffd9ef001e9d8601   # Pokémon S17E20 Breaking Titles at the Chateau!
+      - plex://episode/5d9c0f2bffd9ef001e9d85f5   # Pokémon S17E21 A Pokévision of Things to Come!
+      - plex://episode/5d9c0f2a0aaccd001f908309   # Pokémon S00E38 Pokémon: Mega Evolution Special I
+      - plex://episode/5d9c0f2b2df347001e3f5787   # Pokémon S17E22 Going for the Gold!
+      - plex://episode/5d9c0f2b2df347001e3f5793   # Pokémon S17E23 Coming Back into the Cold!
+      - plex://episode/5d9c0f2bba2e21001f1a7d06   # Pokémon S18E02 An Undersea Place to Call Home!
+      - plex://episode/5d9c0f2b2df347001e3f578a   # Pokémon S17E24 Climbing the Walls!
+      - plex://episode/5d9c0f2b2df347001e3f579c   # Pokémon S17E25 A Battle by Any Other Name!
+      - plex://episode/5d9c0f2b2df347001e3f579f   # Pokémon S17E26 To Find a Fairy Flower!
+      - plex://episode/5d9c0f2b2df347001e3f5799   # Pokémon S17E27 The Bonds of Evolution!
+      - plex://episode/5d9c0f2b2df347001e3f5790   # Pokémon S17E28 Heroes - Friends and Faux Alike!
+      - plex://episode/5d9c0f2b2df347001e3f5796   # Pokémon S17E29 Mega Revelations!
+      - plex://episode/5d9c0f2b2df347001e3f578d   # Pokémon S17E30 The Cave of Trials!
+      - plex://episode/5d9c0f2b2df347001e3f57a2   # Pokémon S17E31 The Aura Storm!
+      - plex://episode/5d9c0f2bba6eb9001fbeac98   # Pokémon S17E32 Calling from Beyond the Aura!
+      - plex://episode/5d9c0f2bba6eb9001fbeacad   # Pokémon S17E33 The Bonds of Mega Evolution!
+      - plex://episode/5d9c0f2bba6eb9001fbeacaa   # Pokémon S17E34 The Forest Champion!
+      - plex://episode/5d9c0f2bba6eb9001fbeaca7   # Pokémon S17E35 Battles in the Sky!
+      - plex://episode/5d9c0f2bba6eb9001fbeac9e   # Pokémon S17E36 The Cave of Mirrors!
+      - plex://episode/5d9c0f2bba6eb9001fbeaca1   # Pokémon S17E37 Forging Forest Friendships!
+      - plex://episode/5d9c0f2bba6eb9001fbeac9b   # Pokémon S17E38 Summer of Discovery!
+      - plex://episode/5d9c0f2bba6eb9001fbeacb0   # Pokémon S17E39 Day Three Blockbusters!
+      - plex://episode/5d9c0f2bba6eb9001fbeac95   # Pokémon S17E40 Foggy Pokémon Orienteering!
+      - plex://episode/5d9c0f2bba6eb9001fbeaca4   # Pokémon S17E41 Battling Into the Hall of Fame!
+      - plex://movie/5d776b8bfb0d55001f56ad78   # Pokémon: Pikachu, What's This Key?
+      - plex://movie/5d9f3c8368e4c8001fb6719e   # Pokémon the Movie: Diancie and the Cocoon of Destruction
+      - plex://episode/5d9c0f2b7d06d9001ffec37e   # Pokémon S17E42 Origins of Mega Evolution!
+      - plex://episode/5d9c0f2b7d06d9001ffec378   # Pokémon S17E43 Showdown at the Shalour Gym!
+      - plex://episode/5d9c0f2b7d06d9001ffec375   # Pokémon S17E44 Splitting Heirs!
+      - plex://episode/5d9c0f2b7d06d9001ffec381   # Pokémon S17E45 The Clumsy Crier Quiets the Chaos!
+      - plex://episode/5d9c0f2b7d06d9001ffec384   # Pokémon S17E46 Dreaming a Performer's Dream!
+      - plex://episode/5d9c0f2b7d06d9001ffec372   # Pokémon S17E47 A Campus Reunion!
+      - plex://episode/5d9c0f2b7d06d9001ffec36f   # Pokémon S17E48 Bonnie for the Defense!
+      - plex://episode/5d9c0f2a0aaccd001f908300   # Pokémon S00E41 Pokémon: Mega Evolution Special II
+      - plex://episode/5d9c0f2bec357c001f9c4466   # Pokémon S18E01 Pathways to Performance Partnering!
+      - plex://episode/5d9c0f2b08fddd001f2ee21c   # Pokémon S18E03 When Light and Dark Collide!
+      - plex://episode/5d9c0f2bba2e21001f1a7d1b   # Pokémon S18E04 A Stealthy Challenge!
+      - plex://episode/5d9c0f2bba2e21001f1a7d0f   # Pokémon S18E05 A Race for Home!
+      - plex://episode/5d9c0f2bba2e21001f1a7d18   # Pokémon S18E06 Facing the Grand Design!
+      - plex://episode/5d9c0f2bba2e21001f1a7d09   # Pokémon S18E07 A Slippery Encounter!
+      - plex://episode/5d9c0f2bba2e21001f1a7d12   # Pokémon S18E08 One for the Goomy!
+      - plex://episode/5d9c0f2bba2e21001f1a7d15   # Pokémon S18E09 Thawing an Icy Panic!
+      - plex://episode/5d9c0f2bba2e21001f1a7d0c   # Pokémon S18E10 The Green, Green Grass Types of Home!
+      - plex://episode/5d9c0f2bba2e21001f1a7d1e   # Pokémon S18E11 Under the Pledging Tree!
+      - plex://episode/5d9c0f2bba2e21001f1a7d21   # Pokémon S18E12 A Showcase Debut!
+      - plex://episode/5d9c0f2be264b7001fc84345   # Pokémon S18E13 An Oasis of Hope!
+      - plex://episode/5d9c0f2b7b5c2e001e69f4b4   # Pokémon S18E14 The Future Is Now, Thanks to Determination!
+      - plex://episode/5d9c0f2be264b7001fc84351   # Pokémon S18E15 A Fork in the Road! A Parting of the Ways!
+      - plex://episode/5d9c0f2be264b7001fc8434b   # Pokémon S18E16 Battling with Elegance and a Big Smile!
+      - plex://episode/5d9c0f2a0aaccd001f9082f7   # Pokémon S00E42 Pokémon: Mega Evolution Special III
+      - plex://episode/5d9c0f2be264b7001fc84357   # Pokémon S18E17 Good Friends, Great Training!
+      - plex://episode/5d9c0f2be264b7001fc8435d   # Pokémon S18E18 Confronting the Darkness!
+      - plex://episode/5d9c0f2be264b7001fc84354   # Pokémon S18E19 The Moment of Lumiose Truth!
+      - plex://episode/5d9c0f2be264b7001fc8434e   # Pokémon S18E20 Garchomp's Mega Bond!
+      - plex://episode/5d9c0f2be264b7001fc84348   # Pokémon S18E21 Defending the Homeland!
+      - plex://episode/5d9c0f2be264b7001fc8435a   # Pokémon S18E22 Beyond the Rainbow!
+      - plex://episode/5d9c0f2be264b7001fc84360   # Pokémon S18E23 So You're Having a Bad Day!
+      - plex://episode/5d9c0f2b7b5c2e001e69f4b1   # Pokémon S18E24 Scary Hospitality!
+      - plex://episode/5d9c0f2b7b5c2e001e69f4c6   # Pokémon S18E25 A Fashionable Battle!
+      - plex://episode/5d9c0f2b7b5c2e001e69f4c0   # Pokémon S18E26 Fairy-Type Trickery!
+      - plex://episode/5d9c0f2b7b5c2e001e69f4c9   # Pokémon S18E27 Rivals: Today and Tomorrow!
+      - plex://episode/5d9c0f2b7b5c2e001e69f4ba   # Pokémon S18E28 A Not-So-Flying-Start!
+      - plex://episode/5d9c0f2b7b5c2e001e69f4cc   # Pokémon S18E29 A Relay in the Sky!
+      - plex://episode/5d9c0f2b7b5c2e001e69f4c3   # Pokémon S18E30 Lights! Camera! Pika!
+      - plex://episode/5d9c0f2b7b5c2e001e69f4bd   # Pokémon S18E31 A Frenzied Factory Fiasco!
+      - plex://episode/5d9c0f2b7b5c2e001e69f4b7   # Pokémon S18E32 Performing with Fiery Charm!
+      - plex://episode/5d9c0f2be98e47001eb5883c   # Pokémon S18E33 Rotom's Wish!
+      - plex://episode/5d9c0f2be98e47001eb58842   # Pokémon S18E34 A Festival Trade! A Festival Farewell?
+      - plex://movie/5d776f94594b2b001e73f0f7   # Pokémon: Pikachu and the Pokémon Music Squad
+      - plex://movie/5d9f3cbe9dd5f4001e84cb9c   # Pokémon the Movie: Hoopa and the Clash of Ages
+      - plex://episode/5d9c0f2be98e47001eb5884e   # Pokémon S18E35 Over the Mountain of Snow!
+      - plex://episode/5d9c0f2be98e47001eb58845   # Pokémon S18E36 Adventures in Running Errands!
+      - plex://episode/5d9c0f2be98e47001eb58854   # Pokémon S18E37 Mending a Broken Spirit!
+      - plex://episode/5d9c0f2be98e47001eb58848   # Pokémon S18E38 A Legendary Photo Op!
+      - plex://episode/5d9c0f2be98e47001eb5883f   # Pokémon S18E39 The Tiny Caretaker!
+      - plex://episode/5d9c0f2be98e47001eb58851   # Pokémon S18E40 A Trip Down Memory Train!
+      - plex://episode/5d9c0f2be98e47001eb58857   # Pokémon S18E41 A Frolicking Find in the Flowers!
+      - plex://episode/5d9c0f2be98e47001eb5884b   # Pokémon S18E42 Tag Team Battle Inspiration!
+      - plex://episode/5d9c0f2b08fddd001f2ee225   # Pokémon S18E43 A Performance Pop Quiz!
+      - plex://episode/5d9c0f2b08fddd001f2ee21f   # Pokémon S18E44 Cloudy Fate, Bright Future!
+      - plex://episode/5d9c0f2b08fddd001f2ee20d   # Pokémon S18E45 All Eyes on the Future!
+      - plex://episode/5d9c0f2b08fddd001f2ee219   # Pokémon S19E01 From A to Z!
+      - plex://episode/5d9c0f2a6c3e37001ecf1ee3   # Pokémon S00E50 Pokémon: Mega Evolution Special IV
+      - plex://episode/5d9c0f2b08fddd001f2ee228   # Pokémon S19E02 Love Strikes! Eevee, Yikes!
+      - plex://episode/5d9c0f2b08fddd001f2ee210   # Pokémon S19E03 A Giga Battle with Mega Results!
+      - plex://episode/5d9c0f2b08fddd001f2ee222   # Pokémon S19E04 A Fiery Rite of Passage!
+      - plex://episode/5d9c0f2b08fddd001f2ee216   # Pokémon S19E05 Dream a Little Dream from Me!
+      - plex://episode/5d9c0f2b2192ba001f358e1b   # Pokémon S19E06 The Legend of the Ninja Hero!
+      - plex://episode/5d9c0f2b08fddd001f2ee213   # Pokémon S19E07 A Festival of Decisions!
+      - plex://episode/5d9c0f2b2192ba001f358e18   # Pokémon S19E08 A Dancing Debut!
+      - plex://episode/5d9c0f2b2192ba001f358e2d   # Pokémon S19E09 Meeting at Terminus Cave!
+      - plex://episode/5d9c0f2b2192ba001f358e27   # Pokémon S19E10 A Cellular Connection!
+      - plex://episode/5d9c0f2b2192ba001f358e1e   # Pokémon S19E11 A Windswept Encounter!
+      - plex://episode/5d9c0f2b2192ba001f358e2a   # Pokémon S19E12 Party Dancecapades!
+      - plex://episode/5d9c0f2b2192ba001f358e24   # Pokémon S19E13 A Meeting of Two Journeys!
+      - plex://episode/5d9c0f2b2192ba001f358e33   # Pokémon S19E14 An Explosive Operation!
+      - plex://episode/5d9c0f2b2192ba001f358e21   # Pokémon S19E15 A Watershed Moment!
+      - plex://episode/5d9c0f2b2192ba001f358e30   # Pokémon S19E16 Master Class Choices!
+      - plex://episode/5d9c0f2b02391c001f5ce845   # Pokémon S19E17 An Electrifying Rage!
+      - plex://episode/5d9c0f2b3c3f87001f39722b   # Pokémon S19E18 Unlocking Some Respect!
+      - plex://episode/5d9c0f2b3c3f87001f39721c   # Pokémon S19E19 Master Class is in Session!
+      - plex://episode/5d9c0f2b3c3f87001f397231   # Pokémon S19E20 Performing a Pathway to the Future!
+      - plex://episode/5d9c0f2b3c3f87001f397237   # Pokémon S19E21 A Keeper for Keeps?
+      - plex://episode/5d9c0f2b3c3f87001f39721f   # Pokémon S19E22 Battling at Full Volume!
+      - plex://episode/5d9c0f2b3c3f87001f397234   # Pokémon S19E23 The Synchronicity Test!
+      - plex://episode/5d9c0f2b3c3f87001f397225   # Pokémon S19E24 Making Friends and Influencing Villains!
+      - plex://episode/6202e0d6ea36e34d6db5b87f   # Pokémon S19E25 Championing a Research Battle!
+      - plex://episode/5d9c0f2b3c3f87001f39722e   # Pokémon S19E26 A Full-Strength Battle Surprise!
+      - plex://episode/5d9c0f2b3c3f87001f397222   # Pokémon S19E27 All Hail the Ice Battlefield!
+      - plex://episode/5d9c0f2b02391c001f5ce857   # Pokémon S19E28 Seeing the Forest for the Trees!
+      - plex://episode/5d9c0f2b02391c001f5ce84b   # Pokémon S19E29 A Real Icebreaker!
+      - plex://movie/5d9f3cee68e4c8001fb68371   # Pokémon the Movie: Volcanion and the Mechanical Marvel
+      - plex://episode/5d9c0f2b02391c001f5ce860   # Pokémon S19E30 A Diamond in the Rough!
+      - plex://episode/5d9c0f2b02391c001f5ce851   # Pokémon S19E31 A Gaggle of Gadget Greatness!
+      - plex://episode/5d9c0f2b02391c001f5ce84e   # Pokémon S19E32 A League of His Own!
+      - plex://episode/5d9c0f2b02391c001f5ce854   # Pokémon S19E33 Valuable Experience for All!
+      - plex://episode/5d9c0f2b02391c001f5ce85d   # Pokémon S19E34 Analysis Versus Passion!
+      - plex://episode/5d9c0f2b02391c001f5ce848   # Pokémon S19E35 A Riveting Rivalry!
+      - plex://episode/5d9c0f2b02391c001f5ce85a   # Pokémon S19E36 Kalos League Passion with a Certain Flare!
+      - plex://episode/5d9c0f2bec357c001f9c4481   # Pokémon S19E37 Finals Not for the Faint-Hearted!
+      - plex://episode/5d9c0f2bec357c001f9c447e   # Pokémon S19E38 Down to the Fiery Finish!
+      - plex://episode/5d9c0f2bec357c001f9c4475   # Pokémon S19E39 A Towering Takeover!
+      - plex://episode/5d9c0f2bec357c001f9c446f   # Pokémon S19E40 Coming Apart at the Dreams!
+      - plex://episode/5d9c0f2bec357c001f9c4472   # Pokémon S19E41 The Right Hero for the Right Job!
+      - plex://episode/5d9c0f2bec357c001f9c4469   # Pokémon S19E42 Rocking Kalos Defenses!
+      - plex://episode/5d9c0f2bec357c001f9c4478   # Pokémon S19E43 Forming a More Perfect Union!
+      - plex://episode/5d9c0f2bec357c001f9c447b   # Pokémon S19E44 Battling with a Clean Slate!
+      - plex://episode/5d9c0f2bec357c001f9c446c   # Pokémon S19E45 The First Day of the Rest of Your Life!
+      - plex://episode/5d9c0f2bffd9ef001e9d8610   # Pokémon S19E46 Facing the Needs of the Many!
+      - plex://episode/5d9c0f2b0aaccd001f90832d   # Pokémon S19E47 Till We Compete Again!
+      - plex://episode/5d9c0f2bffd9ef001e9d8628   # Pokémon S19E48 The Legend of X, Y, and Z!
+      - plex://episode/5d9c0f2bffd9ef001e9d8616   # Pokémon S20E01 Alola to New Adventure!
+      - plex://episode/5d9c0f2bffd9ef001e9d861f   # Pokémon S20E02 The Guardian's Challenge!
+      - plex://episode/5d9c0f2bffd9ef001e9d8619   # Pokémon S20E03 Loading the Dex!
+      - plex://episode/5d9c0f2bffd9ef001e9d8622   # Pokémon S20E04 First Catch in Alola, Ketchum-Style!
+      - plex://episode/5d9c0f2bffd9ef001e9d8625   # Pokémon S20E05 Yo, Ho, Ho! Go, Popplio!
+      - plex://episode/5d9c0f2bffd9ef001e9d861c   # Pokémon S20E06 A Shocking Grocery Run!
+      - plex://episode/5d9c0f2bffd9ef001e9d8613   # Pokémon S20E07 That's Why the Litten Is a Scamp!
+      - plex://episode/5d9c0f2b2df347001e3f57a5   # Pokémon S20E08 Lillie's Egg-xhilarating Challenge!
+      - plex://episode/5d9c0f2b4eefaa001f61da45   # Pokémon S20E09 To Top a Totem!
+      - plex://episode/620285ec7f92c0e851293704   # Pokémon S20E10 Trial and Tribulation!
+      - plex://episode/5d9c0f2b4eefaa001f61da48   # Pokémon S20E11 Young Kiawe Had a Farm!
+      - plex://episode/5d9c0f2b4eefaa001f61da57   # Pokémon S20E12 The Sun, the Scare, the Secret Lair!
+      - plex://episode/5d9c0f2b4eefaa001f61da54   # Pokémon S20E13 Racing to a Big Event!
+      - plex://episode/5d9c0f2b4eefaa001f61da4b   # Pokémon S20E14 Getting to Know You!
+      - plex://episode/5d9c0f2b4eefaa001f61da5a   # Pokémon S20E15 Rocking Clawmark Hill!
+      - plex://episode/5d9c0f2b4eefaa001f61da4e   # Pokémon S20E16 They Might Not Be Giants!
+      - plex://episode/5d9c0f2b4eefaa001f61da51   # Pokémon S20E17 Crystal-Clear Sleuthing!
+      - plex://episode/5d9c0f2b2df347001e3f57ab   # Pokémon S20E18 A Seasoned Search!
+      - plex://episode/5d9c0f2b2df347001e3f57ba   # Pokémon S20E19 A Guardian Rematch!
+      - plex://episode/5d9c0f2b4eefaa001f61da42   # Pokémon S20E20 Partner Promises!
+      - plex://episode/5d9c0f2b2df347001e3f57bd   # Pokémon S20E21 One Journey Ends, Another Begins...
+      - plex://episode/5d9c0f2b2df347001e3f57b7   # Pokémon S20E22 A Shivering Shovel Search!
+      - plex://episode/5d9c0f2b2df347001e3f57b1   # Pokémon S20E23 Getting the Band Back Together!
+      - plex://episode/5d9c0f2b2df347001e3f57ae   # Pokémon S20E24 Alolan Open House!
+      - plex://episode/5d9c0f2b2df347001e3f57a8   # Pokémon S20E25 A Team-on-Team Tussle!
+      - plex://episode/5d9c0f2b2df347001e3f57b4   # Pokémon S20E26 So Long, Sophocles!
+      - plex://episode/5d9c0f2b2df347001e3f57c0   # Pokémon S20E27 A Glaring Rivalry!
+      - plex://episode/5d9c0f2b705e7a001e73312b   # Pokémon S20E28 Pulling Out the Pokémon Base Pepper!
+      - plex://episode/5d9c0f2b705e7a001e733128   # Pokémon S20E29 Lulled to La-La Land!
+      - plex://episode/5d9c0f2b705e7a001e733110   # Pokémon S20E30 The Ol' Raise and Switch!
+      - plex://episode/5d9c0f2b705e7a001e733113   # Pokémon S20E31 The Island Whisperer!
+      - plex://episode/5d9c0f2b705e7a001e733119   # Pokémon S20E32 Treasure Hunt, Akala Style!
+      - plex://episode/5d9c0f2b705e7a001e73311c   # Pokémon S20E33 Big Sky, Small Fry!
+      - plex://episode/5d9c0f2b705e7a001e733125   # Pokémon S20E34 A Crowning Moment of Truth!
+      - plex://episode/5d9c0f2b705e7a001e73311f   # Pokémon S20E35 Currying Favor and Flavor!
+      - plex://episode/5d9c0f2b705e7a001e733122   # Pokémon S20E36 Trials and Determinations!
+      - plex://episode/5d9c0f2bba6eb9001fbeacb3   # Pokémon S20E37 Rising from the Ruins!
+      - plex://episode/5d9c0f2b705e7a001e733116   # Pokémon S20E38 Mimikyu Unmasked!
+      - plex://episode/5d9c0f2bba6eb9001fbeaccb   # Pokémon S20E39 Mallow and the Forest Teacher!
+      - plex://episode/5d9c0f2bba6eb9001fbeacc8   # Pokémon S20E40 Balloons, Brionne, and Belligerence!
+      - plex://episode/5d9c0f2bba6eb9001fbeacc5   # Pokémon S20E41 Mounting an Electrifying Charge!
+      - plex://episode/5d9c0f2bba6eb9001fbeacbc   # Pokémon S20E42 Alola, Kanto!
+      - plex://episode/5d9c0f2bba6eb9001fbeacb9   # Pokémon S20E43 When Regions Collide!
+      - plex://episode/5d9c0f2c2df347001e3f587a   # Pokémon S21E01 A Dream Encounter!
+      - plex://episode/5d9c0f2c2df347001e3f5886   # Pokémon S21E02 Now You See Them, Now You Don't!
+      - plex://episode/5d9c0f2c2df347001e3f587d   # Pokémon S21E03 Deceiving Appearances!
+      - plex://episode/5d9c0f2c2df347001e3f5892   # Pokémon S21E04 A Masked Warning!
+      - plex://episode/5d9c0f2c2df347001e3f5883   # Pokémon S21E05 Night of a Thousand Poses!
+      - plex://episode/5d9c0f2c2df347001e3f5889   # Pokémon S21E06 Mission: Total Recall!
+      - plex://episode/5d9c0f2c7b5c2e001e69f565   # Pokémon S21E07 Faba's Revenge!
+      - plex://episode/5d9c0f2c2df347001e3f588c   # Pokémon S21E08 Family Determination!
+      - plex://episode/5d9c0f2c7b5c2e001e69f57d   # Pokémon S21E09 Revealing the Stuff of Legend!
+      - plex://episode/5d9c0f2c7b5c2e001e69f580   # Pokémon S21E10 Rescuing the Unwilling!
+      - plex://episode/5d9c0f2c705e7a001e7331f7   # Pokémon S21E11 10,000,000 Reasons to Fight!
+      - plex://episode/5d9c0f2c7b5c2e001e69f568   # Pokémon S21E12 The Professors' New Adventure!
+      - plex://episode/5d9c0f2c7b5c2e001e69f571   # Pokémon S21E13 Let Sleeping Pokémon Lie!
+      - plex://episode/5d9c0f2c7b5c2e001e69f56b   # Pokémon S21E14 The Dex Can't Help It!
+      - plex://episode/5d9c0f2c7b5c2e001e69f57a   # Pokémon S21E15 Fighting Back the Tears!
+      - plex://episode/5d9c0f2c7b5c2e001e69f56e   # Pokémon S21E16 Tasting the Bitter with the Sweet!
+      - plex://episode/5d9c0f2c7b5c2e001e69f577   # Pokémon S21E17 Getting a Jump on the Competition!
+      - plex://episode/5d9c0f2c7b5c2e001e69f574   # Pokémon S21E18 A Mission of Ultra Urgency!
+      - plex://episode/5d9c0f2c705e7a001e7331e2   # Pokémon S21E19 Acting True to Form!
+      - plex://episode/5d9c0f2c705e7a001e7331fd   # Pokémon S21E20 Pushing the Fiery Envelope!
+      - plex://episode/5d9c0f2c0aaccd001f908378   # Pokémon S21E21 Satoshi and Nagetukesaru! Touchdown of Friendship!!
+      - plex://episode/5d9c0f2c705e7a001e7331e8   # Pokémon S21E22 Turning Heads and Training Hard!
+      - plex://episode/5d9c0f2c705e7a001e7331f1   # Pokémon S21E23 Smashing with Sketch!
+      - plex://episode/5d9c0f2c705e7a001e7331ee   # Pokémon S21E24 Love at First Twirl!
+      - plex://episode/5d9c0f2c705e7a001e7331eb   # Pokémon S21E25 Real Life...Inquire Within!
+      - plex://episode/5d9c0f2c705e7a001e7331fa   # Pokémon S21E26 Rise and Shine, Starship!
+      - plex://episode/5d9c0f2c0aaccd001f908381   # Pokémon S21E27 The Young Flame Strikes Back!
+      - plex://episode/5d9c0f2c705e7a001e7331e5   # Pokémon S21E28 Dewpider Ascending!
+      - plex://episode/5d9c0f2c705e7a001e7331f4   # Pokémon S21E29 Sours for the Sweet!
+      - plex://episode/5d9c0f2c0aaccd001f908372   # Pokémon S21E30 Why Not Give Me a Z-Ring Sometime?
+      - plex://episode/5d9c0f2c0aaccd001f90837b   # Pokémon S21E31 Tough Guy Trials!
+      - plex://episode/5d9c0f2c0aaccd001f908375   # Pokémon S21E32 Some Kind of Laziness!
+      - plex://episode/5d9c0f2c0aaccd001f908384   # Pokémon S21E33 A Battle Hand-Off!
+      - plex://episode/5d9c0f2c0aaccd001f90836f   # Pokémon S21E34 Guiding an Awakening!
+      - plex://episode/5d9c0f2c0aaccd001f90837e   # Pokémon S21E35 Twirling with a Bang!
+      - plex://episode/5d9c0f2c6c3e37001ecf1f58   # Pokémon S21E36 Showering the World with Love!
+      - plex://episode/5d9c0f2c0aaccd001f90836c   # Pokémon S21E37 Not Caving Under Pressure!
+      - plex://episode/5d9c0f2ccb3ffa001f1cd19b   # Pokémon S21E38 A Young Royal Flame Ignites!
+      - plex://episode/5d9c0f2ccb3ffa001f1cd18f   # Pokémon S21E39 All They Want to Do Is Dance, Dance!
+      - plex://episode/5d9c0f2ccb3ffa001f1cd192   # Pokémon S21E40 Dummy, You Shrunk the Kids!
+      - plex://episode/5d9c0f2ccb3ffa001f1cd198   # Pokémon S21E41 The Shape of Love to Come!
+      - plex://episode/5d9c0f2ccb3ffa001f1cd189   # Pokémon S21E42 The Long Vault Home!
+      - plex://episode/5d9c0f2ccb3ffa001f1cd19e   # Pokémon S21E43 I Choose Paradise!
+      - plex://episode/5d9c0f2ccb3ffa001f1cd186   # Pokémon S21E44 Filling the Light with Darkness!
+      - plex://episode/5d9c0f2ccb3ffa001f1cd195   # Pokémon S21E45 Full Moon and Many Arms!
+      - plex://episode/5d9c0f2c02391c001f5ce911   # Pokémon S21E46 The Prism Between Light and Darkness!
+      - plex://episode/5d9c0f2ccb3ffa001f1cd18c   # Pokémon S21E47 Securing the Future!
+      - plex://episode/5d9c0f2ce98e47001eb5892c   # Pokémon S21E48 A Plethora of Pikachu!
+      - plex://episode/5d9c0f2c02391c001f5ce8f9   # Pokémon S21E49 Turning the Other Mask!
+      - plex://episode/5de841174f5450001f276aa7   # Pokémon S22E01 Lillier and the Staff!
+      - plex://episode/5d9c0f2ce98e47001eb58932   # Pokémon S22E02 A Haunted House for Everyone!
+      - plex://episode/5d9c0f2ce98e47001eb58947   # Pokémon S22E03 Sparking Confusion!
+      - plex://episode/5d9c0f2ce98e47001eb58935   # Pokémon S22E04 Don't Ignore the Small Stufful!
+      - plex://episode/5de8411a4f5450001f276aaa   # Pokémon S22E05 No Stone Unturned!
+      - plex://episode/5d9c0f2ce98e47001eb58938   # Pokémon S22E06 Bright Lights, Big Changes!
+      - plex://episode/5d9c0f2cef619b002049842e   # Pokémon S22E07 We Know Where You're Going, Eevee!
+      - plex://episode/5d9c0f2c6c3e37001ecf1f61   # Pokémon S22E08 Battling the Beast Within!
+      - plex://episode/5d9c0f2c6c3e37001ecf1f6a   # Pokémon S22E09 Parallel Friendships!
+      - plex://episode/5d9c0f2cd4f2a9001f81a044   # Pokémon S22E10 Alola, Alola!
+      - plex://episode/5d9c0f2c6c3e37001ecf1f70   # Pokémon S22E11 Heart of Fire, Heart of Stone!
+      - plex://episode/5d9c0f2c6c3e37001ecf1f73   # Pokémon S22E12 That's Some Spicy Island Research!
+      - plex://episode/5d9c0f2c6c3e37001ecf1f5e   # Pokémon S22E13 Showdown on Poni Island!
+      - plex://episode/5d9c0f2c6c3e37001ecf1f6d   # Pokémon S22E14 Evolving Research!
+      - plex://episode/5d9c0f2c6c3e37001ecf1f5b   # Pokémon S22E15 Run, Heroes, Run!
+      - plex://episode/5d9c0f2cef619b002049843d   # Pokémon S22E16 Memories in the Mist!
+      - plex://episode/5d9c0f2c6c3e37001ecf1f64   # Pokémon S22E17 A Grand Debut!
+      - plex://episode/5d9c0f2c6c3e37001ecf1f67   # Pokémon S22E18 Keeping Your Eyes on the Ball!
+      - plex://episode/5d9c0f2cef619b0020498446   # Pokémon S22E19 Show Me the Metal!
+      - plex://episode/5d9c0f2cef619b0020498449   # Pokémon S22E20 Got Meltan?
+      - plex://episode/5d9c0f2cef619b0020498434   # Pokémon S22E21 This Magik Moment!
+      - plex://episode/5d9c0f2cef619b0020498437   # Pokémon S22E22 Beauty Is Only Crystal Deep!
+      - plex://episode/5d9c0f2cef619b0020498431   # Pokémon S22E23 The Dealer of Destruction!
+      - plex://episode/5d9c0f2cef619b002049843a   # Pokémon S22E24 The Secret Princess!
+      - plex://episode/5d9c0f2cef619b0020498440   # Pokémon S22E25 Drawn with the Wind!
+      - plex://episode/5d9c0f2c2192ba001f358edd   # Pokémon S22E26 Aiming for the Top Floor!
+      - plex://episode/5d9c0f2cef619b0020498443   # Pokémon S22E27 A High-Speed Awakening!
+      - plex://episode/5d9c0f2c2192ba001f358ee6   # Pokémon S22E28 The One That Didn't Get Away!
+      - plex://episode/5d9c0f2c2192ba001f358ee3   # Pokémon S22E29 A Recipe for Success!
+      - plex://episode/5de8412d4f5450001f276b41   # Pokémon S22E30 Spying for the Big Guy!
+      - plex://episode/5de8412e4f5450001f276b43   # Pokémon S22E31 A Fiery Training Camp Trick!
+      - plex://episode/5de8412e4f5450001f276b45   # Pokémon S22E32 Living on the Cutting Edge!
+      - plex://episode/5de8412f4f5450001f276b47   # Pokémon S22E33 A Timeless Encounter!
+      - plex://episode/5de8412f4f5450001f276b49   # Pokémon S22E34 Pikachu's Exciting Adventure!
+      - plex://episode/5de841344f5450001f276b4c   # Pokémon S22E35 Chasing Memories, Creating Dreams!
+      - plex://episode/5de841344f5450001f276b4e   # Pokémon S22E36 League Offenders and Defenders!
+      - plex://episode/5de841354f5450001f276b50   # Pokémon S22E37 Battle Royale 151!
+      - plex://episode/5de841364f5450001f276b52   # Pokémon S22E38 Battling Besties!
+      - plex://episode/5de841364f5450001f276b54   # Pokémon S22E39 The Battlefield of Truth and Love!
+      - plex://episode/5de841374f5450001f276b56   # Pokémon S22E40 Imitation Is the Sincerest Form of Strategy!
+      - plex://episode/5de841384f5450001f276b58   # Pokémon S22E41 Battling on the Wing!
+      - plex://episode/5de841384f5450001f276b5a   # Pokémon S22E42 The Road to the Semifinals!
+      - plex://episode/5de841394f5450001f276b5c   # Pokémon S22E43 The Final Four!
+      - plex://episode/5de841394f5450001f276b5e   # Pokémon S22E44 Getting Down to the Ire!
+      - plex://episode/5de8413a4f5450001f276b60   # Pokémon S22E45 The Wisdom Not to Run!
+      - plex://episode/5de8413a4f5450001f276b62   # Pokémon S22E46 Final Rivals!
+      - plex://episode/5de8413b4f5450001f276b64   # Pokémon S22E47 Enter the Champion!
+      - plex://episode/5de8413c4f5450001f276b66   # Pokémon S22E48 Z-Move Showdown!
+      - plex://episode/5de841414f5450001f276f4b   # Pokémon S22E49 Exhibition Unmasked!
+      - plex://episode/5de841424f5450001f276f4d   # Pokémon S22E50 A Full Battle Bounty!
+      - plex://episode/5de841424f5450001f276f4f   # Pokémon S22E51 Fiery Surprises!
+      - plex://episode/5de841434f5450001f276f51   # Pokémon S22E52 From Z to Shining Z!
+      - plex://episode/5de8414b4f5450001f2770f0   # Pokémon S22E53 Dreaming of the Sun and Moon!
+      - plex://episode/5de8414b4f5450001f2770f2   # Pokémon S22E54 Thank You, Alola! The Journey Continues!
+      - plex://episode/5de8414c4f5450001f2770f7   # Pokémon S23E01 Enter Pikachu!
+      - plex://episode/5de8414d4f5450001f2770f9   # Pokémon S23E02 Legend? Go! Friends? Go!
+      - plex://episode/5de841534f5450001f2770fb   # Pokémon S23E03 Ivysaur's Mysterious Tower!
+      - plex://episode/5e1613722142140020ccb0e8   # Pokémon S23E04 Settling the Scorebunny!
+      - plex://episode/5e1613722142140020ccb0e4   # Pokémon S23E05 Mind-Boggling Dynamax!
+      - plex://episode/5e1613722142140020ccb0e2   # Pokémon S23E06 Working My Way Back to Mew!
+      - plex://episode/5e1613722142140020ccb0e6   # Pokémon S23E07 Serving Up the Flute Cup!
+      - plex://episode/5e1cd2efb5b21a003face481   # Pokémon S23E08 The Sinnoh Iceberg Race!
+      - plex://episode/5e1cd2efb5b21a003face47f   # Pokémon S23E09 Finding a Legend!
+      - plex://episode/5e35de7ebfe5a1003ff1fa4d   # Pokémon S23E10 A Test in Paradise!
+      - plex://episode/5e42050a56c641003e53118c   # Pokémon S23E11 Best Friend... Worst Nightmare!
+      - plex://episode/5e42050956c641003e53118a   # Pokémon S23E12 Flash of the Titans!
+      - plex://episode/5e42050956c641003e531188   # Pokémon S23E13 The Climb to Be the Very Best!
+      - plex://episode/5e56ea45cc635f0036ac69c0   # Pokémon S23E14 Raid Battle in the Ruins!
+      - plex://episode/5e56ea46cc635f0036ac69f4   # Pokémon S23E15 A Snow Day for Searching!
+      - plex://episode/5e6b18e126de98003ec4cec1   # Pokémon S23E16 A Chilling Curse!
+      - plex://episode/5e6b18e126de98003ec4cebe   # Pokémon S23E17 Kicking It from Here Into Tomorrow!
+      - plex://episode/5e7d735cba2ec4003f26b7d2   # Pokémon S23E18 Destination: Coronation!
+      - plex://episode/5e873d6c05a1b800403c2a4b   # Pokémon S23E19 A Talent for Imitation!
+      - plex://episode/5e944f335d5c3900402661b4   # Pokémon S23E20 Dreams Are Made of These!
+      - plex://episode/5e944f335d5c3900402661b6   # Pokémon S23E21 Caring for a Mystery!
+      - plex://episode/5ea4eb401452720042b01ed7   # Pokémon S23E22 Goodbye, Friend!
+      - plex://episode/5ed538b160f8350042fe4800   # Pokémon S23E23 Panic in the Park!
+      - plex://episode/5ee1ac91facd89003ffa1d21   # Pokémon S23E24 A Little Rocket R & R!
+      - plex://episode/5ee1ac91facd89003ffa1d23   # Pokémon S23E25 A Festival Reunion!
+      - plex://episode/5ef2a4f07035cd0039def2ff   # Pokémon S23E26 Splash, Dash, and Smash for the Crown! / Slowking's Crowning!
+      - plex://episode/5ef2a4f07035cd0039def2fd   # Pokémon S23E27 Toughing It Out!
+      - plex://episode/5ef2a4f07035cd0039def301   # Pokémon S23E28 Sobbing Sobble!
+      - plex://episode/5ef2a4f07035cd0039def303   # Pokémon S23E29 There's a New Kid in Town!
+      - plex://episode/5efe0e1a54fedf0040dade17   # Pokémon S23E30 Betrayed, Bothered, and Beleaguered!
+      - plex://episode/5f0e82382e629900401d73ae   # Pokémon S23E31 The Cuteness Quotient!
+      - plex://episode/5f0e82382e629900401d73b0   # Pokémon S23E32 Time After Time!
+      - plex://episode/5f19d2f87de4630041fa74c2   # Pokémon S23E33 Trade, Borrow, and Steal!
+      - plex://episode/5f19d2f87de4630041fa74c7   # Pokémon S23E34 Solitary and Menacing!
+      - plex://episode/5f19d2f97de4630041fa74cc   # Pokémon S23E35 Gotta Catch a What?!
+      - plex://episode/5f2e5604c65172004014a3ac   # Pokémon S23E36 Making Battles in the Sand!
+      - plex://episode/5f57bc5f29b74e003f80dffd   # Pokémon S23E37 That New Old Gang of Mine!
+      - plex://episode/5f57bc5f29b74e003f80dffe   # Pokémon S23E38 Restore and Renew!
+      - plex://episode/5f57bc5f29b74e003f80dfff   # Pokémon S23E39 Octo-Gridlock at the Gym!
+      - plex://episode/5f6e14c7b53a950045680377   # Pokémon S23E40 A Crackling Raid Battle!
+      - plex://episode/5f85bf5c67424300417a8c3f   # Pokémon S23E41 Pikachu Translation Check! / Up to Your Neck!
+      - plex://episode/5f85bf5c67424300417a8c3e   # Pokémon S23E42 Sword and Shield, Slumbering Weald!
+      - plex://episode/5f85bf5c67424300417a8c40   # Pokémon S23E43 Sword and Shield: The Darkest Day!
+      - plex://episode/5fa96927c06962002d1cd183   # Pokémon S23E44 Sword and Shield: From Here to Eternatus!
+      - plex://episode/5fa96927c06962002d1cd184   # Pokémon S23E45 Sword and Shield... The Legends Awaken!
+      - plex://episode/5fa96927c06962002d1cd185   # Pokémon S23E46 Getting More Than You Battled For!
+      - plex://episode/5fa96927c06962002d1cd186   # Pokémon S23E47 Crowning the Chow Crusher!
+      - plex://episode/5fce658af5459a002da4fabc   # Pokémon S23E48 A Close Call... Practically!
+      - plex://episode/60c9f44d9c5ea9002c1f79ba   # Pokémon S24E01 To Train, or Not to Train!
+      - plex://episode/60c9f44d9c5ea9002c1f79b6   # Pokémon S24E02 A Pinch of This, A Pinch of That!
+      - plex://episode/60c9f44d9c5ea9002c1f79b2   # Pokémon S24E03 Trials of a Budding Master!
+      - plex://episode/60c9f44c9c5ea9002c1f79af   # Pokémon S24E04 How Are Ya Gonna Keep 'Em Off of the Farm?
+      - plex://episode/60c9f44c9c5ea9002c1f79ab   # Pokémon S24E05 Healing the Healer!
+      - plex://episode/60c9f44c9c5ea9002c1f79a8   # Pokémon S24E06 Sobble Spies a Stealthy Strategy!
+      - plex://episode/60c9f44c9c5ea9002c1f79a4   # Pokémon S24E07 The Tale of You and Glimwood Tangle!
+      - plex://episode/60c9f44c9c5ea9002c1f799f   # Pokémon S24E08 Searching for Chivalry!
+      - plex://episode/60c9f44c9c5ea9002c1f799a   # Pokémon S24E09 Memories of a Warming Kindness
+      - plex://episode/60c9f44c9c5ea9002c1f7996   # Pokémon S24E10 A Rollicking Roll…Eyes on the Goal!
+      - plex://episode/60c9f44c9c5ea9002c1f7992   # Pokémon S24E11 When a House Is Not a Home!
+      - plex://episode/60c9f44b9c5ea9002c1f798f   # Pokémon S24E12 Beyond Chivalry…Aiming to Be a Leek Master!
+      - plex://episode/60c9f44b9c5ea9002c1f798c   # Pokémon S24E13 Searching for Service with a Smile!
+      - plex://episode/60c9f44b9c5ea9002c1f7988   # Pokémon S24E14 Not Too Close for Comfort!
+      - plex://episode/60c9f44b9c5ea9002c1f7984   # Pokémon S24E15 On Land, in the Sea, and to the Future!
+      - plex://episode/60c9f44b9c5ea9002c1f7980   # Pokémon S24E16 Absol Absolved
+      - plex://episode/60c9f44b9c5ea9002c1f797c   # Pokémon S24E17 Thrash of the Titans!
+      - plex://episode/60c9f44b9c5ea9002c1f7978   # Pokémon S24E18 Under Color of Darkness!
+      - plex://episode/60c9f44b9c5ea9002c1f7974   # Pokémon S24E19 Sleuths for Truth!
+      - plex://episode/60c9f44a9c5ea9002c1f7970   # Pokémon S24E20 Advice to Goh!
+      - plex://episode/60c9f44a9c5ea9002c1f796d   # Pokémon S24E21 Errand Endurance!
+      - plex://episode/60c9f44a9c5ea9002c1f796a   # Pokémon S24E22 Take My Thief! Please!
+      - plex://episode/60c9f44a9c5ea9002c1f7965   # Pokémon S24E23 Leaping Toward the Dream!
+      - plex://episode/60c9f44a9c5ea9002c1f7963   # Pokémon S24E24 Everybody's Doing the Underground Shuffle!
+      - plex://episode/60ccc4e27b09a3002d867927   # Pokémon S24E25 Grabbing the Brass Ring!
+      - plex://episode/60ccc4e27b09a3002d867926   # Pokémon S24E26 Nightfall? Nightmares!
+      - plex://episode/60d35f4241941c002cbf4b5e   # Pokémon S24E27 A Midsummer Night's Light!
+      - plex://episode/60d35f4241941c002cbf4b5d   # Pokémon S24E28 All Out, All of the Time!
+      - plex://episode/60d5ff76922384002ce9a43b   # Pokémon S24E29 Excitement from the Ultra-Shocking Start!
+      - plex://episode/610d2a0bc0efed002ce43ed7   # Pokémon S24E30 Detective Drizzile!
+      - plex://episode/611546d4780483002c08c618   # Pokémon S24E31 Night and Day, You Are the Ones!
+      - plex://episode/611546d4780483002c08c617   # Pokémon S24E32 Trial on a Golden Scale!
+      - plex://episode/6127b025e1fc79002d4ceb17   # Pokémon S24E33 Mad About Blue!
+      - plex://episode/61435b71f9ccccc9301e5a23   # Pokémon S24E34 The Sweet Taste of Battle!
+      - plex://episode/61435b70f9ccccc9301e5a22   # Pokémon S24E35 Star Night, Star Flight!
+      - plex://episode/615486c0d920556524595169   # Pokémon S24E36 An Adventure of Mega Proportions!
+      - plex://episode/615486c0d920556524595168   # Pokémon S24E37 Battle Three with Bea!
+      - plex://episode/61586bbca211f5ca40d90a7c   # Pokémon S24E38 A Battle of Mega Versus Max!
+      - plex://episode/6175817e3d63ee2c056884b7   # Pokémon S24E39 Breaking the Ice!
+      - plex://episode/618694b750ed219473826e2d   # Pokémon S24E40 Looking Out for Number Two!
+      - plex://episode/618694b750ed219473826e2c   # Pokémon S24E41 The Gates of Warp! (1)
+      - plex://episode/618694b650ed219473826e2b   # Pokémon S24E42 Showdown at the Gates of Warp! (2)
+      - plex://episode/62c97249ffaad0cd6c692514   # Pokémon S25E01 The Spectral Express!
+      - plex://episode/62c97248ffaad0cd6c692510   # Pokémon S25E02 The Winding Path to Greatness!
+      - plex://episode/62c97247ffaad0cd6c69250d   # Pokémon S25E03 It's All in the Name!
+      - plex://episode/62c97246ffaad0cd6c69250a   # Pokémon S25E04 Suffering the Flings and Arrows!
+      - plex://episode/61effdf85010786f5b3ca9bd   # The Arceus Chronicles S01E01 Satoshi and Go! Go to Sinnoh Festival!!
+      - plex://episode/61effdf85010786f5b3ca9bf   # The Arceus Chronicles S01E02 Heatran's Explosive Advance!!
+      - plex://episode/61effdf85010786f5b3ca9c1   # The Arceus Chronicles S01E03 The Heated Battle of Mount Tengan!!
+      - plex://episode/61effdf85010786f5b3ca9c2   # The Arceus Chronicles S01E04 A Wondrous Radiance! The Legend of Sinnoh
+      - plex://episode/62c97246ffaad0cd6c692507   # Pokémon S25E05 The Good, the Bad and the Lucky!
+      - plex://episode/62c97245ffaad0cd6c692504   # Pokémon S25E06 Lighting the Way Home!
+      - plex://episode/62c97244ffaad0cd6c692501   # Pokémon S25E07 An Evolution in Taste!
+      - plex://episode/62c97243ffaad0cd6c6924fe   # Pokémon S25E08 Out of Their Elements!
+      - plex://episode/62c97243ffaad0cd6c6924fb   # Pokémon S25E09 Battling Turned Up to Eleven!
+      - plex://episode/62c97242ffaad0cd6c6924f8   # Pokémon S25E10 Meeting Up with the Monarch!
+      - plex://episode/62c97241ffaad0cd6c6924f5   # Pokémon S25E11 A One-Stick Wonder!
+      - plex://episode/62c97240ffaad0cd6c6924f2   # Pokémon S25E12 Battling in the Freezing Raid!
+      - plex://episode/62c9723fffaad0cd6c6924ef   # Pokémon S25E13 The Future Is Now, Thanks to Strategy!
+      - plex://episode/62c9723effaad0cd6c6924ec   # Pokémon S25E14 Taking Two for the Team!
+      - plex://episode/62c9723effaad0cd6c6924e9   # Pokémon S25E15 Reuniting for the First Time!
+      - plex://episode/62c9723dffaad0cd6c6924e6   # Pokémon S25E16 Radio Lulled the Mischievous Stars!
+      - plex://episode/62c9723cffaad0cd6c6924e3   # Pokémon S25E17 Big Brother to the Rescue!
+      - plex://episode/62c9723bffaad0cd6c6924e0   # Pokémon S25E18 Catching the Aura of Fate!
+      - plex://episode/62c9723affaad0cd6c6924dd   # Pokémon S25E19 Aim for the Eight!
+      - plex://episode/62c97239ffaad0cd6c6924da   # Pokémon S25E20 Narrowing the Chaser Chase!
+      - plex://episode/62c97239ffaad0cd6c6924d7   # Pokémon S25E21 The Homecoming Crown!
+      - plex://episode/62c97238ffaad0cd6c6924d4   # Pokémon S25E22 Helping the Hometown Hero!
+      - plex://episode/62c97237ffaad0cd6c6924d1   # Pokémon S25E23 Chasing to the Finish!
+      - plex://episode/62c97236ffaad0cd6c6924ce   # Pokémon S25E24 Friends, Rivals, Lend Me Your Spirit!
+      - plex://episode/62c97235ffaad0cd6c6924cb   # Pokémon S25E25 Curtain Up! Fight the Fights!
+      - plex://episode/62c97235ffaad0cd6c6924ca   # Pokémon S25E26 Pride of a Champion!
+      - plex://episode/62c97235ffaad0cd6c6924c9   # Pokémon S25E27 The Fiery Road to Mastership!
+      - plex://episode/62c97234ffaad0cd6c6924c8   # Pokémon S25E28 Battling as Hard as Stone!
+      - plex://episode/62d6cad8a2082231c79130d0   # Pokémon S25E29 Koharu and Eievui - The Miracle of Evolution
+      - plex://episode/62e6a7f184aad133d452c306   # Pokémon S25E30 Infinite Possibilities!
+      - plex://episode/62d984ab64616e30c8b8aa9b   # Pokémon S25E31 The Climax Begins! Satoshi's Masters Tournament Experience!!
+      - plex://episode/62dc0de424a17275b7eaf347   # Pokémon S25E32 It's... Champion Time! (1)
+      - plex://episode/62e6a7f184aad133d452c305   # Pokémon S25E33 Bewitch, Battle, and Bewilder! (2)
+      - plex://episode/62efadc597213c21e545431a   # Pokémon S25E34 Valor: A Strategic Part of Battling! (3)
+      - plex://episode/62efadc497213c21e5454319   # Pokémon S25E35 Whittle While You Work! (4)
+      - plex://episode/62efadc397213c21e5454318   # Pokémon S25E36 GO FOR DREAM! Go's Road to Mew!!
+      - plex://episode/62efadc397213c21e5454317   # Pokémon S25E37 Just a Scone's Throw from Here!
+      - plex://episode/63398a37490807ced83b1f12   # Pokémon S25E38 Climax! The Night Before the Decisive Battle! Satoshi VS Dande!!
+      - plex://episode/63398a37490807ced83b1f11   # Pokémon S25E39 A Flood of Torrential Gains! (1)
+      - plex://episode/63398a36490807ced83b1f10   # Pokémon S25E40 Toying with Your Motions! (2)
+      - plex://episode/634add5a543c280baa141f96   # Pokémon S25E41 Paring Pokémon While Parrying! (3)
+      - plex://episode/634add59543c280baa141f95   # Pokémon S25E42 Partners in Time! (4)
+      - plex://episode/636d10e18d198a4e20d197d9   # Pokémon S25E43 The Mew from Here!
+      - plex://episode/636d10e18d198a4e20d197d8   # Pokémon S25E44 In the Palms of Our Hands!
+      - plex://episode/636d10e18d198a4e20d197d7   # Pokémon S25E45 Heroes Unite!
+      - plex://episode/638b7134c2324b1749c538f6   # Pokémon S25E46 This Could Be the Start of Something Big!
+      - plex://episode/639d177f65e058ee699b6eb8   # Pokémon S00E52 Distant Blue Sky!
+      - plex://episode/672671714dc9c0486c4d18f8   # To Be a Pokémon Master S01E01 The Road Most Traveled!
+      - plex://episode/63a755e29288b0cf88287c4d   # Pokémon S25E47 The Road Most Traveled!
+      - plex://episode/672671724dc9c0486c4d18fa   # To Be a Pokémon Master S01E02 A Fated Face-Off!
+      - plex://episode/63a755e19288b0cf88287c4c   # Pokémon S25E48 A Fated Face-Off!
+      - plex://episode/672671724dc9c0486c4d18fc   # To Be a Pokémon Master S01E03 Must Be Our Heroes and the Witch!
+      - plex://episode/63a755e19288b0cf88287c4b   # Pokémon S25E49 Must Be Our Heroes and the Witch!
+      - plex://episode/672671724dc9c0486c4d18fe   # To Be a Pokémon Master S01E04 Bearing Down Easy!
+      - plex://episode/63a755e19288b0cf88287c4a   # Pokémon S25E50 Bearing Down Easy!
+      - plex://episode/672671724dc9c0486c4d1900   # To Be a Pokémon Master S01E05 A Squad’s Worth of Passion!
+      - plex://episode/63a755e09288b0cf88287c49   # Pokémon S25E51 A Squad's Worth of Passion!
+      - plex://episode/672671724dc9c0486c4d1902   # To Be a Pokémon Master S01E06 The Same Moon, Now and Forever!
+      - plex://episode/63a755e09288b0cf88287c48   # Pokémon S25E52 The Same Moon, Now and Forever!
+      - plex://episode/672671724dc9c0486c4d1904   # To Be a Pokémon Master S01E07 Ride, Lapras, Ride!
+      - plex://episode/63a755df9288b0cf88287c47   # Pokémon S25E53 Ride, Lapras, Ride!
+      - plex://episode/672671724dc9c0486c4d1906   # To Be a Pokémon Master S01E08 Getting to the Heart of it All!
+      - plex://episode/63a755df9288b0cf88287c46   # Pokémon S25E54 Getting to the Heart of It All!
+      - plex://episode/672671724dc9c0486c4d1908   # To Be a Pokémon Master S01E09 Rocket Revengers!
+      - plex://episode/63a755de9288b0cf88287c45   # Pokémon S25E55 Rocket Revengers!
+      - plex://episode/672671724dc9c0486c4d190a   # To Be a Pokémon Master S01E10 Ash and Latios!
+      - plex://episode/63a755de9288b0cf88287c44   # Pokémon S25E56 Ash and Latios!
+      - plex://episode/672671724dc9c0486c4d190c   # To Be a Pokémon Master S01E11 The Rainbow and the Pokémon Master!
+      - plex://episode/63a755dd9288b0cf88287c43   # Pokémon S25E57 The Rainbow and the Pokémon Master!
+
+      # Pokémon Horizons: the whole show, new episodes are added by themselves
+      - plex://show/63e7fbb54b2f4337fb304c9a   # Pokémon Horizons: The Series
+      - plex://movie/5d776d5123d5a3001f5223c3   # Pokémon the Movie: I Choose You!
+      - plex://movie/5d776f137a53e9001e78ac97   # Pokémon the Movie: The Power of Us
+      - plex://movie/5e2041f635508c00381cd2a0   # Pokémon the Movie: Secrets of the Jungle
+      - plex://movie/5d7770b1b2739400200e96ed   # Pokémon the Movie: Mewtwo Strikes Back - Evolution
+      - plex://episode/5d9c106e705e7a001e74520d   # Origins S01E01 File 1: Red
+      - plex://episode/5d9c106e705e7a001e745216   # Origins S01E02 File 2: Cubone
+      - plex://episode/5d9c106e705e7a001e74520a   # Origins S01E03 File 3: Giovanni
+      - plex://episode/5d9c106e705e7a001e745207   # Origins S01E04 File 4: Charizard
+      - plex://episode/5d9c0d6e2df347001e3df565   # Generations S01E01 The Adventure
+      - plex://episode/5d9c0d6e2df347001e3df57a   # Generations S01E02 The Chase
+      - plex://episode/5d9c0d6e2df347001e3df574   # Generations S01E03 The Challenger
+      - plex://episode/5d9c0d6e3c3f87001f37ffe3   # Generations S01E04 The Lake of Rage
+      - plex://episode/5d9c0d6e3c3f87001f37ffec   # Generations S01E05 The Legacy
+      - plex://episode/5d9c0d6e2df347001e3df57d   # Generations S01E06 The Reawakening
+      - plex://episode/5d9c0d6e2df347001e3df571   # Generations S01E07 The Vision
+      - plex://episode/5d9c0d6e3c3f87001f37ffe6   # Generations S01E08 The Cavern
+      - plex://episode/5d9c0d6e3c3f87001f37fffe   # Generations S01E09 The Scoop
+      - plex://episode/5d9c0d6e705e7a001e71ad8b   # Generations S01E10 The Old Chateau
+      - plex://episode/5d9c0d6e2df347001e3df568   # Generations S01E11 The New World
+      - plex://episode/5d9c0d6e705e7a001e71ad79   # Generations S01E12 The Magma Stone
+      - plex://episode/5d9c0d6e2df347001e3df56e   # Generations S01E13 The Uprising
+      - plex://episode/5d9c0d6e2df347001e3df56b   # Generations S01E14 The Frozen World
+      - plex://episode/5d9c0d6e705e7a001e71ad82   # Generations S01E15 The King Returns
+      - plex://episode/5d9c0d6e705e7a001e71ad88   # Generations S01E16 The Beauty Eternal
+      - plex://episode/5d9c0d6e705e7a001e71ad91   # Generations S01E17 The Investigation
+      - plex://episode/5d9c0d6e705e7a001e71ad7c   # Generations S01E18 The Redemption
+      - plex://movie/5e1624dcfef2d4003e88a56b   # Pokémon Mystery Dungeon: Team Go-Getters Out of the Gate!
+      - plex://movie/5eb8f26e59177700403155df   # Pokémon Mystery Dungeon: Explorers of Time & Darkness
+      - plex://movie/5eb8f26e1bcfdc003f7fced2   # Pokémon Mystery Dungeon: Explorers of Sky - Beyond Time and Darkness
+      - plex://episode/63fe8f0c97977ff17b27e355   # Concierge S01E01 I'm Haru, the New Concierge!
+      - plex://episode/6554b5d02c5decda2a67ea3b   # Concierge S01E02 What's on Your Mind, Psyduck?
+      - plex://episode/6554b5d02c5decda2a67ea39   # Concierge S01E03 I Hope I Can Evolve Too…
+      - plex://episode/6554b5d02c5decda2a67ea37   # Concierge S01E04 Welcome to the Pokémon Resort!
+      - plex://movie/5d776d3ffb0d55001f59b37f   # Pokémon: Detective Pikachu

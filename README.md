@@ -22,6 +22,7 @@ official defaults, so you may already know them from Kometa's
 - [Services you need](#services-you-need)
 - [How to use it](#how-to-use-it)
 - [The asset library](#the-asset-library)
+- [Pokémon in story order](#pokémon-in-story-order)
 - [Playlist posters for your users](#playlist-posters-for-your-users)
 - [Tips](#tips)
 
@@ -49,6 +50,7 @@ official defaults, so you may already know them from Kometa's
 | `moviecollections/`, `tvcollections/`, `animecollections/` | My own collections (franchises, studios, universes and so on), loaded as a whole folder by each library |
 | `mytemplates.yml` | Shared templates that the collection files and playlists use (separators, IMDb/TMDb/MDBList list builders, smart filters, the optional Radarr/Sonarr settings) |
 | `playlist-posters/` | [Playlist posters for your users](#playlist-posters-for-your-users): puts your playlist posters on your Plex users' copies, which Kometa shares without artwork |
+| `pokemon_timeline.yml` | [The whole Pokémon anime in story order](#pokémon-in-story-order) as one playlist: every episode, movie and short, about 1,340 lines. Optional, so it is not switched on in `config.yaml.template` |
 | `playlistcollection.yml` | The two Battlestar Galactica (Reboot) playlists, pinned to my own episode order. The other timeline playlists (MCU, Star Wars, Star Trek, Arrowverse, DCAU, Pokémon and more) come from Kometa's [playlist](https://kometa.wiki/en/latest/defaults/playlist/) default, which grew out of this file |
 
 Each library also uses Kometa's built-in defaults:
@@ -198,6 +200,39 @@ To change a poster: drop a correctly named image into the right folder, then run
 
 If you don't want assets at all, delete the `asset_directory` lines (the global one and the one in each library).
 Kometa then uses the posters from the collection files and defaults.
+
+## Pokémon in story order
+
+`pokemon_timeline.yml` makes one Plex playlist with the whole Pokémon anime in the order the story happens: Ash's
+journey from start to finish, then Horizons. Movies, shorts and *Pokémon Chronicles* episodes play where they fit.
+Stories with their own timeline, such as *Pokémon Origins* and *Detective Pikachu*, come at the end. New Horizons
+episodes are added by themselves each time Kometa runs.
+
+It replaces the Pokémon playlist from Kometa's defaults. To use it:
+
+1. Copy `pokemon_timeline.yml` into your Kometa config folder, next to `config.yml`.
+2. In `config.yml`, find `playlist_files:` and change that part so it looks like this. The two Pokémon lines are the new ones:
+   ```yaml
+   playlist_files:
+   - file: config/pokemon_timeline.yml
+   - file: config/playlistcollection.yml
+   - default: playlist
+     template_variables:
+       use_bsg: false
+       use_bsgto: false
+       use_pokemon: false
+   ```
+3. Open `pokemon_timeline.yml` and change the `libraries:` line to the names of your own Plex libraries.
+4. Run Kometa. You should see a playlist called **Pokémon (Timeline Order)** in Plex.
+
+Good to know:
+- Your Pokémon library must use Plex's normal **Plex Series** agent (the setting that decides where Plex gets its show
+  information). Libraries on another agent, such as HAMA or TVDB, only get the movies.
+- It does not matter how your seasons are numbered, because every line is Plex's own ID for that episode.
+- Episodes you don't have are skipped. Kometa only writes "Plex ID ... not found" in its log.
+
+The order comes from [Pokémon Chronology](https://mal.github.io/pokemon) and
+[SnorlaxMonster's anime ordering](https://bulbapedia.bulbagarden.net/wiki/User:SnorlaxMonster/Anime_ordering) on Bulbapedia.
 
 ## Playlist posters for your users
 
