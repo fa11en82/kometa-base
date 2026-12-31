@@ -1,0 +1,77 @@
+name: Report a problem
+description: Something in kometa-base doesn't work as it should
+title: "[Problem] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Reports are public.** Before you paste anything, replace passwords, tokens, API keys, webhook addresses and your public web address with `REMOVED`. Screenshots count too.
+  - type: dropdown
+    id: area
+    attributes:
+      label: "Where did the problem happen?"
+      options:
+        - "config.yaml.template or setup"
+        - "Movie collections"
+        - "TV collections"
+        - "Anime collections"
+        - "Playlists or playlist posters"
+        - "Pokemon timeline"
+        - "Artwork / asset library"
+        - "AURA hand-off (kometa-base copy)"
+        - "The guide (README or wiki)"
+        - "Something else"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened, and what did you expect?"
+      description: |
+        Say what you did, what you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to make it happen again"
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: system
+    attributes:
+      label: "Your setup"
+      description: |
+        Kometa version (first lines of its log) and whether it runs in Docker, plus the Plex version and operating system.
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: "The part of your config about this problem"
+      description: |
+        From `config.yml` or the collection file, with tokens, API keys and webhook addresses replaced by `REMOVED`.
+      render: yaml
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Kometa log"
+      description: |
+        From `config/logs/meta.log`, the lines around the problem. Look them over first: remove anything private.
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I removed passwords, tokens, API keys and webhook addresses.
+          required: true
