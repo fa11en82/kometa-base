@@ -210,3 +210,5 @@ It exits with 1 if anything failed, so a scheduler can tell you.
   share invite yet. Kometa can't sync to them either.
 - **Nothing changes for a user:** some Plex apps cache artwork. Pull down to refresh, or restart the app.
 - **Kometa recreated the copies, but this ran before Kometa finished:** use `--wait-for-kometa`.
+
+<p align="center"><a href="https://github.com/fa11en82"><img src="https://raw.githubusercontent.com/fa11en82/fa11en82/main/assets/f8.png" alt="fa11en82 logo" width="160"></a></p>

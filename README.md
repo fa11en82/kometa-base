@@ -290,3 +290,5 @@ or message me there: [fa11en82](https://discord.com/users/495083764758872064).
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+<p align="center"><a href="https://github.com/fa11en82"><img src="https://raw.githubusercontent.com/fa11en82/fa11en82/main/assets/f8.png" alt="fa11en82 logo" width="160"></a></p>
